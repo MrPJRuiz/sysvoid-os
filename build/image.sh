@@ -22,11 +22,11 @@ set default=0
 set gfxpayload=keep
 set menu_color_normal=black/light-gray
 set menu_color_highlight=white/blue
-menuentry "Try sysVoid OS   /   Beta 4" {
+menuentry "Try sysVoid OS   /   Beta 5" {
  linux /live/vmlinuz boot=live quiet
  initrd /live/initrd
 }
-menuentry "Install sysVoid OS   /   Use unallocated space" {
+menuentry "Install sysVoid OS   /   Choose disk space" {
  linux /live/vmlinuz boot=live sysvoid.install quiet
  initrd /live/initrd
 }

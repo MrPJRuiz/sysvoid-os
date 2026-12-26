@@ -1,19 +1,20 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 4 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 5 contains no Prism OS or WildOS application code.
 
-**0.4.0 Beta 4 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 5 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.4.0-beta.4-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.5-amd64.iso.sha256)
 
 ## Dual boot with Windows
 
-Beta 4 supports two UEFI storage plans. Read the [installation guide](INSTALL.md#prepare-windows-first) before changing a disk.
+Beta 5 lets you choose space in GiB using a slider or numeric field. Read the [installation guide](INSTALL.md#prepare-windows-first) before changing a disk.
 
-* **Alongside Windows** uses the largest contiguous unallocated region of at least 32 GiB on a supported Windows GPT drive. Prepare that space in Windows. Existing partitions stay in place, including Windows Recovery and the original EFI partition. Encrypted or unsupported layouts require a separate drive.
+* **Unallocated space** uses a contiguous gap of at least 32 GiB. Existing partitions keep their sizes.
+* **Shrink Windows** uses any adjacent gap first and takes the remaining space from the end of an eligible NTFS system volume. Review the before and after sizes and [confirm the change](docs/resize-confirm.png). Resizing carries a risk of data loss. Only proceed with a verified backup. BitLocker, hibernation and unsupported layouts block this operation.
 * **Blank drive** creates a new GPT on an empty internal disk. Windows may remain connected or be reconnected after installation.
 
-![Same-drive storage plan](docs/setup.png)
+![Same-drive storage plan](docs/resize.png)
 
 Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid OS firmware entry. The themed selector checks for Windows Boot Manager and its boot configuration store at every startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
 
@@ -32,13 +33,17 @@ Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid
 
 | Boot selector | Storage and graphics |
 | --- | --- |
-| ![Boot selector](docs/boot.png) | ![Setup](docs/setup.png) |
+| ![Boot selector](docs/boot.png) | ![Setup](docs/resize.png) |
 | Settings | Gaming |
 | ![Settings home](docs/settings.png) | ![Gaming](docs/gaming.png) |
 | Installer | Completed installation |
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+[Beta 5 booted](docs/resize-boot.png) under UEFI Secure Boot on a synthetic GPT disk with a real NTFS filesystem and placeholder Windows files. A 40 GiB allocation reduced NTFS from 112 to 72 GiB. The rehearsal identified 63,485 clusters requiring relocation. After installation the [hashes of all six test files matched](docs/resize-tests.txt), including a file spanning the removed region. Other existing partitions were unchanged. Setup [blocked a volume scheduled for checking](docs/dirty.png) without changing the disk image. Real Windows login, post-resize disk checking and physical hardware remain unverified.
+
+### Earlier Beta 4 checks
 
 Beta 4 was installed under OVMF Secure Boot with a synthetic 48 GiB Windows-style disk. It contained Microsoft's signed EFI loader, a placeholder BCD, an MSR, an NTFS volume and a recovery partition. The installer created separate sysVoid OS partitions in the gap before recovery. [The installed system](docs/shared-boot.png) mounted its own EFI and root partitions. The original GPT entries and all four partition hashes matched. Selecting Windows reached Microsoft's loader, which reported the expected invalid placeholder BCD. The test did not include a working Windows installation.
 

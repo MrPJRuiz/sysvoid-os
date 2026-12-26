@@ -1,4 +1,4 @@
-# sysVoid OS Beta 4 PC test guide
+# sysVoid OS Beta 5 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
@@ -8,10 +8,15 @@ Back up your files and make a recovery drive. Verify that Windows starts in UEFI
 
 ### One SSD
 
-1. Open Windows Disk Management. If the Windows SSD already has a single unallocated region of at least 32 GiB after alignment, no shrinking is necessary. Space shown as free inside C: is still part of Windows.
-2. If more room is needed, use Microsoft's [Shrink Volume instructions](https://learn.microsoft.com/en-us/windows-server/storage/disk-management/shrink-a-basic-volume) on the Windows data volume. Aim for 64 GiB (65536 MiB) of **unallocated** space. Leave it unallocated. Do not create a new volume or delete, format or move any existing partition. If Windows cannot shrink safely, stop or use a second SSD.
-3. Fully shut down Windows. In sysVoid setup select **Alongside Windows** for the intended drive. Check the device, capacity and proposed range. Setup uses the largest eligible gap for a separate 512 MiB EFI partition and an ext4 root. It adds partition entries to the disk's GPT. It leaves the Microsoft EFI partition in place.
-4. Shared storage requires one recognized Windows EFI partition, unmounted NTFS basic data, and a healthy GPT. Reserved and recovery partitions may remain. BitLocker-encrypted data, dynamic disks, RAID and other unsupported layouts are excluded from this path. Use a second blank drive if the disk is ineligible. Never delete an existing volume to bypass a refusal.
+1. Verify your backup on another device. Connect AC power. Finish Windows updates, disable Fast Startup and fully shut down Windows. Do not suspend or hibernate it. No advance partition resizing in Windows is necessary for eligible disks.
+2. Start setup and let the disk scan finish. Select **Unallocated space** if there is enough room. Otherwise choose **Shrink Windows** on the correct disk. Compare the device name, size, model and serial suffix when available.
+3. Set the space for sysVoid OS with the slider or the GiB field. The total includes 512 MiB for its own EFI partition. Review the old and new Windows sizes. The installer uses any adjacent gap after Windows before taking space from NTFS. For example, a 40 GiB allocation with no gap leaves 72 GiB on a 112 GiB Windows volume.
+4. Acknowledge your backup and the resize risk, then confirm the displayed sizes. No resizing starts until you also approve **Install** in Calamares. Stop before that point if the plan is unexpected. After installation begins, do not interrupt it, suspend, disconnect drives or cut power.
+5. After the installation and any MOK enrollment, boot Windows. Let its scheduled disk check finish even if it restarts. Verify sign-in, files and recovery access before relying on this installation. If setup fails after resizing, stop. Do not reformat, delete existing partitions, or attempt another install before checking the disk and backup.
+
+**Eligibility.** This beta resizes one recognized Windows system volume on a healthy basic GPT with a single Microsoft EFI partition. It requires clean, unmounted, unencrypted NTFS, 512-byte logical sectors, 4 KiB clusters and MiB-aligned boundaries. It checks the Windows system hive and EFI loader. The minimum sysVoid OS allocation is 32 GiB. Windows keeps at least 64 GiB and at least 20 GiB or 20% above the NTFS minimum, whichever safety margin is larger. A final read-only rehearsal can still reject a proposed size.
+
+If the option is missing, do not delete or format anything to unlock it. BitLocker or Device Encryption, multiple basic data volumes, hibernation, filesystem issues and insufficient capacity can prevent automatic resizing. Use a separate blank disk or, where appropriate, [prepare unallocated space in Windows](https://learn.microsoft.com/en-us/windows-server/storage/disk-management/shrink-a-basic-volume). Encrypted layouts are excluded from both shared-drive options.
 
 ### Two SSDs
 
@@ -25,7 +30,7 @@ The selector looks for the standard Microsoft EFI loader and its BCD store each 
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.4.0-beta.4-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.4.0-beta.4-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.5-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.5-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → Gaming → Graphics driver. Stop if the live environment fails to work reliably.

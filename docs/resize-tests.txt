@@ -1,0 +1,16 @@
+Beta 5 | 112 GiB NTFS reduced to 72 GiB | 40 GiB allocated
+Needed relocations : 63485 (261 MB)
+The read-only test run ended successfully.
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel fa7f8a187999949114f410a1bda024ddeaec4d8d919cb94b0d6ab007162d9165 unchanged
+/tailfile fa7f8a187999949114f410a1bda024ddeaec4d8d919cb94b0d6ab007162d9165 unchanged
+/far fa7f8a187999949114f410a1bda024ddeaec4d8d919cb94b0d6ab007162d9165 unchanged
+/high 3465dab1c2e75917e2d2423cdb4358e6e64fe9e5fe1035db1bde353ff63a587e unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+Scheduled-check negative test
+Images are identical.

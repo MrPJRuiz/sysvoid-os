@@ -6,11 +6,11 @@ import libcalamares
 
 
 def pretty_name():
-    return "Prepare sysVoid OS in unallocated space"
+    return "Check filesystems and prepare sysVoid OS space. Do not power off."
 
 
 def run():
-    job = subprocess.run(["/usr/sbin/sysvoid-provision", "--allocate"],
+    job = subprocess.run(["/usr/bin/systemd-inhibit", "--what=sleep:shutdown", "--why=Preparing disk space", "/usr/sbin/sysvoid-provision", "--allocate"],
                          capture_output=True, text=True, check=False, env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C.UTF-8"})
     if job.returncode:
         return ("Storage checks stopped installation", html.escape(job.stderr[-600:]))

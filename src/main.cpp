@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
     if (app.arguments().contains("--guide")) {
         QMessageBox::information(nullptr,"sysVoid OS Guide",
             "Open Start to search applications. Use Settings for personalisation and Windows Mode for virtualisation.\n\n"
-            "Boot the USB in UEFI mode. Choose a blank SSD or leave at least 32 GiB unallocated in Windows Disk Management. Confirm the disk and the new partitions. Keep a backup and recovery key.\n\n"
+            "Boot the USB in UEFI mode. Choose a blank SSD or install alongside Windows. Back up first. Fully shut down Windows before resizing NTFS. Confirm the disk and the new partitions. Keep a backup and recovery key.\n\n"
             "If setup issued a code, choose Enroll MOK, Continue, Yes, enter your code, then reboot.");
         return 0;
     }

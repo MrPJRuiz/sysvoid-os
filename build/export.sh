@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd /build
-name=sysvoid-os-0.4.0-beta.4-amd64.iso
+name=sysvoid-os-0.5.0-beta.5-amd64.iso
 mkdir -p /work/out
 cp preview.iso /work/out/$name
 cd /work/out

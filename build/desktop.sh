@@ -4,10 +4,10 @@ cd /build/root
 mkdir -p etc/{sddm.conf.d,xdg/autostart,calamares/modules,calamares/branding/sysvoid-os,sysvoid-os} usr/local/sbin
 cat >etc/os-release.new <<'END'
 NAME=sysvoid-os
-PRETTY_NAME="sysvoid-os 0.4.0 Beta"
+PRETTY_NAME="sysvoid-os 0.5.0 Beta"
 ID=sysvoid-os
 ID_LIKE=debian
-VERSION_ID=0.4.0
+VERSION_ID=0.5.0
 HOME_URL="https://github.com/MrPJRuiz/sysvoid-os"
 END
 mv -fT etc/os-release.new etc/os-release
@@ -94,9 +94,9 @@ navigation: widget
 strings:
     productName: sysvoid-os
     shortProductName: sysvoid-os
-    version: "0.4.0 Beta"
-    shortVersion: "0.4.0"
-    versionedName: sysvoid-os 0.4.0 Beta
+    version: "0.5.0 Beta"
+    shortVersion: "0.5.0"
+    versionedName: sysvoid-os 0.5.0 Beta
     shortVersionedName: sysvoid-os Beta
     bootloaderEntryName: sysVoid OS
     productUrl: https://github.com/MrPJRuiz/sysvoid-os

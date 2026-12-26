@@ -110,6 +110,7 @@ fonts-noto-mono	20201225-6
 fonts-opensymbol	4:102.13+LibO27.2.0.1-1
 fonts-urw-base35	20200910-9
 frameworkintegration6	6.32.0-1
+fuse3	3.18.3-1
 g++	4:17-20261203-1
 g++-17	17-20261212-2
 g++-17-x86-64-linux-gnu	17-20261212-2
@@ -891,6 +892,7 @@ libnotificationmanager1:amd64	4:6.8.4-2
 libnpth0t64:amd64	1.8-4
 libnspr4:amd64	2:4.41-1
 libnss3:amd64	2:3.134-1
+libntfs-3g92:amd64	1:2026.11.30-2
 libnuma1:amd64	2.0.19-1+b2
 libnumbertext-1.0-0:amd64	1.0.11-4+b3
 libnumbertext-data	1.0.11-4
@@ -1378,6 +1380,7 @@ ncurses-base	6.6+20260608-2
 ncurses-bin	6.6+20260608-2
 netbase	6.6
 network-manager	1.58.1-1+b1
+ntfs-3g	1:2026.11.30-2
 ocean-sound-theme	6.8.4-1
 ocl-icd-libopencl1:amd64	2.3.4-1+b1
 okular	4:26.08.2-1

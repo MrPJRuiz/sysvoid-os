@@ -3,6 +3,14 @@
 
 namespace storage {
 constexpr qint64 MiB=1048576;
+constexpr qint64 GiB=1024*MiB;
+// All arguments are bytes. Preserve both the minimum Windows allocation
+// and extra headroom above the filesystem's reported lower bound.
+inline qint64 resizeLimit(qint64 bytes,qint64 minimum,qint64 adjacent) {
+    if (minimum<=0 || minimum>=bytes || bytes>1LL<<55 || adjacent<0 || adjacent>1LL<<55) return 0;
+    qint64 reserve=qMax(64*GiB,minimum+qMax(20*GiB,minimum/5));
+    return bytes>reserve ? (bytes-reserve+adjacent)/GiB : 0;
+}
 struct Gap { qint64 start=0, count=0; };
 inline Gap largest(qint64 sectors, int sector, QList<Gap> used, qint64 first, qint64 last) {
     if ((sector!=512 && sector!=4096) || sectors<=0 || first<2 || last>=sectors || first>last) return {};

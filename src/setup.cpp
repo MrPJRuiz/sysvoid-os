@@ -4,6 +4,9 @@
 #include "storage.h"
 static int tests() {
     using namespace storage;
+    if(resizeLimit(112*GiB,80*MiB,0)!=48 || resizeLimit(64*GiB,1,0) ||
+       resizeLimit(150*GiB,100*GiB,2*GiB)!=32 || resizeLimit(200*GiB,150*GiB,0)!=20 ||
+       resizeLimit(112*GiB,0,0) || resizeLimit(112*GiB,120*GiB,0)) return 10;
     const QJsonObject fresh{{"partitions",QJsonArray{"efi","linux"}}};
     const QJsonObject windows{{"id","original"},{"partitions",QJsonArray{"windows"}}};
     QJsonObject combined{{"id","original"},{"partitions",QJsonArray{"windows","efi","linux"}}};
@@ -49,7 +52,7 @@ int main(int argc,char **argv) {
     auto body=new QVBoxLayout;
     row->addLayout(body,1);
     body->setContentsMargins(26,24,32,24);
-    body->setSpacing(14);
+    body->setSpacing(9);
     auto label=[&](QString text,QString id=""){
         auto l=new QLabel(text);
         l->setObjectName(id);
@@ -60,7 +63,16 @@ int main(int argc,char **argv) {
     label("Storage and graphics")->setStyleSheet("font-size:26px;font-weight:600");
     QProcess inspect;
     inspect.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision","--inspect"});
-    inspect.waitForFinished(60000);
+    QProgressDialog scanning("Checking disks and NTFS resize limits…",QString(),0,0);
+    scanning.setWindowTitle("Install sysVoid OS");
+    scanning.setCancelButton(nullptr);
+    scanning.setMinimumDuration(0);
+    scanning.show();
+    while (inspect.state()!=QProcess::NotRunning) {
+        inspect.waitForFinished(100);
+        app.processEvents();
+    }
+    scanning.hide();
     auto drives=QJsonDocument::fromJson(inspect.readAllStandardOutput()).array();
     if (inspect.state()!=QProcess::NotRunning || inspect.exitStatus()!=QProcess::NormalExit || inspect.exitCode()) drives={};
     auto choices=new QComboBox;
@@ -69,13 +81,32 @@ int main(int argc,char **argv) {
     for(auto v:drives){
         auto d=v.toObject();
         if(d.contains("error")) blocked<<d["error"].toString();
-        else choices->addItem((d["shared"].toBool()?"Alongside Windows  ·  ":"Blank drive  ·  ")+d["summary"].toString(),d);
+        else {
+            if(d["count"].toInteger()>0)
+                choices->addItem((d["shared"].toBool()?"Unallocated space  ·  ":"Blank drive  ·  ")+d["summary"].toString(),d);
+            if(!d["windows"].toObject().isEmpty()){
+                d.insert("resize",true);
+                choices->addItem("Shrink Windows  ·  "+d["summary"].toString(),d);
+            }
+        }
     }
     body->addWidget(choices);
+    auto sizes=new QHBoxLayout;
+    body->addLayout(sizes);
+    auto caption=new QLabel("sysVoid OS space");
+    sizes->addWidget(caption);
+    auto slider=new QSlider(Qt::Horizontal);
+    auto amount=new QSpinBox;
+    amount->setSuffix(" GiB");
+    amount->setKeyboardTracking(false);
+    sizes->addWidget(slider,1);
+    sizes->addWidget(amount);
     auto details=label("","card");
     details->setTextFormat(Qt::PlainText);
     auto confirm=new QCheckBox("I verified this destination and backed up my data");
     body->addWidget(confirm);
+    auto consent=new QCheckBox("I agree to shrink Windows and will keep the computer powered on");
+    body->addWidget(consent);
     auto cards=sysvoid::adapters();
     auto sb=sysvoid::secureBoot();
     QString info="Secure Boot    "+sb;
@@ -101,25 +132,52 @@ int main(int argc,char **argv) {
         bool enroll=gpu->isChecked() && sb=="Enabled";
         code->setVisible(enroll);
         saved->setVisible(enroll);
-        next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (!enroll || saved->isChecked()));
+        next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (consent->isHidden() || consent->isChecked()) && (!enroll || saved->isChecked()));
     };
-    auto selection=[&]{
+    auto updateSize=[&] {
         confirm->setChecked(false);
-        auto d=choices->currentData().toJsonObject();
-        if(d.isEmpty()) {
-            auto msg=blocked.isEmpty()?QString::fromUtf8(inspect.readAllStandardError()).trimmed():blocked.join("\n");
-            details->setText(choices->count()>1?"Only unallocated space will be used. Existing partitions will stay in place.":
-                "No safe target. "+msg.left(400));
-        } else {
-            auto sector=d["sector"].toInt();
-            auto start=d["first"].toInteger()*sector/storage::MiB;
-            auto size=d["count"].toInteger()*sector/storage::MiB;
-            details->setText((d["shared"].toBool()?QString("Keep Windows and all existing partitions. "):QString("Create a new GPT on the blank disk. "))+
-                QString("Use unallocated space from %1 to %2 MiB for a new 512 MiB EFI partition and %3 MiB Linux partition.").arg(start).arg(start+size).arg(size-512));
-        }
-        confirm->setEnabled(!d.isEmpty());
+        consent->setChecked(false);
+        const auto d=choices->currentData().toJsonObject();
+        if(d.isEmpty()) return;
+        auto win=d["windows"].toObject();
+        auto size=amount->value();
+        if(d["resize"].toBool()){
+            auto remaining=win["bytes"].toInteger()+win["adjacent"].toInteger()-size*storage::GiB;
+            details->setText(QString("Windows on %1   %2 → %3 GiB\nAllocate %4 GiB to sysVoid OS, including 512 MiB for boot. Resizing can cause data loss. Windows may check the disk on startup.")
+                .arg(win["device"].toString()).arg(win["bytes"].toInteger()/double(storage::GiB),0,'f',2)
+                .arg(remaining/double(storage::GiB),0,'f',2).arg(size));
+        } else details->setText((d["shared"].toBool()?QString("Keep existing partitions. "):QString("Create a new GPT on the blank disk. "))+
+                QString("Use %1 GiB of unallocated space, including 512 MiB for boot.").arg(size));
         refresh();
     };
+    auto selection=[&]{
+        const auto d=choices->currentData().toJsonObject();
+        auto win=d["windows"].toObject();
+        bool resize=d["resize"].toBool();
+        consent->setVisible(resize);
+        slider->setVisible(!d.isEmpty());
+        caption->setVisible(!d.isEmpty());
+        amount->setVisible(!d.isEmpty());
+        confirm->setEnabled(!d.isEmpty());
+        if(d.isEmpty()) {
+            auto msg=blocked.isEmpty()?QString::fromUtf8(inspect.readAllStandardError()).trimmed():blocked.join("\n");
+            details->setText(choices->count()>1?"Choose an installation plan. Use existing unallocated space to avoid resizing Windows.":
+                "No safe target. "+msg.left(400));
+        } else {
+            int min=resize?qMax(32,int(win["adjacent"].toInteger()/storage::GiB)+1):32;
+            int max=resize?win["limit"].toInt():int(d["count"].toInteger()*d["sector"].toInt()/storage::GiB);
+            slider->setRange(min,max);
+            amount->setRange(min,max);
+            amount->setValue(resize?min:max);
+            slider->setValue(amount->value());
+        }
+        updateSize();
+        refresh();
+    };
+    QObject::connect(slider,&QSlider::valueChanged,amount,&QSpinBox::setValue);
+    QObject::connect(amount,&QSpinBox::valueChanged,slider,&QSlider::setValue);
+    QObject::connect(amount,&QSpinBox::valueChanged,updateSize);
+    QObject::connect(consent,&QCheckBox::toggled,refresh);
     QObject::connect(choices,&QComboBox::currentIndexChanged,selection);
     QObject::connect(confirm,&QCheckBox::toggled,refresh);
     selection();
@@ -129,12 +187,17 @@ int main(int argc,char **argv) {
     QProcess helper;
     QObject::connect(next,&QPushButton::clicked,[&]{
         auto disk=choices->currentData().toJsonObject();
+        if(!next->isEnabled()) return;
+        bool resize=disk["resize"].toBool();
+        if(resize && QMessageBox::warning(&window,"Confirm Windows resize",details->text()+
+                "\n\nThe resize starts only after you confirm Install in the next wizard. Continue?",
+                QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
         helper.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision",gpu->isChecked()?"--nvidia":"--standard"});
         if (!helper.waitForStarted()) {
             QMessageBox::critical(&window,"Setup",helper.errorString());
             return;
         }
-        helper.write(disk["token"].toString().toUtf8()+"\n");
+        helper.write(disk["token"].toString().toUtf8()+":"+QByteArray::number(amount->value())+(resize?":shrink\n":":free\n"));
         if (gpu->isChecked() && sb=="Enabled") helper.write(pin.toLatin1()+"\n");
         helper.closeWriteChannel();
         window.hide();

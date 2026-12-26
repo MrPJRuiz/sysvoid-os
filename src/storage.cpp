@@ -44,6 +44,118 @@ void verifyGpt(QString disk) {
     auto v=cmd("/usr/sbin/sgdisk",{"--verify",disk},15000,true);
     require(v.startsWith("No problems found."),"Damaged or nonstandard GPT. Installation blocked.");
 }
+
+void ntfsHeader(QString path,qint64 size) {
+    QFile device(path);
+    require(device.open(QIODevice::ReadOnly|QIODevice::Unbuffered),"Cannot verify Windows boot sector.");
+    auto head=device.read(512);
+    require(head.size()==512 && head.mid(3,8)=="NTFS    " && qFromLittleEndian<quint16>(head.constData()+11)==512
+            && head[13]==8 && quint8(head[510])==0x55 && quint8(head[511])==0xaa,
+            "Only standard 512-byte NTFS sectors with 4 KiB clusters support automatic shrinking.");
+    auto count=qFromLittleEndian<quint64>(head.constData()+40);
+    require(count>0 && count<quint64(size/512) && quint64(size/512)-count<=8
+            && device.seek(size-512) && device.read(512)==head,
+            "NTFS size or backup boot sector does not match its partition. Resize blocked.");
+}
+void checkClean(QString path) {
+    cmd("/usr/bin/ntfs-3g.probe",{"--readwrite",path},30000,true);
+    auto info=cmd("/usr/bin/ntfsinfo",{"-m",path},30000,true);
+    require(QRegularExpression(R"(Volume Flags:\s*0x0000\s)").match(info).hasMatch(),
+            "Windows volume requires repair or a full shutdown.");
+}
+void checkWindows(QString path,qint64 size) {
+    ntfsHeader(path,size);
+    checkClean(path);
+    for(QString marker:{"/Windows/System32/config/SYSTEM","/Windows/System32/winload.efi"})
+        require(cmd("/usr/bin/ntfsinfo",{"-F",marker,path},30000,true).contains("Dumping Inode"),
+                "Unable to identify a supported Windows system volume.");
+}
+QJsonObject resizeOption(const QJsonObject &part,int n,const QList<Gap> &used,qint64 last) {
+    const auto path=part["node"].toString();
+    const auto start=part["start"].toInteger(), len=part["size"].toInteger();
+    const auto end=start+len;
+    const auto bytes=len*512;
+    qint64 bound=last+1;
+    for(auto g:used) if(g.start>=end) bound=qMin(bound,g.start);
+    bound=bound/2048*2048;
+    require(start%2048==0 && len%2048==0 && bound>=end && bytes>64*GiB &&
+            !part.contains("attrs"),"Automatic resize requires an aligned Windows volume larger than 64 GiB.");
+    auto adjacent=(bound-end)*512;
+    checkWindows(path,bytes);
+    auto info=cmd("/usr/sbin/ntfsresize",{"-P","--info",path},-1,true);
+    auto minimum=QRegularExpression(R"(You might resize at ([0-9]+) bytes)").match(info).captured(1).toLongLong();
+    auto limit=resizeLimit(bytes,minimum,adjacent);
+    require(limit>=32 && limit>adjacent/GiB && limit<=INT_MAX,"Windows needs more free space to shrink safely.");
+    return {{"device",path},{"number",n},{"bytes",bytes},{"minimum",minimum},{"limit",limit},
+            {"end",bound},{"adjacent",adjacent},{"start",start}};
+}
+// Never terminate a filesystem or partition-table writer on a timer.
+QString writeCommand(QString bin,QStringList args,QByteArray input) {
+    QProcess child;
+    child.setProcessChannelMode(QProcess::MergedChannels);
+    child.start(bin,args);
+    require(child.waitForStarted(),"Failed to start "+bin);
+    child.write(input);
+    child.closeWriteChannel();
+    bool finished=child.waitForFinished(-1);
+    auto output=QString::fromUtf8(child.readAll()).trimmed();
+    require(finished && child.exitStatus()==QProcess::NormalExit && child.exitCode()==0,
+            bin+" stopped. Do not format or reuse any space. "+output.right(350));
+    return output;
+}
+QJsonObject shrink(const QJsonObject &choice,qint64 first) {
+    auto disk=choice["path"].toString();
+    auto option=choice["windows"].toObject();
+    auto path=option["device"].toString();
+    auto expected=choice["table"].toObject();
+    auto parts=expected["partitions"].toArray();
+    qint64 newSize=first-option["start"].toInteger();
+    auto bytes=option["bytes"].toInteger();
+    require(choice["sector"]==512 && first%2048==0 && newSize*512>=64*GiB && newSize*512<bytes,
+            "Invalid Windows resize boundary.");
+    bool changed=false;
+    for(int i=0;i<parts.size();++i){
+        auto p=parts[i].toObject();
+        if(p["node"]!=path) continue;
+        require(!changed && p["type"].toString().toUpper()==data && p["size"].toInteger()==bytes/512 &&
+                p["start"].toInteger()+newSize==first,"Windows geometry mismatch.");
+        p.insert("size",newSize);
+        parts[i]=p;
+        changed=true;
+    }
+    require(changed,"Windows partition not found.");
+    expected.insert("partitions",parts);
+    auto stillValid=[&]{
+        require(sequence(disk)==choice["seq"].toString() && table(disk)==choice["table"].toObject() &&
+            cmd("/usr/sbin/blockdev",{"--getsize64",path}).toLongLong()==bytes &&
+            sysvoid::read("/sys/class/block/"+QFileInfo(path).fileName()+"/start").toLongLong()==option["start"].toInteger()
+            && cmd("/usr/bin/lsblk",{"-nr","-o","MOUNTPOINTS",disk}).isEmpty(),
+            "Storage changed during resizing. Stopping.");
+    };
+    stillValid();
+    checkWindows(path,bytes);
+    QStringList edit{"--lock=no","--wipe","never","--wipe-partitions","never","-N",QString::number(option["number"].toInt()),disk};
+    QByteArray spec="size="+QByteArray::number(newSize)+"\n";
+    writeCommand("/usr/sbin/sfdisk",QStringList{"--no-act"}+edit,spec);
+    QStringList resize{"-P","--size",QString::number(newSize*512),path};
+    require(cmd("/usr/sbin/ntfsresize",QStringList{"--no-action"}+resize,-1,true)
+        .contains("The read-only test run ended successfully."),"Windows resize rehearsal failed.");
+    cmd("/usr/sbin/sgdisk",{"--backup=/run/udev/sysvoid-install/original.gpt",disk},30000,true);
+    stillValid();
+    checkWindows(path,bytes);
+    require(writeCommand("/usr/sbin/ntfsresize",resize,"y\n").contains("Successfully resized NTFS"),
+            "Cannot confirm NTFS resize. Original partition boundaries retained. Stop and check Windows.");
+    ntfsHeader(path,newSize*512);
+    stillValid();
+    writeCommand("/usr/sbin/sfdisk",edit,spec);
+    verifyGpt(disk);
+    require(sequence(disk)==choice["seq"].toString() && table(disk)==expected &&
+            cmd("/usr/sbin/blockdev",{"--getsize64",path}).toLongLong()==newSize*512,
+            "Could not verify the shortened Windows partition. No new partitions formatted.");
+    ntfsHeader(path,newSize*512);
+    return expected;
+}
+
 QJsonObject candidate(QJsonObject d){
     auto disk=d["path"].toString();
     require(QRegularExpression("^/dev/(sd[a-z]+|vd[a-z]+|nvme[0-9]+n[0-9]+)$").match(disk).hasMatch()
@@ -57,7 +169,8 @@ QJsonObject candidate(QJsonObject d){
     auto parts=d["children"].toArray();
     bool shared=!parts.isEmpty();
     QJsonObject t;
-    int highest=0;
+    int highest=0, dataNumber=0, dataCount=0;
+    QJsonObject win;
     QList<Gap> used;
     QFile f(disk);
     require(f.open(QIODevice::ReadOnly|QIODevice::Unbuffered),"Cannot inspect disk.");
@@ -77,7 +190,7 @@ QJsonObject candidate(QJsonObject d){
         require(existing.size()==parts.size() && t["sectorsize"].toInt()==sector &&
             t["firstlba"].toInteger()>=2+16384/sector && t["lastlba"].toInteger()<=sectors-2-16384/sector,
             "Partition map inconsistent.");
-        int efi=0, ntfs=0;
+        int efi=0;
         QSet<QString> ids;
         for(auto val:existing) {
             auto p=val.toObject();
@@ -101,20 +214,30 @@ QJsonObject candidate(QJsonObject d){
                 ++efi;
             } else if(type==data) {
                 require(child["fstype"]=="ntfs","Only unencrypted NTFS basic data volumes are supported on a shared drive.");
-                ++ntfs;
+                try {checkClean(path);}
+                catch(const QString &) {throw QString("NTFS is busy, hibernated or needs checking. Check it in Windows and shut down fully.");}
+                win=p;
+                dataNumber=n;
+                ++dataCount;
             } else require(type==reserved || type==recovery,"Unsupported partition type on shared drive.");
             used.append({p["start"].toInteger(),p["size"].toInteger()});
         }
-        require(efi==1 && ntfs>0,"No supported Windows installation detected.");
+        require(efi==1 && dataCount>0,"No supported Windows installation detected.");
     }
     auto gap=largest(sectors,sector,used,shared?t["firstlba"].toInteger():MiB/sector,
                      shared?t["lastlba"].toInteger():sectors-MiB/sector-1);
-    require(gap.count>0,"No contiguous 32 GiB unallocated space. Use Windows Disk Management to shrink the volume first.");
+    QJsonObject option;
+    QString reason="No contiguous 32 GiB gap. Automatic shrinking needs one supported Windows NTFS partition.";
+    if(shared && sector==512 && dataCount==1){
+        try {option=resizeOption(win,dataNumber,used,t["lastlba"].toInteger());}
+        catch(const QString &why){reason="Cannot shrink Windows. Fully shut down Windows, disable Fast Startup and check the volume. "+why;}
+    }
+    require(gap.count>0 || !option.isEmpty(),reason);
     require(seq==sequence(disk),"Disk changed during inspection.");
     auto summary=QString("%1  ·  %2  ·  %3 GiB  ·  %4").arg(disk,d["model"].toString().simplified())
         .arg(bytes/(1024*MiB)).arg(d["serial"].toString().right(8));
     QJsonObject result{{"path",disk},{"seq",seq},{"bytes",bytes},{"sector",sector},{"summary",summary},
-        {"shared",shared},{"table",t},{"first",gap.start},{"count",gap.count},{"number",highest+1}};
+        {"windows",option},{"shared",shared},{"table",t},{"first",gap.start},{"count",gap.count},{"number",highest+1}};
     result.insert("token",QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(result).toJson(QJsonDocument::Compact),
                         QCryptographicHash::Sha256).toHex()));
     return result;
@@ -138,8 +261,24 @@ QJsonArray inspect(){
     return result;
 }
 QJsonObject approved(QString token) {
-    require(token.size()==64,"Missing disk confirmation.");
-    for(auto v:inspect()) if(v.toObject()["token"]==token) return v.toObject();
+    auto fields=token.split(':');
+    require(fields.size()==3 && fields[0].size()==64,"Missing disk confirmation.");
+    auto size=fields[1].toInt();
+    require(size>=32,"Allocate at least 32 GiB.");
+    for(auto v:inspect()){
+        auto d=v.toObject();
+        if(d["token"]!=fields[0]) continue;
+        auto win=d["windows"].toObject();
+        qint64 sectors=qint64(size)*GiB/d["sector"].toInt();
+        if(fields[2]=="shrink"){
+            require(!win.isEmpty() && size<=win["limit"].toInteger() && size*GiB>win["adjacent"].toInteger(),
+                    "Requested shrink exceeds Windows limits.");
+            d.insert("first",win["end"].toInteger()-sectors);
+            d.insert("resize",true);
+        } else require(fields[2]=="free" && sectors<=d["count"].toInteger(),"Size exceeds unallocated space.");
+        d.insert("count",sectors);
+        return d;
+    }
     throw QString("Disk or partition layout changed. Restart setup.");
 }
 
@@ -147,7 +286,7 @@ QJsonArray partition(QString token) {
     auto choice=approved(token);
     auto disk=choice["path"].toString();
     auto seq=choice["seq"].toString();
-    const auto old=choice["table"].toObject();
+    auto old=choice["table"].toObject();
     int sector=choice["sector"].toInt(), num=choice["number"].toInt();
     qint64 start=choice["first"].toInteger(), end=start+choice["count"].toInteger(), middle=start+512*MiB/sector;
     struct NewPart { int n; qint64 start,end; QString type,code,uuid,mount,fs; };
@@ -160,6 +299,7 @@ QJsonArray partition(QString token) {
     quint64 active=0;
     require(ioctl(guard.handle(),BLKGETDISKSEQ,&active)==0 && active==seq.toULongLong(),"Disk identity changed.");
     require(approved(token)==choice,"Layout changed. No space allocated.");
+    if(choice["resize"].toBool()) old=shrink(choice,start);
     QStringList args{"--set-alignment=1"};
     for(const auto &p:fresh){
         require(!QFile::exists(node(disk,p.n)),"Partition number already in use.");
@@ -168,7 +308,7 @@ QJsonArray partition(QString token) {
             <<QString("--partition-guid=%1:%2").arg(p.n).arg(p.uuid);
     }
     args<<disk;
-    cmd("/usr/sbin/sgdisk",args,60000);
+    cmd("/usr/sbin/sgdisk",args,-1);
     guard.close();
     cmd("/usr/bin/udevadm",{"settle","--timeout=20"},25000);
     verifyGpt(disk);
