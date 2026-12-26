@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 23
+# Build and test sysVoid OS Beta 24
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.23-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.24-amd64.iso.sha256
 ```
 
 The Software Store build uses the KDE Discover 6.8.4 source archive from Debian, verifies its SHA-256 and adapts the frontend and notifier with build/store-ui.py. The local binaries use the distribution libraries and backends. Check library compatibility and update the version and digest in build/store-frontend.sh when moving to a new KDE release. The image includes the matching source archive and build scripts in /usr/share/doc/sysvoid-store.
@@ -31,7 +31,9 @@ After installation, the desktop user downloads the Steam launcher archive from V
 
 The build checks the NVIDIA candidate version before downloading. If a newer release appears, validate its kernel compatibility and update the version, DKMS overrides and package manifest together. The offline build test rechecks the SHA-256 manifest and simulates installation from the packaged files in a new network namespace. This test does not exercise physical hardware.
 
-The NVIDIA repository key is fingerprint-checked. APT downloads the driver and dependencies into the image. A DKMS override for 620.70.10 on 7.4-amd64 adapts the VM flags, hugetlb predicate and display helper header paths in the temporary driver build. Recheck this override before updating either version. No machine signing key is distributed.
+The build verifies the NVIDIA repository key and uses the signed Debian 13 packages as packaging templates. The 620.70.10 packages are intermediate build inputs. [graphics.sh](build/graphics.sh) verifies pinned SHA-256 digests for [NVIDIA 620.85.02](https://download.nvidia.com/XFree86/Linux-x86_64/620.85.02/), its matching [open kernel modules](https://github.com/NVIDIA/open-gpu-kernel-modules/tree/620.85.02) and [NV-CONTROL library](https://github.com/NVIDIA/nvidia-settings/tree/620.85.02). The sysVoid packages replace the executables, libraries, firmware and module sources, including 32-bit libraries. The old kernel patch is no longer needed. DKMS creates the signing key on the destination machine.
+
+The same stage builds [mokutil 0.7.3](https://github.com/lcp/mokutil/tree/0.7.3) and the [Vulkan loader](https://github.com/KhronosGroup/Vulkan-Loader/tree/v1.4.372) with matching headers. The loader version does not determine which Vulkan features a GPU supports. The graphics test runs both loaders against Mesa lavapipe in separate offline roots. Test physical graphics output separately using the [PC test guide](INSTALL.md).
 
 The installer checks the GPU and Secure Boot state. A root-only directory under /run/udev carries the disk path, driver selection and optional enrollment password hash into the target. The helper validates the EFI partition's parent, checks cached package hashes, installs local packages with repository inputs disabled, builds the driver and checks module signer metadata. It installs signed shim and GRUB at the fallback EFI path and requests enrollment of the newly generated public key when needed. Enrollment must be completed at the firmware console.
 

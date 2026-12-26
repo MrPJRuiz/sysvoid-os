@@ -1,8 +1,8 @@
-# Software comparison for Beta 23
+# Software comparison for Beta 24
 
 Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) with the [sysVoid OS package manifest](debian-packages.tsv) on December 26, 2026. Version numbers below omit distribution revisions. The NVIDIA packages and gaming setup downloads are separate from the live package manifest.
 
-| Component | Prism OS | sysVoid OS Beta 23 |
+| Component | Prism OS | sysVoid OS Beta 24 |
 | --- | --- | --- |
 | Plasma, KDE Frameworks, Qt, Wayland | 6.8.4, 6.32.0, 6.11.2, 1.26.0 | Same |
 | Chromium | 156.0.8078.159 | Same |
@@ -10,8 +10,8 @@ Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) 
 | OpenSSH | 10.6p2 | Same, with SFTP |
 | BlueZ, PipeWire, WirePlumber | 5.88, 1.6.12, 0.5.21 | Same |
 | Mesa | 26.3.3 | Same |
-| Vulkan loader | 1.4.372.0 | 1.4.363.0 |
-| NVIDIA driver | 620.85.02 | 620.70.10 offline bundle |
+| Vulkan loader | 1.4.372.0 | 1.4.372.0 |
+| NVIDIA driver | 620.85.02 | 620.85.02 offline bundle |
 | Steam | Gaming setup | Gaming Setup |
 | GE-Proton | 11-19 | 11-20 for x86-64 through Gaming Setup |
 | Steam Linux Runtime | 4 | 4.0 managed by Steam on demand |
@@ -19,7 +19,7 @@ Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) 
 | Kernel | 7.4 installed, 7.3.10 live fallback | 7.4 live and installed |
 | Calamares, SQLite, systemd | 3.4.3, 3.55.0, 263 | Same |
 | Python | 3.14.11 and 3.15.3 | Same interpreter versions |
-| MokManager and mokutil | 16.1 and 0.7.3 | 16.1 and 0.7.2 |
+| MokManager and mokutil | 16.1 and 0.7.3 | 16.1 and 0.7.3 |
 | GRUB | UEFI 2.14, USB BIOS 2.16 | 2.14 for both |
 | Plymouth | 26.134.222 | Not included |
 | dracut | 113 | initramfs-tools 0.151 with dracut-install 113 as a helper |

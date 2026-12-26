@@ -27,7 +27,7 @@ bool checkBundle(bool install) {
     if (!QDir::setCurrent(cache.path())) return false;
     if (!run("/usr/bin/sha256sum",{"-c","--quiet","SHA256SUMS"})) return false;
     auto packages=cache.entryList({"*.deb"},QDir::Files);
-    if (!packages.contains("nvidia-open_620.70.10-1_amd64.deb")) return false;
+    if (!packages.contains("nvidia-open_620.85.02-0sysvoid1_amd64.deb")) return false;
     QStringList args{"-o","Dir::Etc::sourcelist=/dev/null","-o","Dir::Etc::sourceparts=-",
                      "-y","--no-remove","--no-install-recommends"};
     if (!install) args<<"--simulate";

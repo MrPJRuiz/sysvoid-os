@@ -1263,7 +1263,7 @@ libvpl2	1:2.17.0-1
 libvpx12:amd64	1.17.0-1
 libvte-2.91-0:amd64	0.84.3-2
 libvte-2.91-common	0.84.3-2
-libvulkan1:amd64	1.4.363.0-1
+libvulkan1:amd64	1.4.372.0-0sysvoid1
 libwacom-common	2.20.0-1
 libwacom9:amd64	2.20.0-1
 libwavpack1:amd64	5.9.0-2
@@ -1337,7 +1337,7 @@ libxmlsec1-nss10312:amd64	1.3.12-2
 libxmlsec1-openssl10312:amd64	1.3.12-2
 libxmu6:amd64	2:1.1.3-4+b1
 libxmuu1:amd64	2:1.1.3-4+b1
-libxnvctrl0:amd64	620.70.10-1
+libxnvctrl0:amd64	620.85.02-0sysvoid1
 libxpm4:amd64	1:3.5.20-1
 libxpresent1:amd64	1.0.1-1+b3
 libxrandr2:amd64	2:1.5.4-1+b4
@@ -1398,7 +1398,7 @@ mesa-libgallium:amd64	26.3.3-1
 mesa-vulkan-drivers:amd64	26.3.3-1
 messagelib-data	4:26.08.2-2
 mobile-broadband-provider-info	20261111-1
-mokutil	0.7.2-2
+mokutil	0.7.3-0sysvoid1
 mount	2.42.4-1
 mtools	4.0.50-1
 ncurses-base	6.6+20260608-2

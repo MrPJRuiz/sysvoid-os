@@ -105,13 +105,13 @@ int main(int argc,char **argv) {
     QString info="Secure Boot    "+sb;
     for (auto &c:cards) info+="\n"+c.name+"   ·   "+c.driver;
     label(info,"card")->setTextFormat(Qt::PlainText);
-    auto gpu=new QCheckBox("Install NVIDIA 620 open kernel modules and driver offline");
+    auto gpu=new QCheckBox("Install NVIDIA 620.85.02 open kernel modules and driver offline");
     gpu->setVisible(sysvoid::nvidia(cards));
     gpu->setEnabled(sb!="Unknown");
     body->addWidget(gpu);
     if (sysvoid::nvidia(cards)) label("Select only for a supported Turing or newer GPU. Leave unchecked for the standard Linux graphics stack.");
     auto pin=QString::number(QRandomGenerator::system()->bounded(100000000)).rightJustified(8,'0');
-    auto code=label("<b>One-time enrollment code &nbsp; "+pin+"</b><br>On reboot press any key. Choose Enroll MOK → Continue → Yes. Enter the digits, then choose Reboot. Only enroll the key you requested here.","code");
+    auto code=label("<b>One-time enrollment code &nbsp; "+pin+"</b><br>At reboot press any key. Enroll MOK → Continue → Yes → enter code → Reboot.","code");
     auto saved=new QCheckBox("I saved my enrollment code");
     body->addWidget(saved);
     auto buttons=new QHBoxLayout;

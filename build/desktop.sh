@@ -57,6 +57,10 @@ Exec=sysvoid-os
 Categories=System;
 END
 sed 's/^Exec=.*/Exec=sysvoid-os --session/' usr/share/applications/sysvoid-os.desktop >etc/xdg/autostart/sysvoid-os.desktop
+# sysvoid-live owns live login. The Debian tty generator otherwise calls
+# init-config.sh from the optional live-config package on every boot.
+mkdir -p etc/systemd/system-generators
+ln -sfn /dev/null etc/systemd/system-generators/live-config-getty-generator
 cat >etc/systemd/system/sysvoid-live.service <<'END'
 [Unit]
 Description=Prepare the temporary sysvoid-os account

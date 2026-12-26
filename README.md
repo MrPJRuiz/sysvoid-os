@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 23 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 24 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 23 adds GE-Proton 11-20 to Gaming Setup with Steam-managed Linux Runtime 4.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 24 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.23-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.24-amd64.iso.sha256)
 
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
 
@@ -103,7 +103,7 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 ## What's in the image
 
 - The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
-- Setup offers an offline NVIDIA 620.70.10 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
+- Setup offers an offline NVIDIA 620.85.02 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
 - The desktop has a centered taskbar, Start search and two coordinated themes that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
 - The [Gaming page](docs/gaming.png) opens Gaming Setup or launches Steam when installed. It reads the default Steam library and automatically applies selected performance options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
@@ -120,6 +120,10 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 24 installed offline on a blank 80 GiB QEMU disk with Secure Boot enabled and no network device. The test temporarily simulated an NVIDIA PCI vendor ID inside the live guest. The installer built and signed the driver on Linux 7.4. MokManager accepted the one-time code and [mokutil confirmed enrollment after reboot](docs/mok24.png). The signed module reached hardware detection and reported no GPU. The installed system also accepted the 32-bit NVIDIA libraries offline. Both Vulkan loader architectures enumerated a Mesa software device in isolated tests.
+
+The final ISO shortens the enrollment instructions and disables an unused live-console generator. It was boot-tested and its provisioning executable, mokutil, Vulkan loader and offline package manifests were checked against the installation test. Physical NVIDIA acceleration, monitor outputs and motherboard firmware remain unverified.
 
 Beta 23 booted from virtual USB in a Secure Boot VM. The GE-Proton installer downloaded the official x86-64 release as a non-root test user, verified its checksum, extracted the tool and checked the runtime requirement. Offline tests checked interrupted setup and existing files. A signed-in Steam game launch and runtime download remain untested.
 

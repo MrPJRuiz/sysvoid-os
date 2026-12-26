@@ -1,0 +1,20 @@
+#!/bin/bash
+# Inspect the image that will be copied to the USB, not just the staging tree.
+set -euo pipefail
+cd /build
+lba=$(xorriso -indev preview.iso -find /live/filesystem.squashfs -exec report_lba -- 2>/dev/null |
+    awk -F, '/File data lba:/ {print $2 + 0}')
+[[ $lba =~ ^[1-9][0-9]*$ ]]
+offset=$((lba * 2048))
+for path in usr/bin/mokutil usr/sbin/sysvoid-provision usr/lib/x86_64-linux-gnu/libvulkan.so.1.4.372 \
+            opt/sysvoid/{nvidia,nv32,compat32}/SHA256SUMS; do
+    unsquashfs -offset "$offset" -cat preview.iso "$path" | cmp - "root/$path"
+done
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+unsquashfs -offset "$offset" -d "$tmp/image" -no-progress preview.iso \
+    opt/sysvoid/nvidia opt/sysvoid/nv32 opt/sysvoid/compat32
+for group in nvidia nv32 compat32; do
+    (cd "$tmp/image/opt/sysvoid/$group" && sha256sum --strict --quiet -c SHA256SUMS)
+done
+echo "Verified offline graphics packages in preview.iso"

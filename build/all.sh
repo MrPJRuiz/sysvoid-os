@@ -8,8 +8,8 @@ cd /build
 test ! -e root
 echo 'deb http://deb.debian.org/debian experimental main' >/etc/apt/sources.list.d/exp.list
 apt-get update
-apt-get install -y --no-install-recommends wget git ca-certificates curl build-essential pkg-config cmake qt6-base-dev qt6-svg-dev liblayershellqtinterface-dev libkf6service-dev libkf6iconthemes-dev libkf6kio-dev squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools dosfstools qemu-system-x86 ovmf seabios qemu-utils debootstrap rsync zstd cpio python3 gnupg sbsigntool gettext kirigami-addons-dev libappstreamqt-dev libkf6crash-dev libkf6idletime-dev libkf6kcmutils-dev libkf6purpose-dev libkf6statusnotifieritem-dev libkirigami-dev libmarkdown2-dev qcoro-qt6-dev qt6-declarative-dev qml6-module-org-kde-kitemmodels libkf6userfeedback-dev libkf6xmlgui-dev qt6-webview-dev
-for step in bootstrap install runtime store nvidia openssh compile desktop theme store-frontend store-desktop test-store test-theme test-files test-offline image; do
+apt-get install -y --no-install-recommends wget git ca-certificates curl build-essential pkg-config cmake qt6-base-dev qt6-svg-dev liblayershellqtinterface-dev libkf6service-dev libkf6iconthemes-dev libkf6kio-dev squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools dosfstools qemu-system-x86 ovmf seabios qemu-utils debootstrap rsync zstd cpio python3 gnupg sbsigntool gettext kirigami-addons-dev libappstreamqt-dev libkf6crash-dev libkf6idletime-dev libkf6kcmutils-dev libkf6purpose-dev libkf6statusnotifieritem-dev libkirigami-dev libmarkdown2-dev qcoro-qt6-dev qt6-declarative-dev qml6-module-org-kde-kitemmodels libkf6userfeedback-dev libkf6xmlgui-dev qt6-webview-dev libefivar-dev libefiboot-dev libkeyutils-dev libcrypt-dev libssl-dev gcc-multilib g++-multilib autoconf automake libtool libwayland-dev libxcb1-dev libxrandr-dev libxext-dev
+for step in bootstrap install runtime store nvidia graphics openssh compile desktop theme store-frontend store-desktop test-store test-theme test-files test-graphics test-offline image test-media-graphics; do
     bash /work/build/$step.sh
     if [[ $step == nvidia ]]; then chroot root /bin/bash </work/build/cache-games.sh; fi
 done
