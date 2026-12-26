@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
     menu.setWindowTitle("Start");
     menu.setWindowIcon(icon("start"));
     const QSize screen = app.primaryScreen()->availableSize();
-    menu.setFixedSize(qMin(548,screen.width()-12),qMin(500,screen.height()-36));
+    menu.setFixedSize(qMin(548,screen.width()-12),qMin(436,screen.height()-36));
     if (app.platformName().startsWith("wayland")) {
         menu.winId();
         using W = LayerShellQt::Window;
@@ -211,27 +211,6 @@ int main(int argc, char **argv) {
     QObject::connect(search,&QLineEdit::returnPressed,[&]{open(grid->item(0));});
     QObject::connect(grid,&QListWidget::itemClicked,open);
     QObject::connect(grid,&QListWidget::itemActivated,[&](QListWidgetItem *item){ if (!QApplication::mouseButtons()) open(item); });
-    auto foot = new QFrame;
-    foot->setObjectName("foot");
-    foot->setFixedHeight(64);
-    auto tools = new QHBoxLayout(foot);
-    tools->setContentsMargins(28,8,24,8);
-    auto mode = new QLabel(lake::dark() ? "☾   Automatic theme" : "☀   Automatic theme");
-    tools->addWidget(mode);
-    tools->addStretch();
-    auto toggle = new QPushButton;
-    toggle->setObjectName("automatic");
-    toggle->setAccessibleName("Automatic theme");
-    toggle->setCheckable(true);
-    toggle->setChecked(lake::choice()==lake::automatic);
-    toggle->setText(toggle->isChecked()?"On":"Off");
-    toggle->setMinimumWidth(62);
-    QObject::connect(toggle,&QPushButton::clicked,[&](bool on){
-        lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
-        app.quit();
-    });
-    tools->addWidget(toggle);
-    body->addWidget(foot);
     fill();
     QShortcut escape(QKeySequence(Qt::Key_Escape),&menu);
     QObject::connect(&escape,&QShortcut::activated,&app,&QApplication::quit);

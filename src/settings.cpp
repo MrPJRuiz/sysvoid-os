@@ -114,21 +114,23 @@ int main(int argc,char **argv) {
     Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics"};
     Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig"};
     Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics"};
-    Row wallpaper{"Appearance","Automatic theme (7 AM to 7 PM daylight), Day or Night","scene"};
+    Row wallpaper{"Appearance","Choose Automatic, Day or Night for wallpaper, icons and colors","scene"};
+    Row automatic{"Automatic theme","Day from 7 AM to 7 PM, Night from 7 PM to 7 AM","automatic"};
+    Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote"};
     Row updates{"Software updates","Check installed packages in Discover","plasma-discover --mode update"};
     QList<Page> pages{
         {"Home","go-home",{{"sysVoid OS  ·  "+channel,system,"systemsettings"},wallpaper,graphics,security,updates}},
         {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen"},{"Sound","Output, input and volume","kcm_pulseaudio"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /"},{"System monitor","Processes and resource use","plasma-systemmonitor"}}},
         {"Bluetooth and devices","preferences-system-bluetooth",{{"Bluetooth","Pair and manage devices","kcm_bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter"}}},
-        {"Network and internet","network-wireless",{{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement"},{"Proxy","Configure network proxy","kcm_proxy"}}},
-        {"Personalization","preferences-desktop-theme",{wallpaper,{"Colors","Light, dark and accent colors","kcm_colors"},{"Themes","Desktop appearance","kcm_lookandfeel"},{"Fonts","Size and rendering","kcm_fonts"},{"Night light","Warm display colors after dark","kcm_nightlight"}}},
+        {"Network and internet","network-wireless",{remote,{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement"},{"Proxy","Configure network proxy","kcm_proxy"}}},
+        {"Personalization","preferences-desktop-theme",{automatic,wallpaper,{"Colors","Light, dark and accent colors","kcm_colors"},{"Themes","Desktop appearance","kcm_lookandfeel"},{"Fonts","Size and rendering","kcm_fonts"},{"Night light","Warm display colors after dark","kcm_nightlight"}}},
         {"Apps","applications-other",{{"Installed apps","Browse or remove software","plasma-discover --mode installed"},{"Default apps","Browser, email and file manager","kcm_componentchooser"},{"Startup apps","Choose what starts at sign-in","kcm_autostart"}}},
         {"Windows apps","computer",{{"Windows Mode","Create or open a virtual machine using your own Windows ISO and license","virt-manager --connect qemu:///system"},{"Virtualization",QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.","kvm"}}},
         {"Accounts","user-identity",{{"Your account","Profile, password and other users","kcm_users"},{"Session","Restore applications after sign-in","kcm_smserver"}}},
         {"Time and language","preferences-system-time",{{"Date and time","Clock, time zone and synchronization","kcm_clock"},{"Language and region","Display language and formats","kcm_regionandlang"},{"Keyboard","Input layouts and typing","kcm_keyboard"}}},
         {"Gaming","input-gaming",{{"Gaming Center","Steam library, GameMode and performance overlay","gaming"},{"Gaming Setup","Steam, 32-bit libraries and Proton Easy Anti-Cheat","sysvoid-welcome"},{"Steam and games","Launch Steam or open Gaming Setup","steam"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller"},power,{"Anti-cheat","Check support before installing a game","anti"}}},
         {"Accessibility","preferences-desktop-accessibility",{{"Accessibility","Visual cues, keyboard filters and screen reader","kcm_access"},{"Shortcuts","Customize keyboard commands","kcm_keys"},{"Desktop effects","Magnification and animations","kcm_kwin_effects"}}},
-        {"Privacy and security","security-high",{security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker"},{"Recent activity","Manage file and application history","kcm_recentFiles"},{"Search","Choose indexed folders","kcm_baloofile"}}},
+        {"Privacy and security","security-high",{remote,security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker"},{"Recent activity","Manage file and application history","kcm_recentFiles"},{"Search","Choose indexed folders","kcm_baloofile"}}},
         {"Updates","system-software-update",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo"}}}
     };
     for (auto &p:pages) new QListWidgetItem(lake::symbol(p.icon),p.name,nav);
@@ -180,7 +182,7 @@ int main(int argc,char **argv) {
                 auto image=new QLabel;
                 static const QMap<QString,QString> symbols{
                     {"graphics","video-display"},{"anti","security-high"},{"steam","applications-games"},
-                    {"gaming","input-gaming"},{"kcm_powerdevilprofilesconfig","battery"},
+                    {"automatic","preferences-desktop-color"},{"sysvoid-remote","network-server"},{"gaming","input-gaming"},{"kcm_powerdevilprofilesconfig","battery"},
                     {"kcm_gamecontroller","input-gaming"},{"scene","preferences-desktop-wallpaper"},
                     {"kcm_pulseaudio","audio-volume-high"},{"kcm_kscreen","video-display"}
                 };
@@ -196,6 +198,24 @@ int main(int argc,char **argv) {
                     status->setStyleSheet("font-size:12px");
                     status->setAttribute(Qt::WA_TransparentForMouseEvents);
                     line->addWidget(status);
+                }
+                if (r.action=="automatic") {
+                    auto toggle=new QPushButton;
+                    toggle->setObjectName("automatic");
+                    toggle->setMinimumWidth(68);
+                    toggle->setAccessibleName("Automatic theme");
+                    toggle->setCheckable(true);
+                    toggle->setChecked(lake::choice()==lake::automatic);
+                    toggle->setText(toggle->isChecked()?"On":"Off");
+                    line->addWidget(toggle);
+                    delete arrow;
+                    QObject::connect(toggle,&QPushButton::clicked,[toggle](bool on){
+                        lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
+                        toggle->setText(on?"On":"Off");
+                    });
+                    QObject::connect(button,&QPushButton::clicked,toggle,&QPushButton::click);
+                    rows->addWidget(button);
+                    continue;
                 }
                 line->addWidget(arrow);
                 for (auto l:{image,desc,arrow}) l->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -213,8 +233,10 @@ int main(int argc,char **argv) {
     nav->setCurrentRow(app.arguments().contains("--gaming")?9:0);
     QTimer poll;
     QString current=lake::name();
+    int mode=lake::choice();
     QObject::connect(&poll,&QTimer::timeout,&window,[&]{
-        if (current==lake::name()) return;
+        if (current==lake::name() && mode==lake::choice()) return;
+        mode=lake::choice();
         current=lake::name();
         lake::style(window);
         window.setWindowIcon(lake::icon("settings"));

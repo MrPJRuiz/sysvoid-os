@@ -1272,6 +1272,8 @@ libwireplumber-0.5-0:amd64	0.5.21-1
 libwpd-0.10-10:amd64	0.10.3-4
 libwpg-0.3-3:amd64	0.3.5-1
 libwps-0.4-4:amd64	0.4.15-1
+libwrap0:amd64	7.6.q-37
+libwtmpdb0	0.81.0-1
 libx11-6:amd64	2:1.8.14-1
 libx11-data	2:1.8.14-1
 libx11-xcb1:amd64	2:1.8.14-1
@@ -1400,6 +1402,10 @@ ocean-sound-theme	6.8.4-1
 ocl-icd-libopencl1:amd64	2.3.4-1+b1
 okular	4:26.08.2-1
 okular-data	4:26.08.2-1
+openssh-client	1:10.6p2-2
+openssh-common	1:10.6p2-2
+openssh-server	1:10.6p2-2
+openssh-sftp-server	1:10.6p2-2
 openssl	4.0.4-1
 openssl-provider-legacy	4.0.4-1
 os-prober	1.85
@@ -1552,6 +1558,7 @@ qtpaths6:amd64	6.11.2+dfsg-10
 qtpaths6-bin	6.11.2+dfsg-10
 readline-common	8.3-5
 rsync	3.5.2+ds1-2
+runit-helper	2.16.7
 samba-libs:amd64	2:4.25.4+dfsg-1
 sbsigntool	0.9.5-2
 sddm	0.21.0+git20260819.da0b64d-1

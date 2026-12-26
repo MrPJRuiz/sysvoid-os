@@ -1,0 +1,11 @@
+[Unit]
+Description=sysVoid SSH and SFTP
+After=network.target
+ConditionPathExists=/run/sysvoid-sshd.conf
+
+[Service]
+Type=notify
+RuntimeDirectory=sshd
+RuntimeDirectoryMode=0755
+ExecStartPre=/usr/sbin/sshd -t -f /run/sysvoid-sshd.conf
+ExecStart=/usr/sbin/sshd -D -f /run/sysvoid-sshd.conf

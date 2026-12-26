@@ -1,0 +1,7 @@
+#!/bin/sh
+case "$2" in
+    up|down|vpn-up|vpn-down|dhcp4-change|reapply|connectivity-change)
+        if test -e /etc/sysvoid-os/access.json || test -e /run/sysvoid-access.json; then
+            /usr/libexec/sysvoid-access network
+        fi ;;
+esac

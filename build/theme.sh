@@ -90,3 +90,6 @@ GRUB_TIMEOUT=10
 GRUB_DEFAULT=0
 GRUB_DISABLE_OS_PROBER=true' >etc/default/grub.d/90-sysvoid.cfg
 etc/grub.d/11_sysvoid_windows | grub-script-check
+install -Dm644 /work/build/sysvoid-access.service usr/lib/systemd/system/sysvoid-access.service
+install -Dm755 /work/build/remote-network etc/NetworkManager/dispatcher.d/90-sysvoid-access
+install -Dm644 /work/build/org.sysvoid.access.policy usr/share/polkit-1/actions/org.sysvoid.access.policy

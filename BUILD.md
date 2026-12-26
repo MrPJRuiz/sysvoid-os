@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 14
+# Build and test sysVoid OS Beta 15
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,10 +8,10 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.14-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.15-amd64.iso.sha256
 ```
 
-The File Explorer smoke test checks the default folder association, taskbar and Recycle Bin shortcuts, then launches Home, a local directory and the trash in a headless session. The build checks Plasma color and icon switching with an isolated profile in the staged system. For a visual check, boot the USB, open Start, then select Settings → Appearance → Night. Confirm the panel icons, wallpaper, Settings and Files update. Enable Automatic theme from Start and confirm the current local time determines the theme again.
+The File Explorer smoke test checks the default folder association, taskbar and Recycle Bin shortcuts, then launches Home, a local directory and the trash in a headless session. The build checks Plasma color and icon switching with an isolated profile in the staged system. For a visual check, boot the USB, open Start, then select Settings → Appearance → Night. Confirm the panel icons, wallpaper, Settings and Files update. Enable Automatic theme in Personalization and confirm the current local time determines the theme again.
 
 Start each build with an empty container. Debian sid and experimental move over time. The [manifest](docs/debian-packages.tsv) records the installed versions. The NVIDIA cache is listed [separately](docs/nvidia-bundle.sha256). Recheck upstream package availability, compatibility and redistribution requirements before publishing any binaries.
 
@@ -72,3 +72,9 @@ bash /work/build/vm.sh shrink usb
 ```
 
 Select Shrink Windows, choose 40 GiB and finish the install. Power off. Run `python3 /work/build/check-resize.py shrink.qcow2 40`. The verifier extracts a disposable NTFS copy. It reads files with ntfscat's read-only force option on the copy because ntfsresize schedules a Windows consistency check. That option is never used to change the filesystem. Compare all six files, the three other partitions, original GPT properties and new ranges. Start the installed system with `bash /work/build/vm.sh shrink installed`. A real Windows startup and disk check are separate release tests.
+
+## Remote access checks
+
+The build pins the Debian OpenSSH packages together. Review the [upstream portable release](https://www.openssh.org/releasenotes.html) and Debian versions before changing the pin. The image masks the distribution's SSH service and socket and removes build-time host keys. The setup tool generates its own host key locally on first enablement and checks the configuration with sshd before starting the dedicated service.
+
+Use an isolated virtual network. Verify the listener is absent on a fresh install. Configure a disposable test account with a public key, check the displayed fingerprint, then test an SFTP round trip. Verify file-only mode rejects shell commands. Turn access off and check that new connections fail. Test reconnecting the network and restarting the VM separately for session and startup settings.

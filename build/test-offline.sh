@@ -80,3 +80,17 @@ test "$result" = 12
 touch "$client/steam.sh" "$client/ubuntu12_32/steam"
 chmod 755 "$client/steam.sh" "$client/ubuntu12_32/steam"
 prepare
+
+# SSH is opt-in. Host identities must never be baked into the image.
+for pkg in openssh-client openssh-server openssh-sftp-server; do
+    test "$(chroot root dpkg-query -W -f='${Version}' "$pkg")" = 1:10.6p2-2
+done
+test "$(readlink root/etc/systemd/system/ssh.service)" = /dev/null
+test "$(readlink root/etc/systemd/system/ssh.socket)" = /dev/null
+test ! -e root/etc/sysvoid-os/access.json
+test ! -e root/etc/sysvoid-os/host_ed25519
+if compgen -G 'root/etc/ssh/ssh_host_*_key' >/dev/null; then exit 1; fi
+test -x root/usr/bin/sysvoid-remote
+test -x root/usr/libexec/sysvoid-access
+test -x root/etc/NetworkManager/dispatcher.d/90-sysvoid-access
+test -e root/usr/lib/systemd/system/sysvoid-access.service

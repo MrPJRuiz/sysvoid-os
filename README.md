@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 14 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 15 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 14 adds the new wolf mark from boot through sign-in and the desktop.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 15 adds SSH and SFTP setup and moves Automatic theme into Personalization.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.14-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.15-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -44,6 +44,18 @@ The lookup runs independently of authentication. It times out after six seconds,
 
 Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin switches between the empty and full designs from the [desktop icon set](artwork/icons/SOURCES.md).
 
+## Remote access
+
+[View the SSH and SFTP setup wizard](docs/ssh-setup.png)
+
+Open **Settings → Privacy and security → SSH and SFTP** or use **Network and internet**. OpenSSH 10.6p2 and its SFTP client and server ship on the image. Incoming access is off by default and unavailable on the live USB.
+
+1. Choose shell and file transfers, SFTP only or shell only. Import an Ed25519 public key from the connecting device or select your existing account password. Never move the private key.
+2. Confirm a trusted private IPv4 network and port. Access is limited to the current local account and the selected profile and subnet. Leave startup off to stop at reboot. Disable access before changing locations, particularly with reusable wired profiles.
+3. Review the settings and approve the administrator prompt. Copy the command for the other device and compare the host fingerprint before accepting the connection.
+
+File-only access disables shell commands and forwarding, but uses the account's normal filesystem permissions. It does not restrict files to the home folder. Shell users can transfer data even when SFTP is disabled. Reconfiguring replaces the previous account and key. Disable access to stop listening and remove the saved authorization.
+
 ## File Explorer
 
 Open Files from Start or the taskbar for Quick access and recent files. The sidebar links to your home folder, common locations, mounted drives and the Recycle Bin. Use Ctrl+T to add a tab, Ctrl+W to close it and Ctrl+L to enter a path. Search filters the current listing. Dolphin remains available for advanced file operations.
@@ -60,7 +72,7 @@ The Explorer interface is new C++ and Qt code built on KDE's KIO file widgets. T
 
 The boot selector, installer, sign-in screen and Start menu share the same [wolf artwork](artwork/icons/start.svg). Night mode lightens the outer fur for contrast.
 
-The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
+The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** under Personalization keeps the current look.
 
 The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors change together. Day uses the original desktop and app icon colors. Night brightens the midtones while retaining each icon’s hue. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
 
@@ -87,7 +99,11 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | Installer | Completed installation |
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
+[View Personalization and the automatic theme switch](docs/personalization.png)
+
 ## Verification on December 26, 2026
+
+Beta 15 installed offline in a Secure Boot VM. The installed session showed the smaller Start menu and the working Personalization switch. Testing found a public-key file permission issue. The corrected helper and wizard were installed in the test VM and included in the rebuilt ISO. Key login, SFTP upload and download with byte comparison, startup after reboot, rejection of shell commands in file-only mode and disabling access were checked on an isolated virtual network. Password sign-in and physical network changes remain untested.
 
 Beta 13 live USB tests covered launching Explorer from the taskbar, navigating Quick access, creating a folder, moving it to the Recycle Bin and restoring it. The build also checks the default directory handler and starts Explorer with multiple locations offline.
 
