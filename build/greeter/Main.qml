@@ -35,6 +35,15 @@ Item {
         source: "file:///usr/share/sysvoid-os/" + (root.night ? "night.png" : "day.png")
         fillMode: Image.PreserveAspectCrop
     }
+    Rectangle {
+        width: parent.width
+        height: parent.height * 0.56
+        gradient: Gradient {
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: 0.49; color: root.night ? "#20203550" : "#68203550" }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
     component LabelText: Text {
         color: root.ink
         font.family: "Inter Display"
@@ -88,37 +97,42 @@ Item {
         night: root.night
         enabled: String(config.Weather).toLowerCase() !== "false"
     }
-    Row {
+    Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(66, root.height * 0.095)
-        spacing: 20
+        y: Math.max(72, root.height * 0.135)
+        spacing: 0
         Row {
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
             LabelText {
                 id: clock
-                height: 100
                 text: (root.now.getHours() % 12 || 12) + ":" + Qt.formatTime(root.now, "mm")
-                font.family: "Manrope"
-                font.pixelSize: root.width < 720 ? 70 : 94
+                font.pixelSize: Math.round(Math.min(root.width * 0.14, root.height * 0.14, 116))
                 font.weight: Font.DemiBold
                 font.letterSpacing: -3
                 font.features: { "tnum": 1 }
+                color: "white"
+                style: Text.Raised
+                styleColor: "#5530445b"
             }
             LabelText {
                 anchors.baseline: clock.baseline
                 text: root.now.getHours() < 12 ? "AM" : "PM"
-                font.family: "Manrope"
-                font.pixelSize: root.width < 720 ? 18 : 23
-                font.weight: Font.ExtraBold
-                font.letterSpacing: 1
-                color: root.accent
+                font.pixelSize: Math.round(clock.font.pixelSize * 0.24)
+                font.weight: Font.Medium
+                color: "white"
+                style: Text.Raised
+                styleColor: "#5530445b"
             }
         }
-        Rectangle { width: 2; height: 64; y: 18; color: root.accent }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            LabelText { text: Qt.formatDate(root.now, "dddd"); font.pixelSize: 23 }
-            LabelText { text: Qt.formatDate(root.now, "MMMM d"); color: root.accent; font.weight: Font.DemiBold }
+        LabelText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDate(root.now, "dddd, MMMM d")
+            font.pixelSize: Math.max(18, Math.round(clock.font.pixelSize * (root.large ? 0.30 : 0.23)))
+            font.weight: Font.Medium
+            color: "white"
+            style: Text.Raised
+            styleColor: "#7730445b"
         }
     }
     Rectangle {

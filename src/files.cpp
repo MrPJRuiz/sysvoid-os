@@ -39,7 +39,7 @@ class Page : public QWidget {
         if(u.isLocalFile() && path.endsWith(".AppImage",Qt::CaseInsensitive)) {
             if(!QProcess::startDetached("/usr/bin/sysvoid-appimage",{path})) return;
         } else if(u.isLocalFile() && path.endsWith(".deb",Qt::CaseInsensitive)) {
-            if(!QProcess::startDetached("/usr/bin/plasma-discover",{"--local-filename",path})) return;
+            if(!QProcess::startDetached("/usr/local/bin/plasma-discover",{"--local-filename",path})) return;
         } else if(!QDesktopServices::openUrl(u) || !u.isLocalFile()) return;
         QSettings prefs("sysvoid-os","files");
         auto paths=prefs.value("recent").toStringList();

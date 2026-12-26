@@ -3,7 +3,10 @@ set -eu
 cd /build/root
 # Preserve Discover's ID, actions and MIME capabilities.
 mkdir -p usr/local/share/applications
-sed '0,/^Name=Discover$/s//Name=sysVoid Software Store/' usr/share/applications/org.kde.discover.desktop >usr/local/share/applications/org.kde.discover.desktop
+for desktop in usr/share/applications/org.kde.discover*.desktop; do
+    sed -E 's/^Name(\[en_GB\])?=Discover$/Name\1=Software Store/;s|^Exec=plasma-discover|Exec=/usr/local/bin/plasma-discover|;s|^Exec=.*/DiscoverNotifier |Exec=/usr/local/libexec/DiscoverNotifier |' "$desktop" >"usr/local/share/applications/${desktop##*/}"
+done
+cp usr/local/share/applications/org.kde.discover.notifier.desktop etc/xdg/autostart/
 cat >usr/share/applications/sysvoid-appimage.desktop <<'EOF'
 [Desktop Entry]
 Type=Application

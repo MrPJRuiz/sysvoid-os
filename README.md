@@ -1,20 +1,20 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 21 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 22 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 21 adds a software store for Debian and Flathub, AppImage shortcuts and optional automatic updates.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 22 refreshes Software Store and the taskbar and sign-in clocks.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.21-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.22-amd64.iso.sha256)
 
 ## Software Store
 
-Open **Start → Software Store** or type an app name in Start and choose **Search Store**. The sysVoid Software Store uses KDE Discover. It searches Debian applications and Flathub together. Check the source and permissions before installing. The live image contains both catalogs. Refresh them online for current versions and availability. Downloads and missing dependencies generally require internet access.
+Open **Start → Software Store** or type an app name in Start and choose **Search Store**. Software Store uses a customized KDE Discover frontend. It searches Debian and Flathub together. Each result shows its source. You can browse saved listings offline, see My apps or change Software sources. Check the source and permissions before installing. The live image contains both catalogs. Refresh them online for current versions and availability. Downloads and missing dependencies generally require internet access.
 
-- Double-click a trusted .deb file in File Explorer. Review the package in Discover and choose Install. PackageKit asks for authorization and uses APT to resolve available dependencies. Packages for other distributions or incompatible releases may fail.
+- Double-click a trusted .deb file in File Explorer. Review the package in Software Store and choose Install. PackageKit asks for authorization and uses APT to resolve available dependencies. Packages for other distributions or incompatible releases may fail.
 - Open a trusted x86-64 Type 2 .AppImage and choose Add to Start. This copies it into your account and creates a launcher without executing it. AppImages run with your user permissions. Manage copies under **Settings → Apps → AppImages**. Add a newer file with the same name to replace it.
 - Use **Settings → Updates** to review updates or enable automatic updates. Automatic updates start off and cover supported system packages as well as apps. Some changes may require authorization or a restart. Standalone AppImages need manual replacement.
 
-[Start menu](docs/start.png) · [Store search](docs/store-search.png) · [Apps settings](docs/apps.png) · [Add an AppImage](docs/add-appimage.png)
+[Software Store home](docs/store.png) · [Start menu](docs/start.png) · [Store search](docs/store-search.png) · [Night theme](docs/store-night.png) · [Apps settings](docs/apps.png) · [Add an AppImage](docs/add-appimage.png)
 
 ## First sign-in
 
@@ -48,7 +48,7 @@ Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid
 
 The login screen follows the day and night schedule and includes a local clock, account and password fields, larger text and power controls. The boot selector uses the moonlit lake at all hours and keeps GRUB’s vertical keyboard navigation.
 
-The sysVoid OS wordmark and 12-hour clock use Manrope. The clock uses semibold numerals and a smaller AM or PM marker in the theme accent color. The calendar and controls use Inter Display. When a connection is available before sign-in, the greeter requests local conditions from [wttr.in](https://github.com/chubin/wttr.in) over HTTPS. The service sees the public IP and estimates the city. VPNs can change the result. The greeter sends no account names, passwords or GPS coordinates. US locations use °F and other locations use °C.
+The sign-in screen uses the Manrope wordmark and an Inter Display clock. A large white time sits above the weekday and date. New Plasma panels use a compact 12-hour clock over the US date. Click it to open the [calendar](docs/clock.png). Existing panel customizations are preserved. When a connection is available before sign-in, the greeter requests local conditions from [wttr.in](https://github.com/chubin/wttr.in) over HTTPS. The service sees the public IP and estimates the city. VPNs can change the result. The greeter sends no account names, passwords or GPS coordinates. US locations use °F and other locations use °C.
 
 The lookup runs independently of authentication. It times out after six seconds, hides unavailable weather, retries after two minutes and refreshes successful results every 15 minutes. To turn it off, set `Weather=false` under `[General]` in `/usr/share/sddm/themes/sysvoid/theme.conf.user` before the next sign-in screen. The installer stays offline.
 
@@ -116,6 +116,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 22 booted from virtual USB in a Secure Boot VM. Software Store opened from Start without blocking offline browsing. A Firefox search returned Debian and Flathub listings. The open store changed from Day to Night. The compact clock opened the Plasma calendar. SDDM test mode rendered both sign-in themes. A complete online app installation and physical hardware were not tested for this build.
 
 Beta 21 booted from virtual USB in a Secure Boot VM. A Start search returned Debian and Flathub results offline. Double-clicking a local Debian package reached the administrator prompt. The automatic update preference persisted. A Type 2 test AppImage launched KCalc from Start and disappeared from search after removal. A disposable overlay installed a test Debian package and its missing dependency through APT and installed a signed Flathub theme extension. A complete graphical installation with administrator credentials and a scheduled unattended upgrade remain untested.
 

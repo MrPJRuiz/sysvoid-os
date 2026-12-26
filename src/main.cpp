@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
     nav->addWidget(store);
     QObject::connect(store,&QPushButton::clicked,[&]{
         auto text=search->text().trimmed();
-        launch("plasma-discover",text.isEmpty()?QStringList{}:QStringList{"--search",text});
+        launch("/usr/local/bin/plasma-discover",text.isEmpty()?QStringList{}:QStringList{"--search",text});
         app.quit();
     });
     auto more = new QPushButton("All apps   ›");

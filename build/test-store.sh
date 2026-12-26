@@ -11,8 +11,11 @@ test "$(offline xdg-mime query default application/vnd.debian.binary-package)" =
 test "$(offline xdg-mime query default application/vnd.appimage)" = sysvoid-appimage.desktop
 test "$(offline xdg-mime query default application/vnd.flatpak.ref)" = org.kde.discover.desktop
 offline desktop-file-validate /usr/share/applications/sysvoid-appimage.desktop
-grep -Fxq 'Name=sysVoid Software Store' root/usr/local/share/applications/org.kde.discover.desktop
-backends=$(offline dbus-run-session plasma-discover --listbackends 2>&1)
+grep -Fxq 'Name=Software Store' root/usr/local/share/applications/org.kde.discover.desktop
+test -x root/usr/local/libexec/DiscoverNotifier
+grep -q '^Exec=/usr/local/libexec/DiscoverNotifier ' root/etc/xdg/autostart/org.kde.discover.notifier.desktop
+offline /usr/local/bin/plasma-discover --help | grep -F 'Find, install and update apps'
+backends=$(offline dbus-run-session /usr/local/bin/plasma-discover --listbackends 2>&1)
 grep -Fq 'packagekit-backend' <<<"$backends"
 grep -Fq 'flatpak-backend' <<<"$backends"
 grep -Fxq 'gpg-verify=true' root/var/lib/flatpak/repo/config

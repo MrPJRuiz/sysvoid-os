@@ -20,6 +20,14 @@ taskbar.writeConfig("launchers", ["applications:sysvoid-files.desktop", "applica
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 const clock = bar.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["General"];
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Inter Display");
+clock.writeConfig("fontWeight", 400);
+clock.writeConfig("fontSize", 12);
+clock.writeConfig("showDate", true);
+clock.writeConfig("dateDisplayFormat", 2);
+clock.writeConfig("dateFormat", "custom");
+clock.writeConfig("customDateFormat", "M/d/yyyy");
 clock.writeConfig("use24hFormat", 0);
 bar.addWidget("org.kde.plasma.showdesktop");
