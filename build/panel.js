@@ -15,8 +15,8 @@ start.globalShortcut = "Meta+Space";
 shortcut("sysvoid-overview");
 const taskbar = bar.addWidget("org.kde.plasma.icontasks");
 taskbar.currentConfigGroup = ["General"];
-taskbar.writeConfig("launchers", ["applications:org.wildos.files.desktop", "applications:chromium.desktop",
-                                  "applications:org.wildos.store.desktop", "applications:org.wildos.settings.desktop"]);
+taskbar.writeConfig("launchers", ["applications:org.kde.dolphin.desktop", "applications:chromium.desktop",
+                                  "applications:org.kde.discover.desktop", "applications:sysvoid-settings.desktop"]);
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 bar.addWidget("org.kde.plasma.digitalclock");

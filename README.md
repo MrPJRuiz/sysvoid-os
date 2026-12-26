@@ -1,36 +1,40 @@
 # sysVoid OS
 
-A Linux gaming desktop built around a familiar Start menu, local accounts and a full-width taskbar. This repository rebuilds the [reference desktop](https://www.sysvoid.com/prism-os/) with new C++20 and Qt integration, KDE Plasma, and apps built directly from [WildOS upstream](https://github.com/wildorigins/wildos/tree/4e0fa089c672c68bf5f96ad5050094055692c648).
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 2 contains no Prism OS or WildOS application code.
 
-**0.1.0 Beta 1 is a development image for disposable QEMU VMs.** The installer erases the selected disk. Never attach a physical disk or a disk with data you need. No stable image has been released.
+**0.2.0 Beta 2 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Installation erases a single blank internal drive. Disconnect all other storage first. No stable image is available.
 
-[Build and test](BUILD.md) · [Beta source](https://github.com/MrPJRuiz/sysvoid-os/tree/beta) · [Stable channel](https://github.com/MrPJRuiz/sysvoid-os/tree/stable) · [Package manifest](docs/debian-packages.tsv)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.2.0-beta.2-amd64.iso.sha256)
 
-![The six-column Start menu on the sysVoid OS live desktop](docs/start.png)
+![Start on the installed desktop](docs/start.png)
 
-## What the first build includes
+## What's in the image
 
-- A three-second boot menu with Try, Install, Diagnostics and Restart. Calamares creates a UEFI system partition and an ext4 root on a blank virtual disk.
-- A C++ Start menu with 18 pinned items, application search, top-level home-folder search, All apps and power controls. The centered taskbar sits below four 4K backgrounds that change at fixed local hours.
-- Files, Mail, Calendar, Notes, Music, Videos, PDF, Terminal, Store, Settings, Task Manager, Capture, Archive, Games, Voice, Backup, Remote, Link, Lighting, Office, Windows Mode and its RDP client. Some are service or integration components. Inclusion does not establish feature parity.
-- Linux 7.4, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian retains Python 3.14 as its system interpreter. Qt 6.12.1 is still a porting target.
+- The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
+- Setup offers an offline NVIDIA 620.70.10 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
+- The desktop has a centered taskbar, Start search and four backgrounds that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
+- Gaming Center reads the default Steam library and generates GameMode and MangoHud launch options. Steam is a download link until installed. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
+- Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
+- The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
 
-| Desktop | File Explorer |
+| Boot selector | Graphics and boot |
 | --- | --- |
-| ![sysVoid OS desktop](docs/desktop.png) | ![Files](docs/files.png) |
-| Boot menu | Installer |
-| ![Boot choices](docs/boot.png) | ![Calamares](docs/installer.png) |
+| ![Boot selector](docs/boot.png) | ![Setup](docs/setup.png) |
+| Settings | Gaming |
+| ![Settings home](docs/settings.png) | ![Gaming](docs/gaming.png) |
+| Installer | Completed installation |
+| ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
-## VM test on December 26, 2026
+## Verification on December 26, 2026
 
-[Beta 1 checksum](docs/sysvoid-os-0.1.0-beta.1-amd64.iso.sha256) · [Installation result](docs/install-result.png) · [Installed desktop](docs/installed.png) · [Mail](docs/installed-mail.png) · [Windows Mode](docs/windows-mode.png) · [Settings](docs/settings.png)
+The test environment used QEMU/KVM, OVMF Secure Boot, an emulated USB stick, a blank 80 GiB VirtIO disk and no network. The test covered installation, boot without the USB, local sign-in and desktop launch. [Installed system checks](docs/verified.png) show the kernel, Secure Boot, mounted filesystems and service status.
 
-The image booted under OVMF with Secure Boot off, installed on a blank 64 GiB VirtIO disk and started from disk with the ISO removed. A new local user signed in to Plasma. Start search opened Mail and Windows Mode. The VM was offline. Mail reached account setup and Windows Mode reached its hardware checks. No real account, Windows guest, network update or physical machine was tested. Settings could not read security status.
+A separate test image simulated NVIDIA detection in the two setup executables. The driver packages, DKMS compilation, signing, firmware request, one-time code, MOK Manager enrollment and reboot used the actual software. [The guest reported the installed module and enrolled key](docs/mok.png). Module insertion reached hardware detection and returned no device. Graphics acceleration and physical firmware behavior have not been verified. The simulated adapter is absent from the candidate ISO.
 
-## Vision and remaining work
+The final image also opened [Mail account setup](docs/installed-mail.png) and [blocked a previously partitioned disk](docs/guard.png). No email account was connected. The VM tests did not exercise network services.
 
-Keep the reference desktop's appearance and behavior while replacing project-specific implementation from scratch. Keep external software separately attributable and reuse the project's artwork. Measure boot time, idle memory, input latency and game frame pacing before making performance claims.
+## Channels
 
-Next milestones include a graphical multi-OS selector with a saved default, a guided driver and MOK enrollment flow, matching sign-in and first-run screens, full Settings services, Windows guest testing, Steam and Proton provisioning, recovery and signed updates. Steam currently opens its download page. Do not rely on the Settings security or update indicators in this preview.
+[Beta](https://github.com/MrPJRuiz/sysvoid-os/tree/beta) tracks test builds. Main mirrors the current beta source. [Stable](https://github.com/MrPJRuiz/sysvoid-os/tree/stable) is reserved for validated releases. These are Git branches. Discover manages distribution packages. There is no signed sysVoid OS channel upgrade service yet.
 
-The `beta` branch carries development builds. The `stable` branch is reserved for builds that pass installation, upgrade, recovery, hardware and security checks. The branches exist now. Signed update feeds and promotion automation are pending.
+Before promotion, test multiple real PCs, display outputs, Wi-Fi, audio, suspend, GPU workloads and kernel updates. Measure performance on the intended hardware before making speed claims.

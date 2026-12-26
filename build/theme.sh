@@ -11,26 +11,17 @@ echo '[General]
 background=/usr/share/sysvoid-os/day.png
 showClock=true
 showlogo=hidden' >usr/share/sddm/themes/breeze/theme.conf.user
-for file in usr/share/applications/org.wildos.*.desktop; do
-    name=${file##*/org.wildos.}
-    name=${name%.desktop}
-    if test -f ".$icons/$name.svg"; then
-        sed -i "0,/^Icon=.*/s|^Icon=.*|Icon=$icons/$name.svg|" "$file"
-    fi
-done
 entry() {
     printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=%s\nCategories=System;\n' "$2" "$3" "$4" >"$1"
 }
 entry usr/share/applications/sysvoid-os.desktop "sysVoid OS" "sysvoid-start" sysvoid-os
 entry usr/share/applications/sysvoid-overview.desktop "Task view" "$icons/taskview.svg" "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut Overview"
+entry usr/share/applications/sysvoid-settings.desktop "Settings" "$icons/settings.svg" sysvoid-settings
 entry usr/share/applications/sysvoid-guide.desktop "sysVoid OS Guide" "$icons/start.svg" "sysvoid-os --guide"
-for name in write tables slides; do
-    entry usr/share/applications/sysvoid-$name.desktop "${name^}" "$icons/$name.svg" "wildos-$name"
-done
 mkdir -p etc/skel/Desktop
-entry etc/skel/Desktop/01-computer.desktop "This computer" "$icons/computer.svg" "wildos-files /"
-entry etc/skel/Desktop/02-home.desktop "Home" user-home "wildos-files"
-entry etc/skel/Desktop/03-trash.desktop "Recycle Bin" user-trash "wildos-files trash:/"
+entry etc/skel/Desktop/01-computer.desktop "This computer" "$icons/computer.svg" "dolphin /"
+entry etc/skel/Desktop/02-home.desktop "Home" user-home "dolphin"
+entry etc/skel/Desktop/03-trash.desktop "Recycle Bin" user-trash "dolphin trash:/"
 cp usr/share/applications/sysvoid-guide.desktop etc/skel/Desktop/05-guide.desktop
 chmod 755 etc/skel/Desktop/*.desktop
 cat >>usr/local/sbin/sysvoid-live <<'END'
@@ -53,7 +44,7 @@ sed -i 's/^NAME=sysvoid-os/NAME="sysVoid OS"/;s/PRETTY_NAME="sysvoid-os/PRETTY_N
 sed -i -E '/^    (productName|shortProductName|versionedName|shortVersionedName):/s/sysvoid-os/sysVoid OS/' etc/calamares/branding/sysvoid-os/branding.desc
 sed -i 's/Installing sysvoid-os/Installing sysVoid OS/' etc/calamares/branding/sysvoid-os/show.qml
 echo '[Icons]
-Theme=Fluent-yellow' >>etc/skel/.config/kdeglobals
+Theme=breeze' >>etc/skel/.config/kdeglobals
 sed -i '/^for (const board of desktops())/,$d' usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
 cat >>usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/layouts/org.kde.plasma.desktop-layout.js <<'END'
 for (const board of desktops()) {

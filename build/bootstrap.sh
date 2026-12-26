@@ -10,3 +10,5 @@ mount --rbind /dev root/dev
 mount --make-rslave root/dev
 mount -t sysfs sys root/sys
 chroot root apt-get update
+sed -i 's/ main$/ main contrib non-free non-free-firmware/' root/etc/apt/sources.list root/etc/apt/sources.list.d/exp.list
+chroot root apt-get update

@@ -48,11 +48,7 @@ int main(int argc, char **argv) {
         return QFile::exists(file) ? QIcon(file) : QIcon::fromTheme(id);
     };
     const bool live = QFile::exists("/run/live/medium/live/filesystem.squashfs");
-    const bool vm = live && readText("/sys/class/dmi/id/sys_vendor").contains("QEMU");
-    auto install = [vm] {
-        if (vm) launch("sudo",{"-n","/usr/bin/calamares"});
-        else QMessageBox::information(nullptr,"sysVoid OS","Installation is available in a disposable QEMU VM.");
-    };
+    auto install = [live] { if (live) launch("sysvoid-setup"); };
     if (app.arguments().contains("--install")) { install(); return 0; }
     if (app.arguments().contains("--session")) {
         if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Session")) return 0;
@@ -69,9 +65,8 @@ int main(int argc, char **argv) {
     if (app.arguments().contains("--guide")) {
         QMessageBox::information(nullptr,"sysVoid OS Guide",
             "Open Start to search applications. Use Settings for personalisation and Windows Mode for virtualisation.\n\n"
-            "This beta is for disposable QEMU virtual machines. Install erases the selected disk. "
-            "Use only a blank virtual disk and eject the ISO before restarting.\n\n"
-            "Secure Boot enrollment is not available. Do not import a key for this build.");
+            "Start the live USB in UEFI mode. Disconnect other disks. Use a blank internal disk of at least 32 GiB. Installation erases the selected drive. Remove the USB before restarting.\n\n"
+            "If setup issued a code, choose Enroll MOK, Continue, Yes, enter your code, then reboot.");
         return 0;
     }
     if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Start")) return 0;
@@ -141,15 +136,15 @@ int main(int argc, char **argv) {
     const auto home = QDir::homePath();
     QList<Entry> pinned{
         {"Steam","application-x-executable","xdg-open",{"https://store.steampowered.com/about/"}},
-        {"Gaming","input-gaming","wildos-games"},{"Files","files","wildos-files"},
-        {"Store","store","wildos-store"},{"Chromium","browser","chromium"},
-        {"Settings","settings","wildos-settings"},{"Terminal","terminal","wildos-terminal"},
-        {"Mail","mail","wildos-mail"},{"Calendar","calendar","wildos-calendar"},
-        {"Write","write","wildos-write"},{"Tables","tables","wildos-tables"},
-        {"Slides","slides","wildos-slides"},{"Calculator","calculator","kcalc"},
-        {"Notes","notes","wildos-notes"},{"Music","music","wildos-music"},
-        {"Videos","videos","wildos-videos"},{"Documents","folder-documents","wildos-files",{home+"/Documents"}},
-        {"Pictures","folder-pictures","wildos-files",{home+"/Pictures"}}
+        {"Gaming","input-gaming","sysvoid-settings",{"--gaming"}},{"Files","files","dolphin"},
+        {"Store","store","plasma-discover"},{"Chromium","browser","chromium"},
+        {"Settings","settings","sysvoid-settings"},{"Terminal","terminal","konsole"},
+        {"Mail","mail","kmail"},{"Calendar","calendar","korganizer"},
+        {"Write","write","libreoffice",{"--writer"}},{"Tables","tables","libreoffice",{"--calc"}},
+        {"Slides","slides","libreoffice",{"--impress"}},{"Calculator","calculator","kcalc"},
+        {"Notes","notes","kate"},{"Music","music","elisa"},
+        {"Videos","videos","haruna"},{"Documents","folder-documents","dolphin",{home+"/Documents"}},
+        {"Pictures","folder-pictures","dolphin",{home+"/Pictures"}}
     };
     QList<Entry> apps;
     bool all = false;
@@ -211,8 +206,8 @@ int main(int argc, char **argv) {
         QObject::connect(b,&QPushButton::clicked,[&,cmd,args]{launch(cmd,args);app.quit();});
         tools->addWidget(b);
     };
-    shortcut("Files","folder-open","wildos-files");
-    shortcut("Settings","configure","wildos-settings");
+    shortcut("Files","folder-open","dolphin");
+    shortcut("Settings","configure","sysvoid-settings");
     shortcut("Power","system-shutdown","qdbus6",{"org.kde.LogoutPrompt","/LogoutPrompt","promptLogout"});
     body->addWidget(foot);
     fill();
