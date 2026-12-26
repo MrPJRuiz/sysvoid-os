@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 3
+# Build and test sysVoid OS Beta 4
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.3.0-beta.3-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.4.0-beta.4-amd64.iso.sha256
 ```
 
 Start each build with an empty container. Debian sid and experimental move over time. The [manifest](docs/debian-packages.tsv) records the installed versions. The NVIDIA cache is listed [separately](docs/nvidia-bundle.sha256). Recheck upstream package availability, compatibility and redistribution requirements before publishing any binaries.
@@ -30,3 +30,21 @@ For an interactive test, use a desktop hypervisor with UEFI, Microsoft third-par
 ### OS selector test
 
 After completing the installation, shut down the VM. Place a disposable raw GPT disk image with a Windows EFI partition in /build/windows-test.img. Use only a test image you are authorized to run. Never pass a host device. Run `bash /work/build/vm.sh trial selector` to attach the second disk read-only. Verify that Windows Boot Manager appears, starts when selected and vanishes when the VM is restarted in `installed` mode. Check that the default still starts sysVoid OS after ten seconds. Compare hashes of the test image before and after the run. A loader with a dummy BCD can only verify handoff. Test Windows sign-in separately on real hardware.
+
+## Beta 4 storage policy
+
+The live user can request a read-only inventory. The privileged C++ helper accepts a fingerprint of a plan it can independently reproduce. This covers disk sequence, path, model, size, serial suffix, GPT entries, sector size and selected gap. The disk is locked and checked again after Calamares confirmation. Any mismatch stops allocation. The disk must stay connected and must not be modified by any other tool throughout setup.
+
+The storage job appends two GPT entries with new GUIDs. It re-reads the partition table and checks each old entry, then verifies both new entries against the kernel's sector boundaries and partition UUIDs before creating filesystems. Only these two new devices are passed to Calamares. The EFI loader lives on the new EFI partition. The installer registers a new firmware boot entry and may change boot priority. There is no automatic rollback of newly allocated space if installation fails.
+
+## Storage test fixtures
+
+Use a disposable Debian builder with ntfs-3g, gdisk, fdisk, mtools, QEMU and Python 3. Supply an authorized Microsoft EFI boot manager at /build/test-loader.efi solely for local testing. Never include it in the ISO or source tree. From /build run:
+
+```sh
+bash /work/build/test-windows.sh
+qemu-img create -f qcow2 -F raw -b /build/test-layout/disk.raw share.qcow2
+bash /work/build/vm.sh share usb
+```
+
+Use the Alongside Windows choice. After shutdown run `python3 /work/build/check-windows.py share.qcow2 shared` before reboot. The verifier compares all original GPT entries and hashes all original partition bytes, including the EFI, reserved, NTFS and recovery partitions. It requires a new EFI and root inside the test gap. Use a new qcow2 overlay for every test. For the two-drive case, attach a fresh overlay as a second writable VirtIO disk alongside a blank primary. Select the blank primary. After shutdown run the verifier on the Windows overlay with the final argument `separate`. This also compares every byte of the whole Windows drive. Keep Python assertions enabled.

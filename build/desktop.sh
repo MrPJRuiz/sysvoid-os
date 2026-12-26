@@ -4,10 +4,10 @@ cd /build/root
 mkdir -p etc/{sddm.conf.d,xdg/autostart,calamares/modules,calamares/branding/sysvoid-os,sysvoid-os} usr/local/sbin
 cat >etc/os-release.new <<'END'
 NAME=sysvoid-os
-PRETTY_NAME="sysvoid-os 0.3.0 Beta"
+PRETTY_NAME="sysvoid-os 0.4.0 Beta"
 ID=sysvoid-os
 ID_LIKE=debian
-VERSION_ID=0.3.0
+VERSION_ID=0.4.0
 HOME_URL="https://github.com/MrPJRuiz/sysvoid-os"
 END
 mv -fT etc/os-release.new etc/os-release
@@ -66,7 +66,7 @@ User=live
 Session=plasma.desktop' > /etc/sddm.conf.d/90-live.conf
 if test -d /sys/firmware/efi; then
   echo 'Defaults:live env_keep += "DISPLAY XAUTHORITY"
-live ALL=(root) NOPASSWD: /usr/sbin/sysvoid-provision --standard, /usr/sbin/sysvoid-provision --nvidia' > /etc/sudoers.d/live
+live ALL=(root) NOPASSWD: /usr/sbin/sysvoid-provision --inspect, /usr/sbin/sysvoid-provision --standard, /usr/sbin/sysvoid-provision --nvidia' > /etc/sudoers.d/live
   chmod 440 /etc/sudoers.d/live
 fi
 END
@@ -78,8 +78,8 @@ cat >etc/calamares/settings.conf <<'END'
 modules-search: [ local, /usr/lib/x86_64-linux-gnu/calamares/modules ]
 branding: sysvoid-os
 sequence:
-  - show: [welcome, locale, keyboard, partition, users, summary]
-  - exec: [partition, mount, unpackfs, machineid, fstab, locale, keyboard, localecfg, users, displaymanager, networkcfg, hwclock, initramfs, grubcfg, bootloader, umount]
+  - show: [welcome, locale, keyboard, users, summary]
+  - exec: [sysvoidstorage, mount, unpackfs, machineid, fstab, locale, keyboard, localecfg, users, displaymanager, networkcfg, hwclock, initramfs, grubcfg, bootloader, umount]
   - show: [finished]
 END
 cd etc/calamares
@@ -94,9 +94,9 @@ navigation: widget
 strings:
     productName: sysvoid-os
     shortProductName: sysvoid-os
-    version: "0.3.0 Beta"
-    shortVersion: "0.3.0"
-    versionedName: sysvoid-os 0.3.0 Beta
+    version: "0.4.0 Beta"
+    shortVersion: "0.4.0"
+    versionedName: sysvoid-os 0.4.0 Beta
     shortVersionedName: sysvoid-os Beta
     bootloaderEntryName: sysVoid OS
     productUrl: https://github.com/MrPJRuiz/sysvoid-os
@@ -147,11 +147,11 @@ grubCfg: /boot/grub/grub.cfg
 grubProbe: grub-probe
 efiBootMgr: efibootmgr
 installEFIFallback: false' >modules/bootloader.conf
-echo 'efiSystemPartition: /boot/efi
-defaultFileSystemType: ext4
-availableFileSystemTypes: [ext4]
-allowManualPartitioning: false
-allowAlongside: false
-allowReplace: false
-userSwapChoices: [none]' >modules/partition.conf
+rm -f modules/partition.conf
 echo 'backend: initramfs-tools' >modules/initramfs.conf
+module=/build/root/usr/lib/x86_64-linux-gnu/calamares/modules/sysvoidstorage
+mkdir -p "$module"
+printf 'type: job\nname: sysvoidstorage\ninterface: python\nscript: main.py\n' >"$module/module.desc"
+cp /work/build/storage.py "$module/main.py"
+# The custom storage job supplies firmwareType and the verified mount list.
+sed -i 's/^requiredModules: .*/requiredModules: [ "sysvoidstorage" ]/' "$module/../bootloader/module.desc"

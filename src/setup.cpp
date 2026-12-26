@@ -1,13 +1,27 @@
 #include <QtWidgets>
 #include "hardware.h"
 
+#include "storage.h"
 static int tests() {
-    auto valid=[](QByteArray extra,QByteArray second=""){
-        return sysvoid::checkDisks(R"({"blockdevices":[{"type":"disk","path":"/dev/sda"},{"type":"disk","path":"/dev/nvme0n1","size":85899345920)" + extra + "}" + second + "]}","/dev/sda").ok();
-    };
-    if (!valid("") || valid("",R"(,{"type":"disk","path":"/dev/sdb"})")) return 1;
-    for (QByteArray field:{R"(,"children":[{}])",R"(,"rm":true)",R"(,"ro":true)",R"(,"tran":"usb")",R"(,"pttype":"gpt")",R"(,"fstype":"ext4")",R"(,"mountpoint":"/")"})
-        if (valid(field)) return 2;
+    using namespace storage;
+    const QJsonObject fresh{{"partitions",QJsonArray{"efi","linux"}}};
+    const QJsonObject windows{{"id","original"},{"partitions",QJsonArray{"windows"}}};
+    QJsonObject combined{{"id","original"},{"partitions",QJsonArray{"windows","efi","linux"}}};
+    if (!preserved({},fresh,false) || preserved(windows,fresh,false) || preserved({},fresh,true)) return 7;
+    if (!preserved(windows,combined,true)) return 8;
+    combined["partitions"]=QJsonArray{"modified","efi","linux"};
+    if (preserved(windows,combined,true)) return 9;
+    for(int sector:{512,4096}) {
+        auto m=MiB/sector, total=80000*m;
+        QList<Gap> parts{{75000*m,100*m},{m,5000*m}};
+        Gap gap=largest(total,sector,parts,34,total-34);
+        if(gap.start!=5001*m || gap.count!=69999*m) return 1;
+        if(largest(total,sector,{{m,70000*m}},34,total-34).count) return 2;
+        if(largest(total,sector,{{m,10*m},{5*m,20*m}},34,total-34).count) return 3;
+        if(largest(total,sector,{{m,total}},34,total-34).count) return 4;
+        if(largest(total,sector,{{m,0}},34,total-34).count) return 5;
+        if(largest(total,sector,{{m,20000*m},{40000*m,20000*m}},34,total-34).count) return 6;
+    }
     return 0;
 }
 int main(int argc,char **argv) {
@@ -16,7 +30,7 @@ int main(int argc,char **argv) {
     QWidget window;
     window.setWindowTitle("Install sysVoid OS");
     window.setWindowIcon(QIcon("/usr/share/sysvoid-os/icons/start.svg"));
-    window.resize(860,550);
+    window.resize(920,610);
     window.setStyleSheet(R"(
         QWidget {background:white;color:#172033;font:14px "Noto Sans"}
         QLabel#rail {background:#e9f2ff;color:#174a98;padding:26px;font-weight:600}
@@ -28,7 +42,7 @@ int main(int argc,char **argv) {
     )");
     auto row=new QHBoxLayout(&window);
     row->setContentsMargins(0,0,0,0);
-    auto rail=new QLabel("Install sysVoid OS\n\n\nGraphics & boot\n\nLanguage & region\n\nKeyboard\n\nStorage\n\nAccount\n\nReview & install");
+    auto rail=new QLabel("Install sysVoid OS\n\n\nStorage & graphics\n\nLanguage & region\n\nKeyboard\n\nAccount\n\nReview & install");
     rail->setObjectName("rail");
     rail->setAlignment(Qt::AlignTop);
     row->addWidget(rail);
@@ -43,8 +57,25 @@ int main(int argc,char **argv) {
         body->addWidget(l);
         return l;
     };
-    label("Graphics & boot")->setStyleSheet("font-size:26px;font-weight:600");
-    auto disk=sysvoid::target();
+    label("Storage and graphics")->setStyleSheet("font-size:26px;font-weight:600");
+    QProcess inspect;
+    inspect.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision","--inspect"});
+    inspect.waitForFinished(60000);
+    auto drives=QJsonDocument::fromJson(inspect.readAllStandardOutput()).array();
+    if (inspect.state()!=QProcess::NotRunning || inspect.exitStatus()!=QProcess::NormalExit || inspect.exitCode()) drives={};
+    auto choices=new QComboBox;
+    choices->addItem("Choose a destination");
+    QStringList blocked;
+    for(auto v:drives){
+        auto d=v.toObject();
+        if(d.contains("error")) blocked<<d["error"].toString();
+        else choices->addItem((d["shared"].toBool()?"Alongside Windows  ·  ":"Blank drive  ·  ")+d["summary"].toString(),d);
+    }
+    body->addWidget(choices);
+    auto details=label("","card");
+    details->setTextFormat(Qt::PlainText);
+    auto confirm=new QCheckBox("I verified this destination and backed up my data");
+    body->addWidget(confirm);
     auto cards=sysvoid::adapters();
     auto sb=sysvoid::secureBoot();
     QString info="Secure Boot    "+sb;
@@ -59,9 +90,6 @@ int main(int argc,char **argv) {
     auto code=label("<b>One-time enrollment code &nbsp; "+pin+"</b><br>On reboot press any key. Choose Enroll MOK → Continue → Yes. Enter the digits, then choose Reboot. Only enroll the key you requested here.","code");
     auto saved=new QCheckBox("I saved my enrollment code");
     body->addWidget(saved);
-    if (disk.ok()) label("Dual boot on separate drives: install with Windows disconnected. Shut down, reconnect Windows, then start the sysVoid OS drive to choose either system.");
-    body->addStretch();
-    label(disk.ok() ? "Installation will erase this disk after confirmation.\n"+disk.summary : disk.error,"card")->setTextFormat(Qt::PlainText);
     auto buttons=new QHBoxLayout;
     body->addLayout(buttons);
     buttons->addStretch();
@@ -73,20 +101,40 @@ int main(int argc,char **argv) {
         bool enroll=gpu->isChecked() && sb=="Enabled";
         code->setVisible(enroll);
         saved->setVisible(enroll);
-        next->setEnabled(disk.ok() && (!enroll || saved->isChecked()));
+        next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (!enroll || saved->isChecked()));
     };
-    refresh();
+    auto selection=[&]{
+        confirm->setChecked(false);
+        auto d=choices->currentData().toJsonObject();
+        if(d.isEmpty()) {
+            auto msg=blocked.isEmpty()?QString::fromUtf8(inspect.readAllStandardError()).trimmed():blocked.join("\n");
+            details->setText(choices->count()>1?"Only unallocated space will be used. Existing partitions will stay in place.":
+                "No safe target. "+msg.left(400));
+        } else {
+            auto sector=d["sector"].toInt();
+            auto start=d["first"].toInteger()*sector/storage::MiB;
+            auto size=d["count"].toInteger()*sector/storage::MiB;
+            details->setText((d["shared"].toBool()?QString("Keep Windows and all existing partitions. "):QString("Create a new GPT on the blank disk. "))+
+                QString("Use unallocated space from %1 to %2 MiB for a new 512 MiB EFI partition and %3 MiB Linux partition.").arg(start).arg(start+size).arg(size-512));
+        }
+        confirm->setEnabled(!d.isEmpty());
+        refresh();
+    };
+    QObject::connect(choices,&QComboBox::currentIndexChanged,selection);
+    QObject::connect(confirm,&QCheckBox::toggled,refresh);
+    selection();
     QObject::connect(gpu,&QCheckBox::toggled,refresh);
     QObject::connect(saved,&QCheckBox::toggled,refresh);
     QObject::connect(cancel,&QPushButton::clicked,&window,&QWidget::close);
     QProcess helper;
     QObject::connect(next,&QPushButton::clicked,[&]{
+        auto disk=choices->currentData().toJsonObject();
         helper.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision",gpu->isChecked()?"--nvidia":"--standard"});
         if (!helper.waitForStarted()) {
             QMessageBox::critical(&window,"Setup",helper.errorString());
             return;
         }
-        helper.write(disk.path.toUtf8()+"\n");
+        helper.write(disk["token"].toString().toUtf8()+"\n");
         if (gpu->isChecked() && sb=="Enabled") helper.write(pin.toLatin1()+"\n");
         helper.closeWriteChannel();
         window.hide();

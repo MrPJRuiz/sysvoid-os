@@ -1,16 +1,21 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 3 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 4 contains no Prism OS or WildOS application code.
 
-**0.3.0 Beta 3 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Installation erases a single blank internal drive. Disconnect all other storage first. No stable image is available.
+**0.4.0 Beta 4 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.3.0-beta.3-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.4.0-beta.4-amd64.iso.sha256)
 
 ## Dual boot with Windows
 
-Beta 3 adds a themed OS selector to the installed drive. It checks for Windows Boot Manager and its boot configuration store at every UEFI startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
+Beta 4 supports two UEFI storage plans. Read the [installation guide](INSTALL.md#prepare-windows-first) before changing a disk.
 
-**Use two drives.** Disconnect Windows for installation. Reconnect it with the PC powered off after the first successful sysVoid OS boot, then boot the sysVoid OS drive first. Never use Erase disk on a Windows drive. Read the [dual-boot instructions](INSTALL.md#windows-and-sysvoid-os-on-separate-drives) before installation.
+* **Alongside Windows** uses the largest contiguous unallocated region of at least 32 GiB on a supported Windows GPT drive. Prepare that space in Windows. Existing partitions stay in place, including Windows Recovery and the original EFI partition. Encrypted or unsupported layouts require a separate drive.
+* **Blank drive** creates a new GPT on an empty internal disk. Windows may remain connected or be reconnected after installation.
+
+![Same-drive storage plan](docs/setup.png)
+
+Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid OS firmware entry. The themed selector checks for Windows Boot Manager and its boot configuration store at every startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
 
 ![Installed OS selector with Windows Boot Manager selected](docs/selector.png)
 
@@ -25,7 +30,7 @@ Beta 3 adds a themed OS selector to the installed drive. It checks for Windows B
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
 - The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
 
-| Boot selector | Graphics and boot |
+| Boot selector | Storage and graphics |
 | --- | --- |
 | ![Boot selector](docs/boot.png) | ![Setup](docs/setup.png) |
 | Settings | Gaming |
@@ -34,6 +39,12 @@ Beta 3 adds a themed OS selector to the installed drive. It checks for Windows B
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 4 was installed under OVMF Secure Boot with a synthetic 48 GiB Windows-style disk. It contained Microsoft's signed EFI loader, a placeholder BCD, an MSR, an NTFS volume and a recovery partition. The installer created separate sysVoid OS partitions in the gap before recovery. [The installed system](docs/shared-boot.png) mounted its own EFI and root partitions. The original GPT entries and all four partition hashes matched. Selecting Windows reached Microsoft's loader, which reported the expected invalid placeholder BCD. The test did not include a working Windows installation.
+
+With [two writable drives](docs/two-drives.png), installation on the [blank SSD](docs/blank.png) left the entire Windows disk byte-for-byte unchanged. Both layouts booted to sysVoid OS sign-in without the USB. Setup [refused a disk with too little unallocated space](docs/no-room.png), and the refused disk matched its original image. See [storage comparisons](docs/storage-tests.txt) and [test procedure](BUILD.md#storage-test-fixtures). Real Windows startup, BitLocker recovery behavior and physical firmware compatibility remain unverified.
+
+### Earlier Beta 3 checks
 
 Beta 3 was installed on a fresh virtual disk. A second read-only GPT test disk contained a signed Microsoft EFI boot manager and a placeholder BCD file. The menu appeared with both OS choices. Selecting Windows launched Microsoft's loader, which stopped at the expected invalid BCD error. The test disk checksum was unchanged. With the second disk removed the [Windows entry disappeared](docs/single-os.png). Full Windows startup and physical hardware remain unverified.
 

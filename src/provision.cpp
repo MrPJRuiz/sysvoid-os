@@ -1,3 +1,4 @@
+#include "storage.h"
 #include "hardware.h"
 #include <unistd.h>
 #include <sys/stat.h>
@@ -24,14 +25,9 @@ int start(bool gpu) {
     if (!QFile::exists("/run/live/medium/live/filesystem.squashfs")) return fail("Start from the sysVoid OS live USB.");
     QLockFile lock("/run/sysvoid-install.lock");
     if (!lock.tryLock()) return fail("The installer is already open.");
-    auto disk=target();
-    if (!disk.ok()) return fail(disk.error);
-    QProcess signatures;
-    signatures.start("/usr/sbin/wipefs",{"--no-act","--noheadings","--output","TYPE",disk.path});
-    if (!signatures.waitForFinished() || signatures.exitStatus()!=QProcess::NormalExit || signatures.exitCode() ||
-        !signatures.readAllStandardOutput().trimmed().isEmpty()) return fail("Cannot confirm a blank disk. Check for filesystem or partition signatures.");
     QTextStream input(stdin);
-    if (input.readLine()!=disk.path) return fail("Storage changed. Reopen setup.");
+    auto token=input.readLine();
+    auto disk=storage::approved(token);
     QDir d(plan);
     if (d.exists() && !d.removeRecursively()) return fail("Cannot reset the installation plan.");
     if (::mkdir(plan.toUtf8().constData(),0700)) return fail("Cannot create the installation plan.");
@@ -54,7 +50,7 @@ int start(bool gpu) {
         }
         if (!save(plan+"/driver","nvidia")) return fail("Cannot save the driver choice.");
     }
-    if (!save(plan+"/disk",disk.path.toUtf8())) return fail("Cannot record the target.");
+    if (!save(plan+"/disk",disk["path"].toString().toUtf8()) || !save(plan+"/token",token.toUtf8())) return fail("Cannot record the target.");
     return run("/usr/bin/calamares",{}) ? 0 : 1;
 }
 int driver() {
@@ -81,6 +77,8 @@ int boot(QStringList args) {
     auto esp=probe("/usr/bin/findmnt",{"-no","SOURCE","/boot/efi"});
     auto disk=probe("/usr/bin/lsblk",{"-ndo","PKNAME",esp});
     if (disk.isEmpty() || "/dev/"+disk!=read(plan+"/disk")) return fail("EFI partition is on a different disk.");
+    if (esp!=read(plan+"/esp") || probe("/usr/bin/findmnt",{"-no","SOURCE","/"})!=read(plan+"/root"))
+        return fail("Unexpected target mount.");
     bool gpu=read(plan+"/driver")=="nvidia";
     if (gpu && driver()!=0) return 1;
     // The signed Debian GRUB loader looks for its configuration under EFI/debian.
@@ -90,6 +88,10 @@ int boot(QStringList args) {
         auto path="/boot/efi/EFI/BOOT/"+f;
         if (!probe("/usr/bin/sbverify",{"--list",path}).contains("signature 1")) return fail("Missing signed EFI component "+f);
     }
+    auto number=read("/sys/class/block/"+QFileInfo(esp).fileName()+"/partition");
+    if (!number.toInt() || !run("/usr/bin/efibootmgr",{"--create","--disk",read(plan+"/disk"),
+          "--part",number,"--label","sysVoid OS","--loader","\\EFI\\BOOT\\BOOTX64.EFI"}))
+        return fail("Cannot register the new sysVoid OS UEFI entry.");
     if (gpu && QFile::exists(plan+"/hash")) {
         if (!run("/usr/bin/mokutil",{"--import","/var/lib/dkms/mok.pub","--hash-file",plan+"/hash"}))
             return fail("Firmware key request failed.");
@@ -97,13 +99,28 @@ int boot(QStringList args) {
     return 0;
 }
 }
-int main(int argc,char **argv) {
+int main(int argc,char **argv) try {
     QCoreApplication app(argc,argv);
     if (geteuid()!=0) return fail("Administrator access is required.");
     qputenv("PATH","/usr/sbin:/usr/bin:/sbin:/bin");
+    qputenv("LC_ALL","C.UTF-8");
     auto args=app.arguments().mid(1);
+    if (args==QStringList{"--inspect"}) {
+        QTextStream(stdout)<<QJsonDocument(storage::inspect()).toJson(QJsonDocument::Compact)<<Qt::endl;
+        return 0;
+    }
+    if (args==QStringList{"--allocate"}) {
+        auto mounts=storage::partition(read(plan+"/token"));
+        for(auto v:mounts){
+            auto p=v.toObject();
+            if(!save(plan+(p["mountPoint"]=="/"?"/root":"/esp"),p["device"].toString().toUtf8()))
+                return fail("Could not save mount identity.");
+        }
+        if(!save(plan+"/mounts",QJsonDocument(mounts).toJson())) return fail("Cannot save mount plan.");
+        return 0;
+    }
     if (args==QStringList{"--standard"}) return start(false);
     if (args==QStringList{"--nvidia"}) return start(true);
     if (args==QStringList{"--driver-test"} && QFile::exists("/run/sysvoid-lab")) return driver();
     return boot(args);
-}
+} catch (const QString &why) {return fail(why);}
