@@ -56,6 +56,10 @@ static void addGamingControls(QVBoxLayout *rows) {
         if (!id.isEmpty() && !QDesktopServices::openUrl(QUrl("steam://rungameid/"+id)))
             QMessageBox::warning(games,"Play","Open Steam and sign in to start this game.");
     });
+    auto compatibility=new QLabel("In Steam, open a game’s Properties → Compatibility to choose GE-Proton. Restart Steam if it was open during setup.");
+    compatibility->setWordWrap(true);
+    compatibility->setStyleSheet("font-size:13px");
+    steam->addWidget(compatibility,3,1,1,2);
     auto refresh=[=]{
         bool installed=QFileInfo("/usr/games/steam").isExecutable();
         open->setVisible(installed);
@@ -65,6 +69,10 @@ static void addGamingControls(QVBoxLayout *rows) {
         auto selected=games->currentData();
         games->clear();
         auto home=QDir::homePath();
+        bool hasProton=false;
+        for (auto base:{"/.steam/steam","/.steam/root","/.steam/debian-installation","/.local/share/Steam"})
+            hasProton |= QFileInfo(home+base+"/compatibilitytools.d/GE-Proton11-20-x86_64/proton").isExecutable();
+        compatibility->setVisible(hasProton);
         QSet<QString> ids;
         for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.steam/debian-installation","/.var/app/com.valvesoftware.Steam/data/Steam"}){
             QDir folder(home+prefix+"/steamapps");
@@ -72,7 +80,8 @@ static void addGamingControls(QVBoxLayout *rows) {
                 auto id=QRegularExpression("^appmanifest_([0-9]+)\\.acf$").match(file).captured(1);
                 if (id.isEmpty() || ids.contains(id)) continue;
                 auto name=QRegularExpression("\"name\"\\s+\"([^\"]+)\"").match(sysvoid::read(folder.filePath(file))).captured(1);
-                if (name.isEmpty()) continue;
+                if (name.isEmpty() || name.startsWith("Steam Linux Runtime",Qt::CaseInsensitive)
+                    || name.startsWith("Proton ",Qt::CaseInsensitive)) continue;
                 ids.insert(id);
                 games->addItem(name,id);
             }
@@ -82,7 +91,7 @@ static void addGamingControls(QVBoxLayout *rows) {
         play->setVisible(!ids.isEmpty());
         description->setText(!ids.isEmpty()?"Choose a game from your Steam library.":
             installed?"Open Steam to install your first game. Your games will appear here.":
-            "Use Gaming Setup to install Steam, 32-bit libraries and Proton Easy Anti-Cheat.");
+            "Gaming Setup includes Steam, GE-Proton, 32-bit libraries and Proton Easy Anti-Cheat.");
     };
     refresh();
     QObject::connect(qApp,&QGuiApplication::applicationStateChanged,games,[refresh](Qt::ApplicationState state){
@@ -262,7 +271,7 @@ int main(int argc,char **argv) {
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
                 QString keywords=pages[i].name+" "+r.title+" "+r.detail;
-                if (r.action=="gaming") keywords+=" Game performance FPS launch options Gaming Setup Steam and games 32-bit libraries Proton Easy Anti-Cheat MangoHud Steam library";
+                if (r.action=="gaming") keywords+=" Game performance FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
                 if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
                 seen.insert(r.icon);
                 if (r.action=="gaming") {

@@ -84,6 +84,33 @@ touch "$client/steam.sh" "$client/ubuntu12_32/steam"
 chmod 755 "$client/steam.sh" "$client/ubuntu12_32/steam"
 prepare
 
+# GE-Proton is a per-user post-install download. Never leave a partial
+# installation or replace an existing compatibility tool.
+ge=/usr/libexec/sysvoid-prepare-proton
+test -x "root$ge"
+chown -R 65534:65534 "$client"
+prepare_ge() {
+    unshare -n chroot --userspec=65534:65534 root env HOME="$test_home" "$ge"
+}
+result=0
+prepare_ge || result=$?
+test "$result" = 10
+tools="$client/compatibilitytools.d"
+test -z "$(ls -A "$tools")"
+dest="$tools/GE-Proton11-20-x86_64"
+mkdir -p "$dest/files/bin"
+echo keep >"$dest/proton"
+result=0
+prepare_ge || result=$?
+test "$result" = 12
+grep -qx keep "$dest/proton"
+touch "$dest/files/bin/wine"
+chmod 755 "$dest/proton" "$dest/files/bin/wine"
+echo '"GE-Proton11-20-x86_64"' >"$dest/compatibilitytool.vdf"
+echo '"require_tool_appid" "4183110"' >"$dest/toolmanifest.vdf"
+prepare_ge
+grep -qx keep "$dest/proton"
+
 # SSH is opt-in. Host identities must never be baked into the image.
 for pkg in openssh-client openssh-server openssh-sftp-server; do
     test "$(chroot root dpkg-query -W -f='${Version}' "$pkg")" = 1:10.6p2-2

@@ -1,0 +1,40 @@
+#!/bin/bash
+# Run after Steam bootstrap, in the signed-in user's account only.
+set -euo pipefail
+(( EUID != 0 )) || exit 12
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 077
+version=GE-Proton11-20
+name=$version-x86_64
+digest=7a5212a5ef8329daebd726afa45db6281f8e9d7d7b1f9da17db3020f8c22bff1
+client=
+for path in "$HOME/.steam/steam" "$HOME/.steam/root" "$HOME/.steam/debian-installation" "$HOME/.local/share/Steam"; do
+    if [[ -x "$path/steam.sh" && -x "$path/ubuntu12_32/steam" ]]; then
+        client=$path
+        break
+    fi
+done
+[[ -n "$client" ]] || exit 12
+tools=$client/compatibilitytools.d
+dest=$tools/$name
+complete() {
+    [[ -x "$1/proton" && -x "$1/files/bin/wine" ]] &&
+    grep -Fq "\"$name\"" "$1/compatibilitytool.vdf" &&
+    grep -Eq '"require_tool_appid"[[:space:]]+"4183110"' "$1/toolmanifest.vdf"
+}
+if [[ -e "$dest" || -L "$dest" ]]; then
+    complete "$dest" && exit 0
+    exit 12
+fi
+mkdir -p "$tools"
+stage=$(mktemp -d "$tools/.sysvoid-ge-XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cd "$stage"
+curl -q --proto '=https' --fail --silent --show-error --location --retry 2 --connect-timeout 15 --max-time 1800 \
+    "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/$version/$name.tar.gz" -o tool.tgz || exit 10
+echo "$digest  tool.tgz" | sha256sum --check --status || exit 11
+tar -xzf tool.tgz --no-same-owner
+complete "$name" || exit 11
+# Keep other versions and never replace files created by Steam or the user.
+mv -Tn "$name" "$dest"
+[[ ! -e "$name" ]] || exit 12

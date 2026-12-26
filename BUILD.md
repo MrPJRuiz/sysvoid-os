@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 22
+# Build and test sysVoid OS Beta 23
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.22-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.23-amd64.iso.sha256
 ```
 
 The Software Store build uses the KDE Discover 6.8.4 source archive from Debian, verifies its SHA-256 and adapts the frontend and notifier with build/store-ui.py. The local binaries use the distribution libraries and backends. Check library compatibility and update the version and digest in build/store-frontend.sh when moving to a new KDE release. The image includes the matching source archive and build scripts in /usr/share/doc/sysvoid-store.

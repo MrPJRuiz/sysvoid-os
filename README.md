@@ -1,10 +1,12 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 22 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 23 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 22 refreshes Software Store and the taskbar and sign-in clocks.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 23 adds GE-Proton 11-20 to Gaming Setup with Steam-managed Linux Runtime 4.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.22-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.23-amd64.iso.sha256)
+
+[Compare the software and versions with Prism OS](docs/software-comparison.md)
 
 ## Software Store
 
@@ -20,7 +22,9 @@ Open **Start → Software Store** or type an app name in Start and choose **Sear
 
 US English, a US keyboard, US dollar amounts and a 12-hour clock are the defaults. The installer starts in America/New_York. Choose a different location or keyboard during setup if needed.
 
-Gaming Setup selects 32-bit graphics libraries, Steam and Proton Easy Anti-Cheat Runtime by default. Click **Install** and enter your administrator password once. The image provides the local packages. Setup downloads and verifies the Steam bootstrap as your regular user, then starts Steam with the [runtime installation request](https://steamdb.info/app/1826330/). Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
+Gaming Setup selects 32-bit graphics libraries, Steam, GE-Proton 11-20 and Proton Easy Anti-Cheat Runtime by default. Click **Install** and enter your administrator password once. The image provides the local packages. Setup downloads and verifies the Steam bootstrap as your regular user, then starts Steam with the [runtime installation request](https://steamdb.info/app/1826330/). Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
+
+GE-Proton is optional. Setup verifies the 572 MiB archive before adding it to your Steam account’s local compatibility tools. If Steam was already running, exit it and reopen it. In a game’s **Properties → Compatibility**, choose **GE-Proton11-20-x86_64** if you need it. Steam supplies Linux Runtime 4 on demand. Setup preserves existing per-game compatibility choices.
 
 Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
 
@@ -28,7 +32,7 @@ Under **Settings → Gaming**, select GameMode or MangoHud. GameMode starts on a
 
 This feature targets the last signed-in account in the bundled Linux Steam client. It scans installed game manifests across Steam libraries after Steam exits and at sign-in. Custom launchers and conflicting manual settings are skipped. Before each change, the helper saves the previous localconfig.vdf as localconfig.vdf.sysvoid-backup in the same directory. Keep Steam closed if restoring a backup. Separate Flatpak installations are outside its scope.
 
-![First sign-in with Gaming Setup and the 12-hour taskbar clock](docs/welcome.png)
+![Gaming Setup with GE-Proton selected](docs/welcome.png)
 
 ## Dual boot with Windows
 
@@ -116,6 +120,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 23 booted from virtual USB in a Secure Boot VM. The GE-Proton installer downloaded the official x86-64 release as a non-root test user, verified its checksum, extracted the tool and checked the runtime requirement. Offline tests checked interrupted setup and existing files. A signed-in Steam game launch and runtime download remain untested.
 
 Beta 22 booted from virtual USB in a Secure Boot VM. Software Store opened from Start without blocking offline browsing. A Firefox search returned Debian and Flathub listings. The open store changed from Day to Night. The compact clock opened the Plasma calendar. SDDM test mode rendered both sign-in themes. A complete online app installation and physical hardware were not tested for this build.
 
