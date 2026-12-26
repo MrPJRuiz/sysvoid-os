@@ -7,8 +7,33 @@ struct Page {QString name,icon; QList<Row> rows;};
 static void gamingCenter(QWidget *parent) {
     QDialog dialog(parent);
     dialog.setWindowTitle("Gaming Center");
-    dialog.resize(550,430);
+    dialog.resize(600,490);
     auto col=new QVBoxLayout(&dialog);
+    col->setContentsMargins(20,18,20,18);
+    col->setSpacing(10);
+    auto steam=new QHBoxLayout;
+    auto logo=new QLabel;
+    logo->setPixmap(lake::icon("pref-steam").pixmap(QSize(36,36),dialog.devicePixelRatioF()));
+    steam->addWidget(logo);
+    const bool installed=QFileInfo("/usr/games/steam").isExecutable();
+    steam->addWidget(new QLabel(installed?"<b>Steam</b><br>Installed":"<b>Steam</b><br>Not installed"),1);
+    auto addAction=[&](QString title,QString program,bool primary) {
+        auto button=new QPushButton(title);
+        if (primary) button->setObjectName("go");
+        steam->addWidget(button);
+        QObject::connect(button,&QPushButton::clicked,&dialog,[&dialog,program,title]{
+            if (QProcess::startDetached(program,{})) dialog.accept();
+            else QMessageBox::warning(&dialog,title,"Could not start "+program);
+        });
+        return button;
+    };
+    auto setup=addAction("Gaming Setup","/usr/bin/sysvoid-welcome",!installed);
+    setup->setIcon(lake::icon("pref-game-setup"));
+    setup->setIconSize({22,22});
+    if (installed) addAction("Open Steam","/usr/games/steam",true);
+    col->addLayout(steam);
+    col->addWidget(new QLabel("Gaming Setup installs Steam, 32-bit libraries and Proton Easy Anti-Cheat."));
+    col->addSpacing(6);
     auto status=sysvoid::probe("/usr/bin/gamemoded",{"-s"});
     col->addWidget(new QLabel(status.isEmpty()?"GameMode status unavailable":status));
     auto mode=new QCheckBox("Request GameMode while playing");
@@ -128,7 +153,7 @@ int main(int argc,char **argv) {
         {"Windows apps","pref-windows",{{"Windows Mode","Create or open a virtual machine using your own Windows ISO and license","virt-manager --connect qemu:///system","pref-vm"},{"Virtualization",QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.","kvm","info"}}},
         {"Accounts","pref-accounts",{{"Your account","Profile, password and other users","kcm_users","pref-profile"},{"Session","Restore applications after sign-in","kcm_smserver","taskview"}}},
         {"Time and language","pref-time",{{"Date and time","Clock, time zone and synchronization","kcm_clock","calendar"},{"Language and region","Display language and formats","kcm_regionandlang","pref-region"},{"Keyboard","Input layouts and typing","kcm_keyboard","pref-keyboard"}}},
-        {"Gaming","games",{{"Gaming Center","Steam library, GameMode and performance overlay","gaming","pref-trophy"},{"Gaming Setup","Steam, 32-bit libraries and Proton Easy Anti-Cheat","sysvoid-welcome","pref-game-setup"},{"Steam and games","Launch Steam or open Gaming Setup","steam","pref-steam"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller","pref-controller"},power,{"Anti-cheat","Check support before installing a game","anti","pref-anti"}}},
+        {"Gaming","games",{{"Gaming Center","Steam setup, game library, GameMode and performance overlay","gaming","pref-trophy"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller","pref-controller"},power,{"Anti-cheat","Check support before installing a game","anti","pref-anti"}}},
         {"Accessibility","pref-accessibility",{{"Accessibility","Visual cues, keyboard filters and screen reader","kcm_access","pref-assist"},{"Shortcuts","Customize keyboard commands","kcm_keys","pref-shortcuts"},{"Desktop effects","Magnification and animations","kcm_kwin_effects","pref-effects"}}},
         {"Privacy and security","pref-privacy",{remote,security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker","pref-lock"},{"Recent activity","Manage file and application history","kcm_recentFiles","pref-history"},{"Search","Choose indexed folders","kcm_baloofile","pref-search"}}},
         {"Updates","updates",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo","pref-release"}}}
@@ -144,6 +169,8 @@ int main(int argc,char **argv) {
             check(page.icon,"section:"+page.name);
             for (const auto &row:page.rows) check(row.icon,"row:"+row.title+":"+row.action);
         }
+        check("pref-steam","Gaming Center: Steam");
+        check("pref-game-setup","Gaming Center: Gaming Setup");
         for (QString theme:{"SysVoidDay","SysVoidNight"}) {
             QSet<QByteArray> rendered;
             for (const auto &id:names.keys()) {
@@ -176,7 +203,6 @@ int main(int argc,char **argv) {
         else if (a=="gaming") gamingCenter(&window);
         else if (a=="anti") info("Check the publisher’s Linux or Proton support for each game. Some anti-cheat systems require a native Windows installation.");
         else if (a=="repo") QDesktopServices::openUrl(QUrl("https://github.com/MrPJRuiz/sysvoid-os/tree/"+channel));
-        else if (a=="steam") QProcess::startDetached(QFile::exists("/usr/games/steam") ? "/usr/games/steam" : "/usr/bin/sysvoid-welcome", {});
         else {
             if (a.startsWith("kcm_")) a.prepend("systemsettings ");
             auto args=a.split(' ');
@@ -197,7 +223,9 @@ int main(int argc,char **argv) {
         for (int i=0;i<pages.size();i++){
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
-                if (seen.contains(r.icon) || !(pages[i].name+" "+r.title+" "+r.detail).contains(query,Qt::CaseInsensitive)) continue;
+                QString keywords=pages[i].name+" "+r.title+" "+r.detail;
+                if (r.action=="gaming") keywords+=" Gaming Setup Steam and games 32-bit libraries Proton Easy Anti-Cheat MangoHud Steam library";
+                if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
                 seen.insert(r.icon);
                 auto button=new QPushButton;
                 button->setAccessibleName(r.title);
@@ -214,12 +242,6 @@ int main(int argc,char **argv) {
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
                 arrow->setStyleSheet("font-size:22px");
-                if (r.action=="steam") {
-                    auto status=new QLabel(!QFile::exists("/usr/games/steam")?"Steam not detected":"Installed");
-                    status->setStyleSheet("font-size:12px");
-                    status->setAttribute(Qt::WA_TransparentForMouseEvents);
-                    line->addWidget(status);
-                }
                 if (r.action=="automatic") {
                     auto toggle=new QPushButton;
                     toggle->setObjectName("automatic");
