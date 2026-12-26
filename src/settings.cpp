@@ -181,21 +181,21 @@ int main(int argc,char **argv) {
     Row wallpaper{"Appearance","Choose Automatic, Day or Night for wallpaper, icons and colors","scene","photos"};
     Row automatic{"Automatic theme","Day from 7 AM to 7 PM, Night from 7 PM to 7 AM","automatic","pref-auto"};
     Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote","pref-ssh"};
-    Row updates{"Software updates","Check installed packages in Discover","plasma-discover --mode update","pref-upgrade"};
+    Row updates{"Software updates","Review available Debian and Flatpak updates","plasma-discover --mode update","pref-upgrade"};
     QList<Page> pages{
         {"Home","home",{{"sysVoid OS  ·  "+channel,system,"systemsettings","pref-about"},wallpaper,graphics,security,updates}},
         {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen","pref-display"},{"Sound","Output, input and volume","kcm_pulseaudio","pref-sound"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications","pref-bell"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /","pref-storage"},{"System monitor","Processes and resource use","plasma-systemmonitor","monitor"}}},
         {"Bluetooth and devices","pref-devices",{{"Bluetooth","Pair and manage devices","kcm_bluetooth","pref-bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse","pref-mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad","pref-touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter","pref-usb"}}},
         {"Network and internet","pref-network",{remote,{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement","pref-connections"},{"Proxy","Configure network proxy","kcm_proxy","pref-proxy"}}},
         {"Personalization","pref-personal",{automatic,wallpaper,{"Colors","Light, dark and accent colors","kcm_colors","pref-colors"},{"Themes","Desktop appearance","kcm_lookandfeel","pref-themes"},{"Fonts","Size and rendering","kcm_fonts","pref-fonts"},{"Night light","Warm display colors after dark","kcm_nightlight","pref-night"}}},
-        {"Apps","pref-apps",{{"Installed apps","Browse or remove software","plasma-discover --mode installed","store"},{"Default apps","Browser, email and file manager","kcm_componentchooser","pref-defaults"},{"Startup apps","Choose what starts at sign-in","kcm_autostart","pref-startup"}}},
+        {"Apps","pref-apps",{{"sysVoid Software Store","Search Debian and Flathub for apps","plasma-discover","store"},{"Installed apps","Browse or remove Debian packages and Flatpaks","plasma-discover --mode installed","report"},{"AppImages","Add portable apps to Start or remove them","sysvoid-appimage","archive"},{"Default apps","Browser, email and file manager","kcm_componentchooser","pref-defaults"},{"Startup apps","Choose what starts at sign-in","kcm_autostart","pref-startup"}}},
         {"Windows apps","pref-windows",{{"Windows Mode","Create or open a virtual machine using your own Windows ISO and license","virt-manager --connect qemu:///system","pref-vm"},{"Virtualization",QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.","kvm","info"}}},
         {"Accounts","pref-accounts",{{"Your account","Profile, password and other users","kcm_users","pref-profile"},{"Session","Restore applications after sign-in","kcm_smserver","taskview"}}},
         {"Time and language","pref-time",{{"Date and time","Clock, time zone and synchronization","kcm_clock","calendar"},{"Language and region","Display language and formats","kcm_regionandlang","pref-region"},{"Keyboard","Input layouts and typing","kcm_keyboard","pref-keyboard"}}},
         {"Gaming","games",{{"Gaming Center","Steam setup, game library, GameMode and performance overlay","gaming","pref-trophy"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller","pref-controller"},power,{"Anti-cheat","Check support before installing a game","anti","pref-anti"}}},
         {"Accessibility","pref-accessibility",{{"Accessibility","Visual cues, keyboard filters and screen reader","kcm_access","pref-assist"},{"Shortcuts","Customize keyboard commands","kcm_keys","pref-shortcuts"},{"Desktop effects","Magnification and animations","kcm_kwin_effects","pref-effects"}}},
         {"Privacy and security","pref-privacy",{remote,security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker","pref-lock"},{"Recent activity","Manage file and application history","kcm_recentFiles","pref-history"},{"Search","Choose indexed folders","kcm_baloofile","pref-search"}}},
-        {"Updates","updates",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo","pref-release"}}}
+        {"Updates","updates",{updates,{"Automatic updates","Let the store install app and system updates in the background","auto-updates","backup"},{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo","pref-release"}}}
     };
     if (app.arguments().contains("--test-icons")) {
         QMap<QString,QString> names;
@@ -284,19 +284,28 @@ int main(int argc,char **argv) {
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
                 arrow->setStyleSheet("font-size:22px");
-                if (r.action=="automatic") {
+                if (r.action=="automatic" || r.action=="auto-updates") {
+                    bool updates=r.action=="auto-updates";
                     auto toggle=new QPushButton;
                     toggle->setObjectName("automatic");
                     toggle->setMinimumWidth(68);
-                    toggle->setAccessibleName("Automatic theme");
+                    toggle->setAccessibleName(r.title);
                     toggle->setCheckable(true);
-                    toggle->setChecked(lake::choice()==lake::automatic);
+                    const QStringList keys{"--file","PlasmaDiscoverUpdates","--group","Global","--key","UseUnattendedUpdates"};
+                    auto enabled=[keys]{return sysvoid::probe("/usr/bin/kreadconfig6",keys).trimmed()=="true";};
+                    toggle->setChecked(updates ? enabled() : lake::choice()==lake::automatic);
                     toggle->setText(toggle->isChecked()?"On":"Off");
                     line->addWidget(toggle);
                     delete arrow;
-                    QObject::connect(toggle,&QPushButton::clicked,[toggle](bool on){
-                        lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
-                        toggle->setText(on?"On":"Off");
+                    QObject::connect(toggle,&QPushButton::clicked,[toggle,updates,keys,enabled](bool on){
+                        if (updates) {
+                            auto args=keys+QStringList{"--notify","--type","bool",on?"true":"false"};
+                            if (QProcess::execute("/usr/bin/kwriteconfig6",args)!=0 || enabled()!=on) {
+                                toggle->setChecked(enabled());
+                                QMessageBox::warning(toggle,"Automatic updates","Could not save this setting.");
+                            }
+                        } else lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
+                        toggle->setText(toggle->isChecked()?"On":"Off");
                     });
                     QObject::connect(button,&QPushButton::clicked,toggle,&QPushButton::click);
                     rows->addWidget(button);

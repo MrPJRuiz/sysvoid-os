@@ -1,10 +1,20 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 20 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 21 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 20 enables GameMode by default and leaves the FPS and system stats overlay off.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 21 adds a software store for Debian and Flathub, AppImage shortcuts and optional automatic updates.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.20-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.21-amd64.iso.sha256)
+
+## Software Store
+
+Open **Start → Software Store** or type an app name in Start and choose **Search Store**. The sysVoid Software Store uses KDE Discover. It searches Debian applications and Flathub together. Check the source and permissions before installing. The live image contains both catalogs. Refresh them online for current versions and availability. Downloads and missing dependencies generally require internet access.
+
+- Double-click a trusted .deb file in File Explorer. Review the package in Discover and choose Install. PackageKit asks for authorization and uses APT to resolve available dependencies. Packages for other distributions or incompatible releases may fail.
+- Open a trusted x86-64 Type 2 .AppImage and choose Add to Start. This copies it into your account and creates a launcher without executing it. AppImages run with your user permissions. Manage copies under **Settings → Apps → AppImages**. Add a newer file with the same name to replace it.
+- Use **Settings → Updates** to review updates or enable automatic updates. Automatic updates start off and cover supported system packages as well as apps. Some changes may require authorization or a restart. Standalone AppImages need manual replacement.
+
+[Start menu](docs/start.png) · [Store search](docs/store-search.png) · [Apps settings](docs/apps.png) · [Add an AppImage](docs/add-appimage.png)
 
 ## First sign-in
 
@@ -106,6 +116,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 21 booted from virtual USB in a Secure Boot VM. A Start search returned Debian and Flathub results offline. Double-clicking a local Debian package reached the administrator prompt. The automatic update preference persisted. A Type 2 test AppImage launched KCalc from Start and disappeared from search after removal. A disposable overlay installed a test Debian package and its missing dependency through APT and installed a signed Flathub theme extension. A complete graphical installation with administrator credentials and a scheduled unattended upgrade remain untested.
 
 Beta 20 booted from virtual USB in a Secure Boot VM. A fresh profile showed GameMode on and MangoHud off. Changing both and reopening Gaming retained the new choices. The packaged helper applied GameMode alone in a simulated Steam library without a preexisting settings file. A signed-in game launch remains untested.
 

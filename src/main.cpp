@@ -149,6 +149,14 @@ int main(int argc, char **argv) {
     auto label = new QLabel("Pinned");
     nav->addWidget(label);
     nav->addStretch();
+    auto store = new QPushButton(icon("store"),"Software Store");
+    store->setIconSize({22,22});
+    nav->addWidget(store);
+    QObject::connect(store,&QPushButton::clicked,[&]{
+        auto text=search->text().trimmed();
+        launch("plasma-discover",text.isEmpty()?QStringList{}:QStringList{"--search",text});
+        app.quit();
+    });
     auto more = new QPushButton("All apps   ›");
     nav->addWidget(more);
     main->addLayout(nav);
@@ -181,6 +189,7 @@ int main(int argc, char **argv) {
             std::sort(apps.begin(),apps.end(),[](const Entry &a,const Entry &b){return a.name.localeAwareCompare(b.name)<0;});
         }
         label->setText(!q.isEmpty() ? "Search results" : all ? "All apps" : "Pinned");
+        store->setText(q.isEmpty()?"Software Store":"Search Store");
         more->setText(listing ? "‹   Back" : "All apps   ›");
         grid->clear();
         auto append = [&](const Entry &e) {

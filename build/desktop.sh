@@ -14,6 +14,13 @@ mv -fT etc/os-release.new etc/os-release
 mkdir -p etc/skel/.config etc/network
 cat >etc/skel/.config/mimeapps.list <<'END'
 [Default Applications]
+application/vnd.debian.binary-package=org.kde.discover.desktop;
+application/x-deb=org.kde.discover.desktop;
+application/vnd.flatpak=org.kde.discover.desktop;
+application/vnd.flatpak.ref=org.kde.discover.desktop;
+application/vnd.flatpak.repo=org.kde.discover.desktop;
+application/vnd.appimage=sysvoid-appimage.desktop;
+application/x-iso9660-appimage=sysvoid-appimage.desktop;
 text/html=chromium.desktop;
 application/xhtml+xml=chromium.desktop;
 inode/directory=sysvoid-files.desktop;

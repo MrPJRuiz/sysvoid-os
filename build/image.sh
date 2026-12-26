@@ -18,7 +18,7 @@ set default=0
 set gfxpayload=keep
 set menu_color_normal=black/light-gray
 set menu_color_highlight=white/blue
-menuentry "Try sysVoid OS   /   Beta 20" --class sysvoid {
+menuentry "Try sysVoid OS   /   Beta 21" --class sysvoid {
  linux /live/vmlinuz boot=live quiet
  initrd /live/initrd
 }
@@ -39,6 +39,6 @@ rm -f root/usr/sbin/policy-rc.d root/var/lib/dbus/machine-id root/var/lib/system
 ln -s /etc/machine-id root/var/lib/dbus/machine-id
 chroot root dpkg-query -W >iso/live/packages.txt
 cp iso/live/packages.txt /work/out/
-mksquashfs root iso/live/filesystem.squashfs -noappend -no-progress -comp zstd -Xcompression-level 4 -b 256K -one-file-system -wildcards -e 'dev/*' 'proc/*' 'sys/*' 'run/*' 'tmp/*' 'var/cache/apt/*' 'var/lib/apt/lists/*' 'var/log/*'
+mksquashfs root iso/live/filesystem.squashfs -noappend -no-progress -comp zstd -Xcompression-level 4 -b 256K -one-file-system -wildcards -e 'dev/*' 'proc/*' 'sys/*' 'run/*' 'tmp/*' 'var/cache/apt/*' 'var/lib/apt/lists/partial/*' 'var/log/*'
 bash /work/build/media.sh
 ls -lh preview.iso
