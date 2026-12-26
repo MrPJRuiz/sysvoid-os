@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 11 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 12 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 11 starts Gaming Setup with all three options selected.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 12 brings Prism’s app and desktop icons to both themes.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.11-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.12-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -42,17 +42,19 @@ The lookup runs independently of authentication. It times out after six seconds,
 | --- | --- |
 | ![Daytime login in SDDM test mode](docs/login.png) | ![Nighttime login in SDDM test mode](docs/login-night.png) |
 
-Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin uses an open wolf bin when empty and a lid when it contains files.
+Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin switches between the empty and full designs from the [desktop icon set](artwork/icons/SOURCES.md).
 
 ## Appearance
 
-The default theme follows the local clock. Day starts at 07:00 and Night starts at 19:00. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
+The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
 
-The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors change together. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
+The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors change together. Day uses the original desktop and app icon colors. Night brightens the midtones while retaining each icon’s hue. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
 
 ![Daytime Start menu](docs/start.png)
 
 ![Nighttime desktop](docs/night.png)
+
+![Folders and full Recycle Bin](docs/folders.png)
 
 ## What's in the image
 
@@ -72,6 +74,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 12 live USB testing in a Secure Boot VM covered both icon themes, the Start menu, new folders in Dolphin and the Recycle Bin switching from empty to full.
 
 Beta 11 installed offline in a Secure Boot VM. With networking enabled after installation, all three choices appeared selected. One administrator prompt installed the libraries and launcher. Steam downloaded its client with the runtime request on its command line. The final Steam menu label was tested separately, then included in the rebuilt ISO. Runtime completion and gameplay remain unverified.
 

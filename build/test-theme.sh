@@ -12,7 +12,16 @@ for theme in SysVoidDay SysVoidNight SysVoidDay; do
     grep -Fxq "ColorScheme=$theme" "$config"
     if [[ $theme == SysVoidDay ]]; then accent=0,119,122; else accent=125,197,234; fi
     grep -Fxq "DecorationFocus=$accent" "$config"
-    for app in sysvoid-start user-trash user-trash-full org.kde.dolphin kmail korganizer sysvoid-settings elisa gwenview utilities-terminal; do
+    apps="root/usr/share/icons/$theme/scalable/apps"
+    cmp "$apps/folder.svg" "$apps/org.kde.dolphin.svg"
+    cmp "$apps/folder.svg" "$apps/inode-directory.svg"
+    if cmp -s "$apps/user-trash.svg" "$apps/user-trash-full.svg"; then exit 1; fi
+    if [[ $theme == SysVoidDay ]]; then
+        for id in computer files home bin-open bin-closed chromium mail store settings; do
+            cmp "/work/artwork/icons/$id.svg" "$apps/sysvoid-app-$id.svg"
+        done
+    fi
+    for app in sysvoid-start sysvoid-computer user-home folder folder-documents folder-download chromium input-gaming user-trash user-trash-full org.kde.dolphin kmail korganizer sysvoid-settings elisa gwenview utilities-terminal; do
         test -s "root/usr/share/icons/$theme/scalable/apps/$app.svg"
     done
 done

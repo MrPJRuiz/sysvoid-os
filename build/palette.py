@@ -1,33 +1,36 @@
 """Create matching Plasma schemes and icon themes in the image staging tree."""
 from configparser import ConfigParser
 from pathlib import Path
-import colorsys
 import re
 
 share = Path("usr/share")
 aliases = {
-    "start": "sysvoid-start", "settings": "sysvoid-settings systemsettings",
-    "bin-open": "user-trash folder-trash", "bin-closed": "user-trash-full",
-    "files": "org.kde.dolphin dolphin folder",
-    "photos": "gwenview", "mail": "kmail", "music": "elisa", "calendar": "korganizer",
-    "terminal": "utilities-terminal konsole", "notes": "kate", "store": "plasmadiscover",
-    "archive": "ark", "calculator": "accessories-calculator", "pdf": "okular",
-    "videos": "haruna", "write": "libreoffice-writer", "slides": "libreoffice-impress",
-    "tables": "libreoffice-calc", "remote": "virt-manager", "report": "utilities-system-monitor",
-    "computer": "sysvoid-computer", "taskview": "sysvoid-taskview",
+    "start": "sysvoid-start", "settings": "sysvoid-settings systemsettings org.kde.systemsettings preferences-system",
+    "bin-open": "user-trash folder-trash trash-empty", "bin-closed": "user-trash-full trash-full",
+    "files": "org.kde.dolphin dolphin folder folder-open inode-directory folder-development folder-projects folder-publicshare folder-templates system-file-manager",
+    "home": "user-home folder-home", "documents": "folder-documents",
+    "downloads": "folder-download folder-downloads", "games": "input-gaming applications-games folder-games",
+    "photos": "gwenview org.kde.gwenview folder-pictures folder-images multimedia-photo-viewer",
+    "mail": "kmail org.kde.kmail2 internet-mail", "music": "elisa org.kde.elisa folder-music multimedia-audio-player",
+    "calendar": "korganizer org.kde.korganizer office-calendar x-office-calendar",
+    "terminal": "utilities-terminal konsole org.kde.konsole", "notes": "kate org.kde.kate accessories-text-editor kwrite text-editor",
+    "store": "plasmadiscover org.kde.discover system-software-install",
+    "updates": "system-software-update", "browser": "web-browser internet-web-browser", "chromium": "chromium chromium-browser",
+    "archive": "ark org.kde.ark utilities-file-archiver", "calculator": "accessories-calculator kcalc org.kde.kcalc",
+    "pdf": "okular org.kde.okular", "capture": "spectacle org.kde.spectacle accessories-screenshot",
+    "videos": "haruna org.kde.haruna folder-videos multimedia-video-player",
+    "write": "libreoffice-writer", "slides": "libreoffice-impress", "tables": "libreoffice-calc",
+    "remote": "virt-manager", "monitor": "utilities-system-monitor org.kde.plasma-systemmonitor ksysguard",
+    "info": "kinfocenter org.kde.kinfocenter hwinfo", "partition": "partitionmanager org.kde.partitionmanager",
+    "computer": "sysvoid-computer computer user-desktop", "computer-laptop": "computer-laptop", "taskview": "sysvoid-taskview",
+    "backup": "system-backup", "voice": "audio-recorder",
 }
 
 
-def tint(match):
+def night_color(match):
+    # Preserve the original hues. Brighten midtones against the dark wallpaper.
     rgb = bytes.fromhex(match[1])
-    light = (max(rgb) + min(rgb)) / 510
-    hue = .57 if dark else .50
-    saturation = .24 if dark else .64
-    if dark:
-        light = .12 + .88 * light
-    elif max(rgb) - min(rgb) < 24 or name in ("files", "photos", "start"):
-        return match[0]
-    return "#" + bytes(round(c * 255) for c in colorsys.hls_to_rgb(hue, light, saturation)).hex()
+    return "#" + bytes(round(c + .32 * c * (1 - c / 255)) for c in rgb).hex()
 
 
 for dark in (False, True):
@@ -49,7 +52,9 @@ Context=Applications
 """)
     for source in (share / "sysvoid-os/icons").glob("*.svg"):
         name = source.stem
-        svg = re.sub(r"#([a-fA-F0-9]{6})\b", tint, source.read_text())
+        svg = source.read_text()
+        if dark:
+            svg = re.sub(r"#([a-fA-F0-9]{6})\b", night_color, svg)
         if dark and name == "start":
             svg = re.sub('stop-color="[^"]+"', 'stop-color="#e0eef9"', svg)
         for alias in [f"sysvoid-app-{name}", *aliases.get(name, "").split()]:
