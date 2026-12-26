@@ -6,12 +6,11 @@ icons=/usr/share/sysvoid-os/icons
 cp ".$icons/start.svg" ".$icons/sysvoid-start.svg"
 cp ".$icons/start.svg" usr/share/icons/hicolor/scalable/apps/sysvoid-start.svg
 cp /work/build/panel.js usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
+greeter=usr/share/sddm/themes/sysvoid
+mkdir -p "$greeter"
+cp /work/build/greeter/* "$greeter/"
 echo '[Theme]
-Current=breeze' >etc/sddm.conf.d/10-sysvoid.conf
-echo '[General]
-background=/usr/share/sysvoid-os/day.png
-showClock=true
-showlogo=hidden' >usr/share/sddm/themes/breeze/theme.conf.user
+Current=sysvoid' >etc/sddm.conf.d/10-sysvoid.conf
 entry() {
     printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=%s\nCategories=System;\n' "$2" "$3" "$4" >"$1"
 }
@@ -24,7 +23,11 @@ printf '[Settings]\ngtk-theme-name=Breeze\n' >etc/skel/.config/gtk-3.0/settings.
 mkdir -p etc/skel/Desktop
 entry etc/skel/Desktop/01-computer.desktop "This computer" sysvoid-computer "dolphin /"
 entry etc/skel/Desktop/02-home.desktop "Home" user-home "dolphin"
-entry etc/skel/Desktop/03-trash.desktop "Recycle Bin" user-trash "dolphin trash:/"
+echo '[Desktop Entry]
+Type=Link
+Name=Recycle Bin
+Icon=user-trash
+URL=trash:/' >etc/skel/Desktop/03-trash.desktop
 cp usr/share/applications/sysvoid-guide.desktop etc/skel/Desktop/05-guide.desktop
 chmod 755 etc/skel/Desktop/*.desktop
 cat >>usr/local/sbin/sysvoid-live <<'END'
@@ -39,7 +42,6 @@ ENTRY
 chmod 755 /home/live/Desktop/04-install.desktop
 chown live:live /home/live/Desktop/04-install.desktop
 END
-sed -i 's/firefox-esr.desktop/chromium.desktop/g' etc/skel/.config/{kdeglobals,mimeapps.list}
 cp usr/share/sysvoid-os/icons/start.svg etc/calamares/branding/sysvoid-os/mark.svg
 sed -i 's/^Name=sysvoid-os$/Name=sysVoid OS/' etc/xdg/autostart/sysvoid-os.desktop
 sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="sysVoid OS"/' etc/default/grub
@@ -58,7 +60,9 @@ for (const board of desktops()) {
 }
 END
 mkdir -p boot/grub/themes/sysvoid-os
-cp /work/artwork/selector.png boot/grub/themes/sysvoid-os/
+cp /work/artwork/night.png boot/grub/themes/sysvoid-os/selector.png
+g++ -std=c++20 /work/build/boot-art.cpp $(pkg-config --cflags --libs Qt6Gui) -o /build/boot-art
+(cd boot/grub/themes/sysvoid-os && QT_QPA_PLATFORM=offscreen /build/boot-art)
 cp /work/build/boot.theme boot/grub/themes/sysvoid-os/theme.txt
 for size in 19 32; do
     grub-mkfont -s "$size" -o "boot/grub/themes/sysvoid-os/font$size.pf2" usr/share/fonts/truetype/noto/NotoSans-Regular.ttf

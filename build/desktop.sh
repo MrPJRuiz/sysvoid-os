@@ -14,15 +14,17 @@ mv -fT etc/os-release.new etc/os-release
 mkdir -p etc/skel/.config etc/network
 cat >etc/skel/.config/mimeapps.list <<'END'
 [Default Applications]
+text/html=chromium.desktop;
+application/xhtml+xml=chromium.desktop;
 inode/directory=org.kde.dolphin.desktop;
 application/pdf=org.kde.okular.desktop;
 x-scheme-handler/mailto=org.kde.kmail2.desktop;
-x-scheme-handler/https=firefox-esr.desktop;
-x-scheme-handler/http=firefox-esr.desktop;
+x-scheme-handler/https=chromium.desktop;
+x-scheme-handler/http=chromium.desktop;
 END
 cat >etc/skel/.config/kdeglobals <<'END'
 [General]
-BrowserApplication=firefox-esr.desktop
+BrowserApplication=chromium.desktop
 
 [KDE]
 SingleClick=false
@@ -83,6 +85,17 @@ sequence:
   - show: [finished]
 END
 cd etc/calamares
+cat >modules/welcome.conf <<'END'
+showSupportUrl: false
+showKnownIssuesUrl: false
+showReleaseNotesUrl: false
+requirements:
+  check: [ storage, ram, power, root ]
+  required: [ root ]
+END
+echo 'geoip:
+  style: none' >modules/locale.conf
+
 cat >branding/sysvoid-os/branding.desc <<'END'
 componentName: sysvoid-os
 slideshow: show.qml

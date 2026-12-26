@@ -4,11 +4,7 @@ cd /build
 mkdir -p iso/{boot/grub,live} /work/out
 cp root/boot/vmlinuz-7.4-amd64 iso/live/vmlinuz
 cp root/boot/initrd.img-7.4-amd64 iso/live/initrd
-cp /work/artwork/selector.png iso/boot/grub/
-cp /work/build/boot.theme iso/boot/grub/theme.txt
-for size in 19 32; do
-  grub-mkfont -s "$size" -o "iso/boot/grub/font$size.pf2" root/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf
-done
+cp -r root/boot/grub/themes/sysvoid-os/. iso/boot/grub/
 cat >iso/boot/grub/grub.cfg <<'END'
 insmod gfxterm
 insmod gfxmenu
@@ -17,12 +13,12 @@ set gfxmode=1280x720,auto
 terminal_output gfxterm
 set theme=/boot/grub/theme.txt
 export theme
-set timeout=3
+set timeout=10
 set default=0
 set gfxpayload=keep
 set menu_color_normal=black/light-gray
 set menu_color_highlight=white/blue
-menuentry "Try sysVoid OS   /   Beta 6" {
+menuentry "Try sysVoid OS   /   Beta 7" --class sysvoid {
  linux /live/vmlinuz boot=live quiet
  initrd /live/initrd
 }

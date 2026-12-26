@@ -12,7 +12,7 @@ for theme in SysVoidDay SysVoidNight SysVoidDay; do
     grep -Fxq "ColorScheme=$theme" "$config"
     if [[ $theme == SysVoidDay ]]; then accent=0,119,122; else accent=125,197,234; fi
     grep -Fxq "DecorationFocus=$accent" "$config"
-    for app in sysvoid-start org.kde.dolphin kmail korganizer sysvoid-settings chromium elisa gwenview utilities-terminal; do
+    for app in sysvoid-start user-trash user-trash-full org.kde.dolphin kmail korganizer sysvoid-settings elisa gwenview utilities-terminal; do
         test -s "root/usr/share/icons/$theme/scalable/apps/$app.svg"
     done
 done

@@ -14,6 +14,9 @@ Package: libnv* libxnvctrl* libegl-* libgl* firmware-nvidia-gsp nvidia-* libnvid
 Pin: origin developer.download.nvidia.com
 Pin-Priority: 600' >root/etc/apt/preferences.d/sysvoid-nvidia
 chroot root apt-get update
+# Never silently ship a stale driver or an untested newer DKMS combination.
+candidate=$(chroot root apt-cache policy nvidia-open | awk '/Candidate:/ {print $2}')
+test "$candidate" = 620.70.10-1 || { echo "Validate NVIDIA $candidate against the kernel before building" >&2; exit 1; }
 mkdir -p root/opt/sysvoid/nvidia/partial
 chroot root apt-get --download-only -y --no-install-recommends -o Dir::Cache::archives=/opt/sysvoid/nvidia install nvidia-open=620.70.10-1
 (cd root/opt/sysvoid/nvidia && sha256sum *.deb >SHA256SUMS)

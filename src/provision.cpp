@@ -1,6 +1,7 @@
 #include "storage.h"
 #include "hardware.h"
 #include <unistd.h>
+#include <sched.h>
 #include <sys/stat.h>
 #include <cstdio>
 
@@ -21,7 +22,24 @@ bool save(const QString &file,const QByteArray &data) {
     QSaveFile f(file);
     return f.open(QIODevice::WriteOnly) && f.write(data)==data.size() && f.commit();
 }
+bool checkBundle(bool install) {
+    QDir cache("/opt/sysvoid/nvidia");
+    if (!QDir::setCurrent(cache.path())) return false;
+    if (!run("/usr/bin/sha256sum",{"-c","--quiet","SHA256SUMS"})) return false;
+    auto packages=cache.entryList({"*.deb"},QDir::Files);
+    if (!packages.contains("nvidia-open_620.70.10-1_amd64.deb")) return false;
+    QStringList args{"-o","Dir::Etc::sourcelist=/dev/null","-o","Dir::Etc::sourceparts=-",
+                     "-y","--no-remove","--no-install-recommends"};
+    if (!install) args<<"--simulate";
+    args<<"install";
+    for (const auto &f:packages) args<<cache.absoluteFilePath(f);
+    qputenv("DEBIAN_FRONTEND","noninteractive");
+    qputenv("DKMS_KERNEL_VERSION","7.4-amd64");
+    return run("/usr/bin/apt-get",args);
+}
 int start(bool gpu) {
+    // Keep the wizard and every child, including target chroot jobs, offline.
+    if (::unshare(CLONE_NEWNET)) return fail("Cannot isolate the installer network.");
     if (!QFile::exists("/run/live/medium/live/filesystem.squashfs")) return fail("Start from the sysVoid OS live USB.");
     QLockFile lock("/run/sysvoid-install.lock");
     if (!lock.tryLock()) return fail("The installer is already open.");
@@ -34,6 +52,7 @@ int start(bool gpu) {
     auto cleanup=qScopeGuard([&]{d.removeRecursively();});
     if (gpu) {
         if (!nvidia(adapters())) return fail("NVIDIA adapter not detected.");
+        if (!checkBundle(false)) return fail("Offline NVIDIA bundle is damaged or incomplete. Recreate the USB.");
         QString state=secureBoot();
         if (state=="Unknown") return fail("Unable to verify Secure Boot status.");
         if (state=="Enabled") {
@@ -54,16 +73,8 @@ int start(bool gpu) {
     return run("/usr/bin/calamares",{}) ? 0 : 1;
 }
 int driver() {
-    QDir cache("/opt/sysvoid/nvidia");
-    if (!QDir::setCurrent(cache.path())) return fail("Driver bundle missing.");
-    if (!run("/usr/bin/sha256sum",{"-c","--quiet","SHA256SUMS"})) return fail("Driver cache checksum mismatch.");
-    auto packages=cache.entryList({"*.deb"},QDir::Files);
-    if (packages.isEmpty()) return fail("Empty graphics driver bundle.");
-    QStringList args{"-o","Dir::Etc::sourcelist=/dev/null","-o","Dir::Etc::sourceparts=-","-y","--no-remove","--no-install-recommends","install"};
-    for (auto f:packages) args<<cache.absoluteFilePath(f);
-    qputenv("DEBIAN_FRONTEND","noninteractive");
-    qputenv("DKMS_KERNEL_VERSION","7.4-amd64");
-    if (!run("/usr/bin/apt-get",args)) return fail("Offline NVIDIA package installation failed.");
+    if (::unshare(CLONE_NEWNET)) return fail("Cannot isolate the driver installation.");
+    if (!checkBundle(true)) return fail("Offline NVIDIA package installation failed.");
     if (!run("/usr/sbin/dkms",{"autoinstall","-k","7.4-amd64"})) return fail("NVIDIA build failed.");
     for (QString mod:{"nvidia","nvidia_drm","nvidia_modeset","nvidia_uvm"}) {
         const QStringList options{"-k","7.4-amd64","-F","signer",mod};

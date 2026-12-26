@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 6
+# Build and test sysVoid OS Beta 7
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.6-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.7-amd64.iso.sha256
 ```
 
 The build checks Plasma color and icon switching with an isolated profile in the staged system. For a visual check, boot the USB, open Start, then select Settings → Appearance → Night. Confirm the panel icons, wallpaper, Settings and Files update. Enable Automatic theme from Start and confirm the current local time determines the theme again.
@@ -18,6 +18,8 @@ Start each build with an empty container. Debian sid and experimental move over 
 ## Image contents
 
 The builder bootstraps a new Debian root and installs Plasma, the signed kernel and headers, firmware, apps and Calamares. CMake builds the sysVoid OS session, Start, Settings, setup and provisioning tools. CTest checks wallpaper transitions and storage policy. The live system creates its temporary account and scoped sudo permissions during startup. The installed system is unpacked from the original read-only filesystem.
+
+The build checks the NVIDIA candidate version before downloading. If a newer release appears, validate its kernel compatibility and update the version, DKMS overrides and package manifest together. The offline build test rechecks the SHA-256 manifest and simulates installation from the packaged files in a new network namespace. This test does not exercise physical hardware.
 
 The NVIDIA repository key is fingerprint-checked. APT downloads the driver and dependencies into the image. A DKMS override for 620.70.10 on 7.4-amd64 adapts the VM flags, hugetlb predicate and display helper header paths in the temporary driver build. Recheck this override before updating either version. No machine signing key is distributed.
 
@@ -51,7 +53,7 @@ bash /work/build/vm.sh share usb
 
 Use the Unallocated space choice. After shutdown run `python3 /work/build/check-windows.py share.qcow2 shared` before reboot. The verifier compares all original GPT entries and hashes all original partition bytes, including the EFI, reserved, NTFS and recovery partitions. It requires a new EFI and root inside the test gap. Use a new qcow2 overlay for every test. For the two-drive case, attach a fresh overlay as a second writable VirtIO disk alongside a blank primary. Select the blank primary. After shutdown run the verifier on the Windows overlay with the final argument `separate`. This also compares every byte of the whole Windows drive. Keep Python assertions enabled.
 
-### Beta 6 NTFS resizing
+### NTFS resizing
 
 The UI submits an inventory fingerprint, selected whole GiB count and explicit mode. The helper recomputes the plan and bounds, checks the NTFS flags, read-write eligibility, system files and boot sector copies, then runs sfdisk and ntfsresize simulations. The actual resize uses ntfsresize without force or bad-sector overrides. Only after checking the resulting NTFS geometry does it shorten the GPT entry with sfdisk. It verifies the resulting table and block device before creating the new partitions. Sleep and shutdown are inhibited during the storage job. The temporary GPT snapshot in the live session is removed on exit and does not replace a backup. Power loss or an I/O error can leave a partially resized disk.
 

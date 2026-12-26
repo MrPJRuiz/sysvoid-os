@@ -8,8 +8,8 @@ cd /build
 test ! -e root
 echo 'deb http://deb.debian.org/debian experimental main' >/etc/apt/sources.list.d/exp.list
 apt-get update
-apt-get install -y --no-install-recommends wget git ca-certificates curl build-essential cmake qt6-base-dev liblayershellqtinterface-dev libkf6service-dev libkf6iconthemes-dev squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools dosfstools qemu-system-x86 ovmf seabios qemu-utils debootstrap rsync zstd cpio python3 gnupg sbsigntool
-for step in bootstrap install runtime nvidia compile desktop theme test-theme image; do
+apt-get install -y --no-install-recommends wget git ca-certificates curl build-essential pkg-config cmake qt6-base-dev liblayershellqtinterface-dev libkf6service-dev libkf6iconthemes-dev squashfs-tools xorriso grub-efi-amd64-bin grub-pc-bin mtools dosfstools qemu-system-x86 ovmf seabios qemu-utils debootstrap rsync zstd cpio python3 gnupg sbsigntool
+for step in bootstrap install runtime nvidia compile desktop theme test-theme test-offline image; do
     bash /work/build/$step.sh
 done
 bash /work/build/export.sh

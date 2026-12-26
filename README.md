@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 6 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 7 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 6 is a desktop theme preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 7 is an offline installation preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.6-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.7-amd64.iso.sha256)
 
 ## Dual boot with Windows
 
@@ -19,6 +19,16 @@ Setup lets you choose space in GiB using a slider or numeric field. Read the [in
 Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid OS firmware entry. The themed selector checks for Windows Boot Manager and its boot configuration store at every startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
 
 ![Installed OS selector with Windows Boot Manager selected](docs/selector.png)
+
+## Sign-in and desktop
+
+The login screen follows the day and night schedule and includes a local clock, account and password fields, larger text and power controls. The boot selector uses the moonlit lake at all hours and keeps GRUB’s vertical keyboard navigation.
+
+| Day | Night |
+| --- | --- |
+| ![Daytime login](docs/login.png) | ![Nighttime login](docs/login-night.png) |
+
+Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin uses an open wolf bin when empty and a lid when it contains files.
 
 ## Appearance
 
@@ -41,13 +51,17 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 
 | Boot selector | Storage and graphics |
 | --- | --- |
-| ![Boot selector](docs/boot.png) | ![Setup](docs/resize.png) |
+| ![Boot selector](docs/boot.png) | ![Setup](docs/target.png) |
 | Settings | Gaming |
 | ![Settings home](docs/settings.png) | ![Gaming](docs/gaming.png) |
 | Installer | Completed installation |
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 7 installed from virtual USB to a blank 80 GiB disk in a UEFI Secure Boot VM with no network adapter. The installed system booted and accepted login in both themes. A read-only synthetic second disk populated the Windows entry and its SHA-256 stayed unchanged. This checks menu detection only. The placeholder loader cannot test Windows sign-in. Chromium launched and the Recycle Bin switched icons after moving and emptying a test file.
+
+Beta 7 uses a separate network namespace for Calamares and its child processes. A disposable offline target installed all 51 NVIDIA packages, built and signed the 7.4 modules and generated an initramfs. GPU output and physical MOK enrollment remain unverified.
 
 Beta 6 was built and tested as a live USB in a UEFI virtual machine. Switching to Night updated the panel, launcher and Settings. Re-enabling Automatic at 18:32 switched the open Files window from [Night](docs/files-night.png) to [Day](docs/files-day.png) without restarting it. The build checks all 24 hours of the theme schedule, the storage policy and the Plasma Day → Night → Day settings. This theme build has not been through another full installation test. The storage results below apply to Beta 5.
 

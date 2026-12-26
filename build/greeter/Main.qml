@@ -1,0 +1,159 @@
+import QtQuick
+import QtQuick.Controls
+
+Item {
+    id: root
+    width: 1280
+    height: 720
+    property date now: new Date()
+    readonly property bool night: now.getHours() < 7 || now.getHours() >= 19
+    readonly property color ink: night ? "#f1f7fc" : "#152a38"
+    readonly property color accent: night ? "#9ad8f6" : "#00777a"
+    readonly property color glass: night ? "#ed25394d" : "#edf1f9ff"
+    property bool large: false
+    property bool waiting: false
+    property int selected: Math.max(0, userModel.lastIndex)
+    readonly property int session: Math.max(0, sessionModel.lastIndex)
+    function submit() {
+        if (waiting || !account.text.trim()) return
+        waiting = true
+        message.text = qsTr("Signing in…")
+        sddm.login(account.text.trim(), password.text, session)
+    }
+    Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
+    Connections {
+        target: sddm
+        function onLoginFailed() {
+            root.waiting = false
+            password.clear()
+            message.text = qsTr("Sign-in failed. Try again.")
+            password.forceActiveFocus()
+        }
+    }
+    Image {
+        anchors.fill: parent
+        source: "file:///usr/share/sysvoid-os/" + (root.night ? "night.png" : "day.png")
+        fillMode: Image.PreserveAspectCrop
+    }
+    component LabelText: Text {
+        color: root.ink
+        font.family: "Noto Sans"
+        font.pixelSize: root.large ? 21 : 17
+        verticalAlignment: Text.AlignVCenter
+    }
+    component Action: Button {
+        id: btn
+        height: 46
+        width: Math.max(46, contentItem.implicitWidth + 26)
+        background: Rectangle {
+            color: btn.hovered || btn.activeFocus ? root.accent : root.glass
+            radius: height / 2
+            border.color: root.accent
+        }
+        contentItem: LabelText {
+            text: btn.text
+            horizontalAlignment: Text.AlignHCenter
+            color: btn.hovered || btn.activeFocus ? (root.night ? "#152a38" : "white") : root.ink
+        }
+    }
+    Row {
+        x: 30; y: 24; spacing: 10
+        Image {
+            width: 40; height: 40
+            source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
+        }
+        LabelText { height: 40; text: "sysVoid OS"; font.weight: Font.DemiBold; font.pixelSize: 22 }
+    }
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(66, root.height * 0.095)
+        spacing: 20
+        LabelText { height: 100; text: Qt.formatTime(root.now,"HH:mm"); font.pixelSize: 82; font.weight: Font.Light }
+        Rectangle { width: 2; height: 64; y: 18; color: root.accent }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            LabelText { text: Qt.formatDate(root.now, "dddd"); font.pixelSize: 23 }
+            LabelText { text: Qt.formatDate(root.now, "MMMM d"); color: root.accent; font.weight: Font.DemiBold }
+        }
+    }
+    Rectangle {
+        id: card
+        x: Math.max(12, (root.width - width) * 0.20)
+        y: root.height - height - (root.width < 1100 ? 102 : 60)
+        width: Math.min(root.width - 24, root.large ? 655 : 565)
+        height: 78; radius: 39; color: root.glass
+        border.color: root.night ? "#839ab1" : "#ffffff"
+        Image {
+            x: 20; y: 19; width: 40; height: 40
+            source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
+        }
+        Repeater {
+            model: userModel
+            delegate: Item {
+                required property string name
+                required property int index
+                visible: false
+                Component.onCompleted: if (index === root.selected && !account.text) account.text = name
+                Connections {
+                    target: root
+                    function onSelectedChanged() { if (index === root.selected) account.text = name }
+                }
+            }
+        }
+        TextField {
+            id: account
+            x: 68; y: 14; height: 50; width: card.width * 0.24
+            placeholderText: qsTr("Username")
+            Accessible.name: placeholderText
+            color: root.ink; placeholderTextColor: root.ink
+            font.pixelSize: root.large ? 21 : 17
+            background: Rectangle { color: "transparent"; radius: 16; border.color: account.activeFocus ? root.accent : "transparent" }
+            onAccepted: password.forceActiveFocus()
+            onTextChanged: password.clear()
+        }
+        Action {
+            id: next
+            visible: userModel.count > 1
+            x: account.x + account.width; y: 16
+            text: "⌄"; Accessible.name: qsTr("Next account")
+            onClicked: { root.selected = (root.selected + 1) % userModel.count; password.forceActiveFocus() }
+        }
+        TextField {
+            id: password
+            anchors.left: next.right; anchors.right: login.left
+            anchors.rightMargin: 8
+            y: 14; height: 50; leftPadding: 16
+            focus: true
+            enabled: !root.waiting
+            echoMode: TextInput.Password
+            placeholderText: qsTr("Password"); Accessible.name: placeholderText
+            color: root.ink; placeholderTextColor: root.night ? "#c3d3df" : "#486474"
+            font.pixelSize: root.large ? 21 : 17
+            background: Rectangle {
+                color: root.night ? "#1a2c3d" : "#ffffff"
+                radius: 25; border.color: password.activeFocus ? root.accent : "transparent"
+            }
+            onAccepted: root.submit()
+        }
+        Action {
+            id: login
+            x: card.width - width - 16; y: 16
+            text: "→"; Accessible.name: qsTr("Sign in")
+            enabled: !root.waiting
+            onClicked: root.submit()
+        }
+        LabelText {
+            id: message
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.top; anchors.bottomMargin: 10
+            color: "white"; style: Text.Outline; styleColor: "#233544"
+        }
+    }
+    Row {
+        anchors.bottom: parent.bottom; anchors.right: parent.right; anchors.margins: 24
+        spacing: 10
+        Action { text: "Aa"; Accessible.name: qsTr("Toggle large text"); onClicked: root.large = !root.large }
+        Action { text: qsTr("Restart"); visible: sddm.canReboot; onClicked: sddm.reboot() }
+        Action { text: qsTr("Shut down"); visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+    }
+}

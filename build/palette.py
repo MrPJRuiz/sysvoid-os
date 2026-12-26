@@ -7,7 +7,8 @@ import re
 share = Path("usr/share")
 aliases = {
     "start": "sysvoid-start", "settings": "sysvoid-settings systemsettings",
-    "browser": "chromium firefox-esr", "files": "org.kde.dolphin dolphin folder",
+    "bin-open": "user-trash folder-trash", "bin-closed": "user-trash-full",
+    "files": "org.kde.dolphin dolphin folder",
     "photos": "gwenview", "mail": "kmail", "music": "elisa", "calendar": "korganizer",
     "terminal": "utilities-terminal konsole", "notes": "kate", "store": "plasmadiscover",
     "archive": "ark", "calculator": "accessories-calculator", "pdf": "okular",

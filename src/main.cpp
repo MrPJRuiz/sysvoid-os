@@ -10,7 +10,20 @@ QString readText(QString file) {
     QFile f(file);
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
 }
+void syncBin() {
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)+"/03-trash.desktop";
+    if (!QFileInfo(path).isFile() || QFileInfo(path).isSymLink()) return;
+    QSettings bin(path,QSettings::IniFormat);
+    bin.beginGroup("Desktop Entry");
+    if (bin.value("URL")!="trash:/") return;
+    const QString current=bin.value("Icon").toString();
+    if (current!="user-trash" && current!="user-trash-full") return;
+    const QSettings status(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)+"/trashrc",QSettings::IniFormat);
+    const QString icon=status.value("Status/Empty",true).toBool()?"user-trash":"user-trash-full";
+    if (current!=icon) QProcess::execute("kwriteconfig6",{"--file",path,"--group","Desktop Entry","--key","Icon",icon});
+}
 void applyScene() {
+    syncBin();
     static QString previous;
     const QString theme = lake::name();
     if (previous == theme) return;
@@ -150,7 +163,7 @@ int main(int argc, char **argv) {
     QList<Entry> pinned{
         {"Files","files","dolphin"},{"Mail","mail","kmail"},
         {"Calendar","calendar","korganizer"},{"Settings","settings","sysvoid-settings"},
-        {"Browser","browser","chromium"},{"Music","music","elisa"},
+        {"Chromium","chromium","chromium"},{"Music","music","elisa"},
         {"Photos","photos","gwenview"},{"Terminal","terminal","konsole"}
     };
     QList<Entry> apps;

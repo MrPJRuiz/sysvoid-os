@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs><linearGradient id="glass" x2="0" y2="1">
+    <stop stop-color="#e0f9fc"/><stop offset="1" stop-color="#70bcc7"/>
+  </linearGradient></defs>
+  <path d="M7 13H41L37 40Q36 44 32 44H16Q12 44 11 40Z" fill="url(#glass)" stroke="#246b7b" stroke-width="1.5"/>
+  <ellipse cx="24" cy="13" rx="18" ry="5" fill="#b3edf0" stroke="#17828b" stroke-width="2"/>
+  <ellipse cx="24" cy="13" rx="14" ry="3" fill="#266575"/>
+  <path fill="none" stroke="#216375" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 27 18 21 23 25H25L30 21 33 27 29 30 24 37 19 30Z"/>
+</svg>
