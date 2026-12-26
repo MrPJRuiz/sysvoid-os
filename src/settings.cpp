@@ -65,7 +65,7 @@ static void addGamingControls(QVBoxLayout *rows) {
         games->clear();
         auto home=QDir::homePath();
         QSet<QString> ids;
-        for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.var/app/com.valvesoftware.Steam/data/Steam"}){
+        for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.steam/debian-installation","/.var/app/com.valvesoftware.Steam/data/Steam"}){
             QDir folder(home+prefix+"/steamapps");
             for (auto file:folder.entryList({"appmanifest_*.acf"},QDir::Files)){
                 auto id=QRegularExpression("^appmanifest_([0-9]+)\\.acf$").match(file).captured(1);
@@ -95,30 +95,36 @@ static void addGamingControls(QVBoxLayout *rows) {
     if (!status.isEmpty()) mode->setToolTip(status);
     performance->addWidget(mode,1,1,1,2);
     performance->addWidget(hud,2,1,1,2);
-    auto copy=new QPushButton("Copy launch options");
-    performance->addWidget(copy,0,2);
-    auto hint=new QLabel("Copy your options, then paste them in Steam under the game's Properties → General → Launch Options.");
+    auto hint=new QLabel;
     hint->setWordWrap(true);
     hint->setStyleSheet("font-size:13px");
     performance->addWidget(hint,3,1,1,2);
     QSettings prefs("sysvoid-os","gaming");
-    mode->setChecked(prefs.value("mode",true).toBool());
-    hud->setChecked(prefs.value("hud",false).toBool());
-    auto changed=[=]{
-        QSettings prefs("sysvoid-os","gaming");
-        prefs.setValue("mode",mode->isChecked());
-        prefs.setValue("hud",hud->isChecked());
-        copy->setText("Copy launch options");
+    mode->setChecked(prefs.value("autoMode",false).toBool());
+    hud->setChecked(prefs.value("autoHud",false).toBool());
+    auto showStatus=[hint]{
+        QSettings settings("sysvoid-os","gaming");
+        hint->setText(settings.value("status","Applies to the last Steam account used on this PC. Exit Steam to apply changes.").toString());
     };
-    QObject::connect(mode,&QCheckBox::toggled,copy,changed);
-    QObject::connect(hud,&QCheckBox::toggled,copy,changed);
-    QObject::connect(copy,&QPushButton::clicked,copy,[=]{
-        QStringList args;
-        if (mode->isChecked()) args<<"/usr/games/gamemoderun";
-        if (hud->isChecked()) args<<"mangohud";
-        QApplication::clipboard()->setText((args<<"%command%").join(' '));
-        copy->setText("Copied!");
-    });
+    auto timer=new QTimer(hint);
+    QObject::connect(timer,&QTimer::timeout,hint,showStatus);
+    timer->start(1200);
+    showStatus();
+    auto changed=[=]{
+        QSettings settings("sysvoid-os","gaming");
+        settings.setValue("autoMode",mode->isChecked());
+        settings.setValue("autoHud",hud->isChecked());
+        settings.setValue("revision",QUuid::createUuid().toString());
+        settings.setValue("status","Checking Steam games...");
+        settings.sync();
+        if (settings.status()!=QSettings::NoError ||
+            !QProcess::startDetached("/usr/libexec/sysvoid-steam",{})) {
+            settings.setValue("status","Could not start automatic setup. Try again after signing in.");
+        }
+        showStatus();
+    };
+    QObject::connect(mode,&QCheckBox::toggled,hint,changed);
+    QObject::connect(hud,&QCheckBox::toggled,hint,changed);
 }
 
 int main(int argc,char **argv) {

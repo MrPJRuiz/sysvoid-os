@@ -5,6 +5,9 @@ cd /build
 for bundle in compat32 nv32 steam; do
     (cd root/opt/sysvoid/$bundle && sha256sum --quiet -c SHA256SUMS)
 done
+test -x root/usr/libexec/sysvoid-steam
+test -x root/usr/games/gamemoderun
+test -x root/usr/bin/mangohud
 test -x root/usr/libexec/sysvoid-install-games
 test -x root/usr/bin/sysvoid-welcome
 test -x root/usr/libexec/sysvoid-prepare-steam

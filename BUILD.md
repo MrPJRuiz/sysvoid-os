@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 18
+# Build and test sysVoid OS Beta 19
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,8 +8,10 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.18-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.19-amd64.iso.sha256
 ```
+
+The steam-options test uses a temporary Steam account and library files. It covers multiple libraries, conflicts, backup creation, malformed files, repeated updates and removal of generated options. To verify with the bundled client, sign in with a test account, install a game, then select both performance options while Steam is running. Close Settings, exit Steam completely and reopen Steam. Check the game’s launch options and start the game. Clear both boxes and exit Steam again to verify that the previous options return.
 
 The File Explorer smoke test checks the default folder association, taskbar and Recycle Bin shortcuts, then launches Home, a local directory and the trash in a headless session. The build checks Plasma color and icon switching with an isolated profile in the staged system. For a visual check, boot the USB, open Start, then select Settings → Appearance → Night. Confirm the panel icons, wallpaper, Settings and Files update. Enable Automatic theme in Personalization and confirm the current local time determines the theme again.
 
