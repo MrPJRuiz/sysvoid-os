@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd /build/root
-python3 /work/build/palette.py
+python3 -B /work/build/palette.py
 icons=/usr/share/sysvoid-os/icons
 cp ".$icons/start.svg" ".$icons/sysvoid-start.svg"
 cp ".$icons/start.svg" usr/share/icons/hicolor/scalable/apps/sysvoid-start.svg

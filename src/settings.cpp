@@ -1,7 +1,7 @@
 #include "theme.h"
 #include "hardware.h"
 
-struct Row {QString title,detail,action;};
+struct Row {QString title,detail,action,icon;};
 struct Page {QString name,icon; QList<Row> rows;};
 
 static void gamingCenter(QWidget *parent) {
@@ -93,8 +93,8 @@ int main(int argc,char **argv) {
     side->addWidget(search);
     auto nav=new QListWidget;
     nav->setFixedWidth(272);
-    nav->setStyleSheet("QListWidget::item {padding:3px 8px}");
-    nav->setIconSize({18,18});
+    nav->setStyleSheet("QListWidget::item {padding:2px 8px}");
+    nav->setIconSize({24,24});
     nav->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     side->addWidget(nav,1);
     auto pane=new QVBoxLayout;
@@ -111,29 +111,55 @@ int main(int argc,char **argv) {
     auto disk=QStorageInfo::root();
     auto system=QSysInfo::machineHostName()+"  ·  Linux "+QSysInfo::kernelVersion();
     auto channel=sysvoid::read("/etc/sysvoid-os/channel");
-    Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics"};
-    Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig"};
-    Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics"};
-    Row wallpaper{"Appearance","Choose Automatic, Day or Night for wallpaper, icons and colors","scene"};
-    Row automatic{"Automatic theme","Day from 7 AM to 7 PM, Night from 7 PM to 7 AM","automatic"};
-    Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote"};
-    Row updates{"Software updates","Check installed packages in Discover","plasma-discover --mode update"};
+    Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics","pref-gpu"};
+    Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig","pref-power"};
+    Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics","pref-secure"};
+    Row wallpaper{"Appearance","Choose Automatic, Day or Night for wallpaper, icons and colors","scene","photos"};
+    Row automatic{"Automatic theme","Day from 7 AM to 7 PM, Night from 7 PM to 7 AM","automatic","pref-auto"};
+    Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote","pref-ssh"};
+    Row updates{"Software updates","Check installed packages in Discover","plasma-discover --mode update","pref-upgrade"};
     QList<Page> pages{
-        {"Home","go-home",{{"sysVoid OS  ·  "+channel,system,"systemsettings"},wallpaper,graphics,security,updates}},
-        {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen"},{"Sound","Output, input and volume","kcm_pulseaudio"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /"},{"System monitor","Processes and resource use","plasma-systemmonitor"}}},
-        {"Bluetooth and devices","preferences-system-bluetooth",{{"Bluetooth","Pair and manage devices","kcm_bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter"}}},
-        {"Network and internet","network-wireless",{remote,{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement"},{"Proxy","Configure network proxy","kcm_proxy"}}},
-        {"Personalization","preferences-desktop-theme",{automatic,wallpaper,{"Colors","Light, dark and accent colors","kcm_colors"},{"Themes","Desktop appearance","kcm_lookandfeel"},{"Fonts","Size and rendering","kcm_fonts"},{"Night light","Warm display colors after dark","kcm_nightlight"}}},
-        {"Apps","applications-other",{{"Installed apps","Browse or remove software","plasma-discover --mode installed"},{"Default apps","Browser, email and file manager","kcm_componentchooser"},{"Startup apps","Choose what starts at sign-in","kcm_autostart"}}},
-        {"Windows apps","computer",{{"Windows Mode","Create or open a virtual machine using your own Windows ISO and license","virt-manager --connect qemu:///system"},{"Virtualization",QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.","kvm"}}},
-        {"Accounts","user-identity",{{"Your account","Profile, password and other users","kcm_users"},{"Session","Restore applications after sign-in","kcm_smserver"}}},
-        {"Time and language","preferences-system-time",{{"Date and time","Clock, time zone and synchronization","kcm_clock"},{"Language and region","Display language and formats","kcm_regionandlang"},{"Keyboard","Input layouts and typing","kcm_keyboard"}}},
-        {"Gaming","input-gaming",{{"Gaming Center","Steam library, GameMode and performance overlay","gaming"},{"Gaming Setup","Steam, 32-bit libraries and Proton Easy Anti-Cheat","sysvoid-welcome"},{"Steam and games","Launch Steam or open Gaming Setup","steam"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller"},power,{"Anti-cheat","Check support before installing a game","anti"}}},
-        {"Accessibility","preferences-desktop-accessibility",{{"Accessibility","Visual cues, keyboard filters and screen reader","kcm_access"},{"Shortcuts","Customize keyboard commands","kcm_keys"},{"Desktop effects","Magnification and animations","kcm_kwin_effects"}}},
-        {"Privacy and security","security-high",{remote,security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker"},{"Recent activity","Manage file and application history","kcm_recentFiles"},{"Search","Choose indexed folders","kcm_baloofile"}}},
-        {"Updates","system-software-update",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo"}}}
+        {"Home","home",{{"sysVoid OS  ·  "+channel,system,"systemsettings","pref-about"},wallpaper,graphics,security,updates}},
+        {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen","pref-display"},{"Sound","Output, input and volume","kcm_pulseaudio","pref-sound"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications","pref-bell"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /","pref-storage"},{"System monitor","Processes and resource use","plasma-systemmonitor","monitor"}}},
+        {"Bluetooth and devices","pref-devices",{{"Bluetooth","Pair and manage devices","kcm_bluetooth","pref-bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse","pref-mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad","pref-touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter","pref-usb"}}},
+        {"Network and internet","pref-network",{remote,{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement","pref-connections"},{"Proxy","Configure network proxy","kcm_proxy","pref-proxy"}}},
+        {"Personalization","pref-personal",{automatic,wallpaper,{"Colors","Light, dark and accent colors","kcm_colors","pref-colors"},{"Themes","Desktop appearance","kcm_lookandfeel","pref-themes"},{"Fonts","Size and rendering","kcm_fonts","pref-fonts"},{"Night light","Warm display colors after dark","kcm_nightlight","pref-night"}}},
+        {"Apps","pref-apps",{{"Installed apps","Browse or remove software","plasma-discover --mode installed","store"},{"Default apps","Browser, email and file manager","kcm_componentchooser","pref-defaults"},{"Startup apps","Choose what starts at sign-in","kcm_autostart","pref-startup"}}},
+        {"Windows apps","pref-windows",{{"Windows Mode","Create or open a virtual machine using your own Windows ISO and license","virt-manager --connect qemu:///system","pref-vm"},{"Virtualization",QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.","kvm","info"}}},
+        {"Accounts","pref-accounts",{{"Your account","Profile, password and other users","kcm_users","pref-profile"},{"Session","Restore applications after sign-in","kcm_smserver","taskview"}}},
+        {"Time and language","pref-time",{{"Date and time","Clock, time zone and synchronization","kcm_clock","calendar"},{"Language and region","Display language and formats","kcm_regionandlang","pref-region"},{"Keyboard","Input layouts and typing","kcm_keyboard","pref-keyboard"}}},
+        {"Gaming","games",{{"Gaming Center","Steam library, GameMode and performance overlay","gaming","pref-trophy"},{"Gaming Setup","Steam, 32-bit libraries and Proton Easy Anti-Cheat","sysvoid-welcome","pref-game-setup"},{"Steam and games","Launch Steam or open Gaming Setup","steam","pref-steam"},graphics,{"Game controllers","View connected controllers and test input","kcm_gamecontroller","pref-controller"},power,{"Anti-cheat","Check support before installing a game","anti","pref-anti"}}},
+        {"Accessibility","pref-accessibility",{{"Accessibility","Visual cues, keyboard filters and screen reader","kcm_access","pref-assist"},{"Shortcuts","Customize keyboard commands","kcm_keys","pref-shortcuts"},{"Desktop effects","Magnification and animations","kcm_kwin_effects","pref-effects"}}},
+        {"Privacy and security","pref-privacy",{remote,security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker","pref-lock"},{"Recent activity","Manage file and application history","kcm_recentFiles","pref-history"},{"Search","Choose indexed folders","kcm_baloofile","pref-search"}}},
+        {"Updates","updates",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo","pref-release"}}}
     };
-    for (auto &p:pages) new QListWidgetItem(lake::symbol(p.icon),p.name,nav);
+    if (app.arguments().contains("--test-icons")) {
+        QMap<QString,QString> names;
+        auto check=[&](QString id, QString label) {
+            if (id.isEmpty() || (names.contains(id) && names[id]!=label))
+                qFatal("Missing or reused Settings icon for %s",qPrintable(label));
+            names[id]=label;
+        };
+        for (const auto &page:pages) {
+            check(page.icon,"section:"+page.name);
+            for (const auto &row:page.rows) check(row.icon,"row:"+row.title+":"+row.action);
+        }
+        for (QString theme:{"SysVoidDay","SysVoidNight"}) {
+            QSet<QByteArray> rendered;
+            for (const auto &id:names.keys()) {
+                QString path="/usr/share/icons/"+theme+"/scalable/apps/sysvoid-app-"+id+".svg";
+                auto im=QIcon(path).pixmap(32,32).toImage().convertToFormat(QImage::Format_RGBA8888);
+                QByteArray pixels(reinterpret_cast<const char*>(im.constBits()),im.sizeInBytes());
+                bool visible=false;
+                for (int i=3;i<pixels.size();i+=4) visible |= pixels.at(i)!=0;
+                if (!visible || rendered.contains(pixels)) qFatal("Blank or duplicate icon %s",qPrintable(path));
+                rendered.insert(pixels);
+            }
+            qInfo()<<theme<<rendered.size()<<"distinct Settings icons";
+        }
+        return 0;
+    }
+    for (auto &p:pages) new QListWidgetItem(lake::icon(p.icon),p.name,nav);
     auto act=[&](QString a){
         auto info=[&](QString msg){QMessageBox::information(&window,"sysVoid OS",msg);};
         if (a=="graphics"){
@@ -171,8 +197,8 @@ int main(int argc,char **argv) {
         for (int i=0;i<pages.size();i++){
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
-                if (seen.contains(r.title) || !(pages[i].name+" "+r.title+" "+r.detail).contains(query,Qt::CaseInsensitive)) continue;
-                seen.insert(r.title);
+                if (seen.contains(r.icon) || !(pages[i].name+" "+r.title+" "+r.detail).contains(query,Qt::CaseInsensitive)) continue;
+                seen.insert(r.icon);
                 auto button=new QPushButton;
                 button->setAccessibleName(r.title);
                 button->setMinimumHeight(62);
@@ -180,13 +206,8 @@ int main(int argc,char **argv) {
                 line->setContentsMargins(18,8,21,8);
                 line->setSpacing(15);
                 auto image=new QLabel;
-                static const QMap<QString,QString> symbols{
-                    {"graphics","video-display"},{"anti","security-high"},{"steam","applications-games"},
-                    {"automatic","preferences-desktop-color"},{"sysvoid-remote","network-server"},{"gaming","input-gaming"},{"kcm_powerdevilprofilesconfig","battery"},
-                    {"kcm_gamecontroller","input-gaming"},{"scene","preferences-desktop-wallpaper"},
-                    {"kcm_pulseaudio","audio-volume-high"},{"kcm_kscreen","video-display"}
-                };
-                image->setPixmap(lake::symbol(symbols.value(r.action,pages[i].icon)).pixmap(18,18));
+                image->setAlignment(Qt::AlignCenter);
+                image->setPixmap(lake::icon(r.icon).pixmap(QSize(32,32),window.devicePixelRatioF()));
                 line->addWidget(image);
                 auto desc=new QLabel(r.title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+r.detail.toHtmlEscaped()+"</span>");
                 desc->setWordWrap(true);
@@ -240,7 +261,7 @@ int main(int argc,char **argv) {
         current=lake::name();
         lake::style(window);
         window.setWindowIcon(lake::icon("settings"));
-        for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::symbol(pages[i].icon));
+        for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::icon(pages[i].icon));
         avatar->setPixmap(lake::icon("start").pixmap(48,48));
         render();
     });

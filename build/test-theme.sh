@@ -4,6 +4,7 @@ set -eu
 cd /build
 home=$(chroot root mktemp -d)
 export QT_QPA_PLATFORM=offscreen HOME="$home" LANG=C.UTF-8
+chroot root sysvoid-settings --test-icons
 for theme in SysVoidDay SysVoidNight SysVoidDay; do
     chroot root kwriteconfig6 --file kdeglobals --group Icons --key Theme --notify "$theme"
     chroot root plasma-apply-colorscheme "$theme"

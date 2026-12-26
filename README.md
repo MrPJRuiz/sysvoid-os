@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 15 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 16 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 15 adds SSH and SFTP setup and moves Automatic theme into Personalization.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 16 adds dedicated day and night icons throughout Settings.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.15-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.16-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -102,6 +102,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 16 booted from a virtual USB drive in a Secure Boot VM. All 13 sidebar sections fit at 1280 x 800. Switching from Day to Night refreshed the icons in Settings. The build checks rendered [58 distinct icons in each theme](docs/settings-icons.png).
 
 Beta 15 installed offline in a Secure Boot VM. The installed session showed the smaller Start menu and the working Personalization switch. Testing found a public-key file permission issue. The corrected helper and wizard were installed in the test VM and included in the rebuilt ISO. Key login, SFTP upload and download with byte comparison, startup after reboot, rejection of shell commands in file-only mode and disabling access were checked on an isolated virtual network. Password sign-in and physical network changes remain untested.
 

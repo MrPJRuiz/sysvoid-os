@@ -3,7 +3,10 @@ from configparser import ConfigParser
 from pathlib import Path
 import re
 
+from settings_icons import write_icons
+
 share = Path("usr/share")
+write_icons(share / "sysvoid-os/icons")
 aliases = {
     "start": "sysvoid-start", "settings": "sysvoid-settings systemsettings org.kde.systemsettings preferences-system",
     "bin-open": "user-trash folder-trash trash-empty", "bin-closed": "user-trash-full trash-full",
