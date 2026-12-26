@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 13 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 14 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 13 introduces sysVoid File Explorer.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 14 adds the new wolf mark from boot through sign-in and the desktop.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.13-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.14-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -55,6 +55,10 @@ The Explorer interface is new C++ and Qt code built on KDE's KIO file widgets. T
 | ![Explorer in daylight](docs/explorer-day.png) | ![Explorer at night](docs/explorer-night.png) |
 
 ## Appearance
+
+![sysVoid wolf in day and night colors](docs/wolf.png)
+
+The boot selector, installer, sign-in screen and Start menu share the same [wolf artwork](artwork/icons/start.svg). Night mode lightens the outer fur for contrast.
 
 The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
 

@@ -53,10 +53,11 @@ Context=Applications
     for source in (share / "sysvoid-os/icons").glob("*.svg"):
         name = source.stem
         svg = source.read_text()
+        if dark and name == "start":
+            # Lighten the outer coat for contrast without washing out the muzzle.
+            svg = svg.replace("#558ec2", "#a0ddff").replace("#294e7b", "#5087bc").replace("#142844", "#345782")
         if dark:
             svg = re.sub(r"#([a-fA-F0-9]{6})\b", night_color, svg)
-        if dark and name == "start":
-            svg = re.sub('stop-color="[^"]+"', 'stop-color="#e0eef9"', svg)
         for alias in [f"sysvoid-app-{name}", *aliases.get(name, "").split()]:
             (apps / (alias + ".svg")).write_text(svg)
 

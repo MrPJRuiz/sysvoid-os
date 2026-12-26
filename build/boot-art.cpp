@@ -3,7 +3,7 @@
 #include <QGuiApplication>
 #include <QFontDatabase>
 #include <QPainter>
-#include <QPainterPath>
+#include <QSvgRenderer>
 #include <QDir>
 
 static void save(const QImage &im, QString name) {
@@ -38,13 +38,9 @@ int main(int argc, char **argv) {
     badge.fill(Qt::transparent);
     p.begin(&badge);
     p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(QColor("#dbffff"));
-    p.setPen(Qt::NoPen);
-    p.scale(2,2);
-    QPainterPath wolf;
-    wolf.addPolygon(QPolygonF{{3,23},{9,3},{19,12},{29,12},{39,3},{45,23},{35,30},{24,45},{13,30}});
-    wolf.addPolygon(QPolygonF{{9,23},{16,18},{24,24},{32,18},{39,23},{32,26},{24,38},{16,26}});
-    p.drawPath(wolf);
+    QSvgRenderer wolf(QStringLiteral("/build/root/usr/share/icons/SysVoidNight/scalable/apps/sysvoid-start.svg"));
+    if (!wolf.isValid()) qFatal("Invalid wolf icon");
+    wolf.render(&p,QRectF(badge.rect()));
     p.end();
     // A static title remains legible even when firmware restricts GRUB fonts.
     QImage title(440,120,QImage::Format_ARGB32);

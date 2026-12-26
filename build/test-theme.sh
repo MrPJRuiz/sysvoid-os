@@ -13,6 +13,9 @@ for theme in SysVoidDay SysVoidNight SysVoidDay; do
     if [[ $theme == SysVoidDay ]]; then accent=0,119,122; else accent=125,197,234; fi
     grep -Fxq "DecorationFocus=$accent" "$config"
     apps="root/usr/share/icons/$theme/scalable/apps"
+    cmp "$apps/sysvoid-start.svg" "$apps/sysvoid-app-start.svg"
+    test -s root/boot/grub/themes/sysvoid-os/icons/sysvoid.png
+    cmp /work/artwork/icons/start.svg root/etc/calamares/branding/sysvoid-os/mark.svg
     cmp "$apps/folder.svg" "$apps/org.kde.dolphin.svg"
     cmp "$apps/folder.svg" "$apps/inode-directory.svg"
     if cmp -s "$apps/user-trash.svg" "$apps/user-trash-full.svg"; then exit 1; fi

@@ -75,7 +75,7 @@ for (const board of desktops()) {
 END
 mkdir -p boot/grub/themes/sysvoid-os
 cp /work/artwork/night.png boot/grub/themes/sysvoid-os/selector.png
-g++ -std=c++20 /work/build/boot-art.cpp $(pkg-config --cflags --libs Qt6Gui) -o /build/boot-art
+g++ -std=c++20 /work/build/boot-art.cpp $(pkg-config --cflags --libs Qt6Gui Qt6Svg) -o /build/boot-art
 (cd boot/grub/themes/sysvoid-os && QT_QPA_PLATFORM=offscreen /build/boot-art)
 cp /work/build/boot.theme boot/grub/themes/sysvoid-os/theme.txt
 for size in 19 32; do

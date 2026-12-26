@@ -1,6 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <defs><linearGradient id="fur" x2="0" y2="1">
-    <stop stop-color="#24b8b3"/><stop offset="1" stop-color="#005661"/>
-  </linearGradient></defs>
-  <path fill="url(#fur)" fill-rule="evenodd" d="M3 23 9 3 19 12H29L39 3 45 23 35 30 24 45 13 30Z M9 23 16 18 24 24 32 18 39 23 32 26 24 38 16 26Z M11 15 12 11 16 15Z M37 15 36 11 32 15Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+<title>sysVoid wolf</title>
+<defs>
+  <linearGradient id="coat" x1="0.3" y1="0" x2="0.65" y2="1">
+    <stop stop-color="#558ec2"/><stop offset=".52" stop-color="#294e7b"/><stop offset="1" stop-color="#142844"/>
+  </linearGradient>
+  <linearGradient id="crown" x1=".25" y1="0" x2=".72" y2="1">
+    <stop stop-color="#68e4ed"/><stop offset=".42" stop-color="#23adcf"/><stop offset="1" stop-color="#2163bc"/>
+  </linearGradient>
+  <linearGradient id="ruff" x1=".5" y1="0" x2=".5" y2="1">
+    <stop stop-color="#f6fdff"/><stop offset=".62" stop-color="#c6e5fa"/><stop offset="1" stop-color="#7babe0"/>
+  </linearGradient>
+  <linearGradient id="snow" x1=".5" y1="0" x2=".5" y2="1">
+    <stop stop-color="#c1e3f6"/><stop offset=".7" stop-color="#ffffff"/><stop offset="1" stop-color="#d2ecff"/>
+  </linearGradient>
+</defs>
+<path fill="url(#coat)" d="M7 26Q5 17 9 6Q10 3 13 5L23 13Q32 10 41 13L51 5Q54 3 55 6Q59 17 57 26L63 37L57 36L61 45L52 45L53 51Q45 50 39 58Q32 64 25 58Q19 50 11 51L12 45L3 45L7 36L1 37Z"/>
+<path fill="#173354" d="M11 10Q17 14 20 20L10 26Q9 18 11 10M53 10Q47 14 44 20L54 26Q55 18 53 10"/>
+<path fill="#95d7ee" d="M11 11L14 23L10 26Q9 18 11 11M53 11L50 23L54 26Q55 18 53 11"/>
+<path fill="url(#crown)" d="M6 30Q12 15 24 12L22 15Q32 8 42 15L40 12Q52 15 58 30L47 23Q38 24 32 35Q26 24 17 23Z"/>
+<path fill="url(#ruff)" d="M5 34Q12 24 18 26Q24 27 32 38Q40 27 46 26Q52 24 59 34L52 33L57 42L48 41L50 48Q44 47 38 55L32 57L26 55Q20 47 14 48L16 41L7 42L12 33Z"/>
+<path fill="#152e50" d="M15 28Q24 29 27 36Q17 37 15 28M49 28Q40 29 37 36Q47 37 49 28"/>
+<path fill="#31e6eb" d="M19 31L24 34Q19 34 19 31M45 31L40 34Q45 34 45 31"/>
+<path fill="url(#snow)" d="M32 29Q36 32 37 39L42 47Q43 58 32 59Q21 58 22 47L27 39Q28 32 32 29"/>
+<path fill="#142b49" d="M25 46C25 42 39 42 39 46Q39 50 32 53Q25 50 25 46"/>
+<path stroke="#5481a9" stroke-width="1.5" stroke-linecap="round" d="M29 46H35"/>
 </svg>
