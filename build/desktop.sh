@@ -16,7 +16,8 @@ cat >etc/skel/.config/mimeapps.list <<'END'
 [Default Applications]
 text/html=chromium.desktop;
 application/xhtml+xml=chromium.desktop;
-inode/directory=org.kde.dolphin.desktop;
+inode/directory=sysvoid-files.desktop;
+x-scheme-handler/trash=sysvoid-files.desktop;
 application/pdf=org.kde.okular.desktop;
 x-scheme-handler/mailto=org.kde.kmail2.desktop;
 x-scheme-handler/https=chromium.desktop;

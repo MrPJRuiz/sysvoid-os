@@ -16,6 +16,17 @@ entry() {
 }
 install -Dm755 /work/build/prepare-steam usr/libexec/sysvoid-prepare-steam
 install -Dm755 /work/build/install-games usr/libexec/sysvoid-install-games
+cat >usr/share/applications/sysvoid-files.desktop <<'END'
+[Desktop Entry]
+Type=Application
+Name=File Explorer
+GenericName=File Manager
+Keywords=Files;Folders;Explorer;
+Icon=sysvoid-app-files
+Exec=sysvoid-files %U
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;x-scheme-handler/trash;
+END
 entry usr/share/applications/sysvoid-welcome.desktop "Gaming Setup" input-gaming sysvoid-welcome
 entry usr/share/applications/sysvoid-os.desktop "sysVoid OS" "sysvoid-start" sysvoid-os
 entry usr/share/applications/sysvoid-overview.desktop "Task view" sysvoid-taskview "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut Overview"
@@ -24,13 +35,13 @@ entry usr/share/applications/sysvoid-guide.desktop "sysVoid OS Guide" sysvoid-st
 mkdir -p etc/skel/.config/gtk-3.0
 printf '[Settings]\ngtk-theme-name=Breeze\n' >etc/skel/.config/gtk-3.0/settings.ini
 mkdir -p etc/skel/Desktop
-entry etc/skel/Desktop/01-computer.desktop "This computer" sysvoid-computer "dolphin /"
-entry etc/skel/Desktop/02-home.desktop "Home" user-home "dolphin"
+entry etc/skel/Desktop/01-computer.desktop "This computer" sysvoid-computer "sysvoid-files /"
+entry etc/skel/Desktop/02-home.desktop "Home" user-home "sysvoid-files"
 echo '[Desktop Entry]
-Type=Link
+Type=Application
 Name=Recycle Bin
 Icon=user-trash
-URL=trash:/' >etc/skel/Desktop/03-trash.desktop
+Exec=sysvoid-files trash:/' >etc/skel/Desktop/03-trash.desktop
 cp usr/share/applications/sysvoid-guide.desktop etc/skel/Desktop/05-guide.desktop
 chmod 755 etc/skel/Desktop/*.desktop
 cat >>usr/local/sbin/sysvoid-live <<'END'

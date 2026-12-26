@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 12 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 13 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 12 brings Prism’s app and desktop icons to both themes.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 13 introduces sysVoid File Explorer.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.12-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.13-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -44,6 +44,16 @@ The lookup runs independently of authentication. It times out after six seconds,
 
 Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin switches between the empty and full designs from the [desktop icon set](artwork/icons/SOURCES.md).
 
+## File Explorer
+
+Open Files from Start or the taskbar for Quick access and recent files. The sidebar links to your home folder, common locations, mounted drives and the Recycle Bin. Use Ctrl+T to add a tab, Ctrl+W to close it and Ctrl+L to enter a path. Search filters the current listing. Dolphin remains available for advanced file operations.
+
+The Explorer interface is new C++ and Qt code built on KDE's KIO file widgets. The Prism Files screenshot served as a visual reference.
+
+| Day | Night |
+| --- | --- |
+| ![Explorer in daylight](docs/explorer-day.png) | ![Explorer at night](docs/explorer-night.png) |
+
 ## Appearance
 
 The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
@@ -54,7 +64,7 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 
 ![Nighttime desktop](docs/night.png)
 
-![Folders and full Recycle Bin](docs/folders.png)
+
 
 ## What's in the image
 
@@ -74,6 +84,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 13 live USB tests covered launching Explorer from the taskbar, navigating Quick access, creating a folder, moving it to the Recycle Bin and restoring it. The build also checks the default directory handler and starts Explorer with multiple locations offline.
 
 Beta 12 live USB testing in a Secure Boot VM covered both icon themes, the Start menu, new folders in Dolphin and the Recycle Bin switching from empty to full.
 

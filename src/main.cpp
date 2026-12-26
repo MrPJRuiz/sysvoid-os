@@ -15,7 +15,7 @@ void syncBin() {
     if (!QFileInfo(path).isFile() || QFileInfo(path).isSymLink()) return;
     QSettings bin(path,QSettings::IniFormat);
     bin.beginGroup("Desktop Entry");
-    if (bin.value("URL")!="trash:/") return;
+    if (bin.value("Exec")!="sysvoid-files trash:/") return;
     const QString current=bin.value("Icon").toString();
     if (current!="user-trash" && current!="user-trash-full") return;
     const QSettings status(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)+"/trashrc",QSettings::IniFormat);
@@ -163,7 +163,7 @@ int main(int argc, char **argv) {
     struct Entry { QString name, image, command; QStringList args{}; };
     const auto home = QDir::homePath();
     QList<Entry> pinned{
-        {"Files","files","dolphin"},{"Mail","mail","kmail"},
+        {"Files","files","sysvoid-files"},{"Mail","mail","kmail"},
         {"Calendar","calendar","korganizer"},{"Settings","settings","sysvoid-settings"},
         {"Chromium","chromium","chromium"},{"Music","music","elisa"},
         {"Photos","photos","gwenview"},{"Terminal","terminal","konsole"}
