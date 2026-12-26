@@ -4,10 +4,10 @@ cd /build/root
 mkdir -p etc/{sddm.conf.d,xdg/autostart,calamares/modules,calamares/branding/sysvoid-os,sysvoid-os} usr/local/sbin
 cat >etc/os-release.new <<'END'
 NAME=sysvoid-os
-PRETTY_NAME="sysvoid-os 0.2.0 Beta"
+PRETTY_NAME="sysvoid-os 0.3.0 Beta"
 ID=sysvoid-os
 ID_LIKE=debian
-VERSION_ID=0.2.0
+VERSION_ID=0.3.0
 HOME_URL="https://github.com/MrPJRuiz/sysvoid-os"
 END
 mv -fT etc/os-release.new etc/os-release
@@ -31,7 +31,7 @@ echo beta >etc/sysvoid-os/channel
 echo sysvoid-os >etc/hostname
 grep -q sysvoid-os etc/hosts || echo '127.0.1.1 sysvoid-os' >>etc/hosts
 echo 'LANG=C.UTF-8' >etc/default/locale
-echo 'GRUB_TIMEOUT=3
+echo 'GRUB_TIMEOUT=10
 GRUB_DISTRIBUTOR=sysvoid-os
 GRUB_CMDLINE_LINUX_DEFAULT="quiet"' >etc/default/grub
 cat >usr/share/applications/sysvoid-os.desktop <<'END'
@@ -94,9 +94,9 @@ navigation: widget
 strings:
     productName: sysvoid-os
     shortProductName: sysvoid-os
-    version: "0.2.0 Beta"
-    shortVersion: "0.2.0"
-    versionedName: sysvoid-os 0.2.0 Beta
+    version: "0.3.0 Beta"
+    shortVersion: "0.3.0"
+    versionedName: sysvoid-os 0.3.0 Beta
     shortVersionedName: sysvoid-os Beta
     bootloaderEntryName: sysVoid OS
     productUrl: https://github.com/MrPJRuiz/sysvoid-os

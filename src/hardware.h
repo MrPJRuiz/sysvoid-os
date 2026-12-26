@@ -60,7 +60,7 @@ inline Target checkDisks(QByteArray json,QString medium) {
         disks.append(d);
     }
     auto stop=[](QString msg){return Target{{},{},msg};};
-    if (disks.size()!=1) return stop("Connect exactly one blank internal test disk. Disconnect all other writable drives.");
+    if (disks.size()!=1) return stop("For dual boot, disconnect the Windows drive first. Connect only one blank internal disk and the live USB.");
     const auto d=disks.first();
     QString path=d["path"].toString();
     if (!QRegularExpression("^/dev/(sd[a-z]+|vd[a-z]+|nvme[0-9]+n[0-9]+)$").match(path).hasMatch()

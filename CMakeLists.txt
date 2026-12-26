@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(sysvoid-os VERSION 0.2.0 LANGUAGES CXX)
+project(sysvoid-os VERSION 0.3.0 LANGUAGES CXX)
 find_package(Qt6 REQUIRED COMPONENTS Widgets DBus)
 find_package(LayerShellQt REQUIRED)
 find_package(KF6Service REQUIRED)

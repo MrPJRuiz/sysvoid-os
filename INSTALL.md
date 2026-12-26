@@ -1,12 +1,21 @@
-# sysVoid OS Beta 2 PC test guide
+# sysVoid OS Beta 3 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
-**Installation erases the destination.** Disconnect all drives except the installation USB and one blank internal SATA or NVMe drive of at least 32 GiB. A device can contain data even if no filesystem signature is present. There is no supported dual boot, in-place upgrade or encrypted installation in this build.
+**Installation erases the destination.** Disconnect all drives except the installation USB and one blank internal SATA or NVMe drive of at least 32 GiB. A device can contain data even if no filesystem signature is present. Dual boot requires two separate drives. Same-disk installation, in-place upgrades and encrypted sysVoid OS installation are unsupported.
+
+## Windows and sysVoid OS on separate drives
+
+1. Check that Windows boots in UEFI mode. Back up important files. If Windows uses BitLocker or Device Encryption, save the [recovery key](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview) where you can access it without starting Windows. Boot changes can trigger a recovery prompt.
+2. Fully shut down and disconnect the Windows drive before installation. Follow the live test and installation instructions below with only the spare blank drive attached. If you have one disk or cannot isolate Windows, stop here. Never choose Erase disk on the Windows drive.
+3. Complete the first sysVoid OS sign-in and any MOK enrollment before reconnecting Windows. Shut down, reconnect the Windows drive, remove external media and start the computer using the sysVoid OS drive's UEFI entry. For the selector on every startup, put that drive first in the firmware boot order.
+4. Use the arrow keys and Enter to choose **sysVoid OS** or **Windows Boot Manager**. The default starts sysVoid OS after ten seconds. Test both choices. You can still select Windows Boot Manager directly from the firmware's one-time menu.
+
+The selector looks for the standard Microsoft EFI loader and its BCD store each boot. It supports a single Windows installation. If Windows is missing, remove any external media, check that the firmware sees both disks, then try Windows Boot Manager directly. Do not format partitions or reset firmware keys.
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.2.0-beta.2-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.2.0-beta.2-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.3.0-beta.3-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.3.0-beta.3-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → Gaming → Graphics driver. Stop if the live environment fails to work reliably.

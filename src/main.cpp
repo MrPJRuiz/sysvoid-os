@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
     if (app.arguments().contains("--guide")) {
         QMessageBox::information(nullptr,"sysVoid OS Guide",
             "Open Start to search applications. Use Settings for personalisation and Windows Mode for virtualisation.\n\n"
-            "Start the live USB in UEFI mode. Disconnect other disks. Use a blank internal disk of at least 32 GiB. Installation erases the selected drive. Remove the USB before restarting.\n\n"
+            "Start the live USB in UEFI mode. Disconnect other disks. For dual boot, disconnect the Windows disk before installing and reconnect it after shutdown. Boot the sysVoid OS disk first. Use a blank internal disk of at least 32 GiB. Installation erases the selected drive. Remove the USB before restarting.\n\n"
             "If setup issued a code, choose Enroll MOK, Continue, Yes, enter your code, then reboot.");
         return 0;
     }

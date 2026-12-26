@@ -62,3 +62,10 @@ for size in 19 32; do
 done
 echo 'GRUB_THEME="/boot/grub/themes/sysvoid-os/theme.txt"
 GRUB_GFXMODE=1280x720,auto' >>etc/default/grub
+install -m 755 /work/build/11_sysvoid_windows etc/grub.d/11_sysvoid_windows
+mkdir -p etc/default/grub.d
+echo 'GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=10
+GRUB_DEFAULT=0
+GRUB_DISABLE_OS_PROBER=true' >etc/default/grub.d/90-sysvoid.cfg
+etc/grub.d/11_sysvoid_windows | grub-script-check

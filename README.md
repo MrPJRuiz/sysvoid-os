@@ -1,10 +1,18 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 2 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 3 contains no Prism OS or WildOS application code.
 
-**0.2.0 Beta 2 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Installation erases a single blank internal drive. Disconnect all other storage first. No stable image is available.
+**0.3.0 Beta 3 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Installation erases a single blank internal drive. Disconnect all other storage first. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.2.0-beta.2-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.3.0-beta.3-amd64.iso.sha256)
+
+## Dual boot with Windows
+
+Beta 3 adds a themed OS selector to the installed drive. It checks for Windows Boot Manager and its boot configuration store at every UEFI startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
+
+**Use two drives.** Disconnect Windows for installation. Reconnect it with the PC powered off after the first successful sysVoid OS boot, then boot the sysVoid OS drive first. Never use Erase disk on a Windows drive. Read the [dual-boot instructions](INSTALL.md#windows-and-sysvoid-os-on-separate-drives) before installation.
+
+![Installed OS selector with Windows Boot Manager selected](docs/selector.png)
 
 ![Start on the installed desktop](docs/start.png)
 
@@ -26,6 +34,10 @@ A Linux desktop for gaming, work and local control. The goal is a fast, familiar
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 3 was installed on a fresh virtual disk. A second read-only GPT test disk contained a signed Microsoft EFI boot manager and a placeholder BCD file. The menu appeared with both OS choices. Selecting Windows launched Microsoft's loader, which stopped at the expected invalid BCD error. The test disk checksum was unchanged. With the second disk removed the [Windows entry disappeared](docs/single-os.png). Full Windows startup and physical hardware remain unverified.
+
+### Earlier Beta 2 checks
 
 The test environment used QEMU/KVM, OVMF Secure Boot, an emulated USB stick, a blank 80 GiB VirtIO disk and no network. The test covered installation, boot without the USB, local sign-in and desktop launch. [Installed system checks](docs/verified.png) show the kernel, Secure Boot, mounted filesystems and service status.
 

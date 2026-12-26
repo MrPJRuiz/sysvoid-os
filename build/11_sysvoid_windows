@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run the search in GRUB itself. The Windows disk can be disconnected at install time.
+set -eu
+cat <<'GRUB'
+if [ "$grub_platform" = efi ]; then
+    unset sysvoid_windows
+    if search --no-floppy --file --set=sysvoid_windows /EFI/Microsoft/Boot/bootmgfw.efi; then
+        if [ -f "($sysvoid_windows)/EFI/Microsoft/Boot/BCD" ]; then
+            menuentry 'Windows Boot Manager' --class windows --id sysvoid-windows "$sysvoid_windows" {
+                chainloader "($2)/EFI/Microsoft/Boot/bootmgfw.efi"
+            }
+        fi
+    fi
+fi
+GRUB

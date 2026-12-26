@@ -59,6 +59,7 @@ int main(int argc,char **argv) {
     auto code=label("<b>One-time enrollment code &nbsp; "+pin+"</b><br>On reboot press any key. Choose Enroll MOK → Continue → Yes. Enter the digits, then choose Reboot. Only enroll the key you requested here.","code");
     auto saved=new QCheckBox("I saved my enrollment code");
     body->addWidget(saved);
+    if (disk.ok()) label("Dual boot on separate drives: install with Windows disconnected. Shut down, reconnect Windows, then start the sysVoid OS drive to choose either system.");
     body->addStretch();
     label(disk.ok() ? "Installation will erase this disk after confirmation.\n"+disk.summary : disk.error,"card")->setTextFormat(Qt::PlainText);
     auto buttons=new QHBoxLayout;
