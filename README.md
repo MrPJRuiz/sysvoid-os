@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 8 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 9 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 8 is a login screen preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 9 is a login screen preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.8-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.9-amd64.iso.sha256)
 
 ## Dual boot with Windows
 
@@ -24,13 +24,13 @@ Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid
 
 The login screen follows the day and night schedule and includes a local clock, account and password fields, larger text and power controls. The boot selector uses the moonlit lake at all hours and keeps GRUB’s vertical keyboard navigation.
 
-The sysVoid OS wordmark uses Manrope. Inter Display is used for the clock, calendar and controls. When a connection is available before sign-in, the greeter requests local conditions from [wttr.in](https://github.com/chubin/wttr.in) over HTTPS. The service sees the public IP and estimates the city. VPNs can change the result. The greeter sends no account names, passwords or GPS coordinates. US locations use °F and other locations use °C.
+The sysVoid OS wordmark and 12-hour clock use Manrope. The clock uses semibold numerals and a smaller AM or PM marker in the theme accent color. The calendar and controls use Inter Display. When a connection is available before sign-in, the greeter requests local conditions from [wttr.in](https://github.com/chubin/wttr.in) over HTTPS. The service sees the public IP and estimates the city. VPNs can change the result. The greeter sends no account names, passwords or GPS coordinates. US locations use °F and other locations use °C.
 
 The lookup runs independently of authentication. It times out after six seconds, hides unavailable weather, retries after two minutes and refreshes successful results every 15 minutes. To turn it off, set `Weather=false` under `[General]` in `/usr/share/sddm/themes/sysvoid/theme.conf.user` before the next sign-in screen. The installer stays offline.
 
 | Day | Night |
 | --- | --- |
-| ![Daytime login](docs/login.png) | ![Nighttime login in SDDM test mode](docs/login-night.png) |
+| ![Daytime login in SDDM test mode](docs/login.png) | ![Nighttime login in SDDM test mode](docs/login-night.png) |
 
 Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin uses an open wolf bin when empty and a lid when it contains files.
 
@@ -62,6 +62,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 9 booted from virtual USB to the live desktop in a Secure Boot VM. The SDDM test greeter displayed the correct 12-hour time and AM/PM marker in 72 cases across all 24 hours, including noon and midnight.
 
 Beta 8 completed an offline installation and signed in from the installed disk in a Secure Boot VM. One virtual USB boot returned an unsupported image error before GRUB. Five fresh VMs reached GRUB using the same ISO. The cause remains unknown. SDDM test mode showed live weather over HTTPS and hid it with network access or weather disabled.
 

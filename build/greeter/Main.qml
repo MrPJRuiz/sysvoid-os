@@ -92,7 +92,28 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(66, root.height * 0.095)
         spacing: 20
-        LabelText { height: 100; text: Qt.formatTime(root.now,"HH:mm"); font.pixelSize: 88; font.weight: Font.Light; font.letterSpacing: -2 }
+        Row {
+            spacing: 12
+            LabelText {
+                id: clock
+                height: 100
+                text: (root.now.getHours() % 12 || 12) + ":" + Qt.formatTime(root.now, "mm")
+                font.family: "Manrope"
+                font.pixelSize: root.width < 720 ? 70 : 94
+                font.weight: Font.DemiBold
+                font.letterSpacing: -3
+                font.features: { "tnum": 1 }
+            }
+            LabelText {
+                anchors.baseline: clock.baseline
+                text: root.now.getHours() < 12 ? "AM" : "PM"
+                font.family: "Manrope"
+                font.pixelSize: root.width < 720 ? 18 : 23
+                font.weight: Font.ExtraBold
+                font.letterSpacing: 1
+                color: root.accent
+            }
+        }
         Rectangle { width: 2; height: 64; y: 18; color: root.accent }
         Column {
             anchors.verticalCenter: parent.verticalCenter
