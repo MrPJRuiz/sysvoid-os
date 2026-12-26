@@ -52,17 +52,16 @@ int main(int argc, char **argv) {
     };
     auto libs=option("32-bit app support","Local OpenGL and Vulkan libraries for older apps and games.");
     list->addSpacing(10);
-    auto steam=option("Steam","Includes 32-bit support. Steam downloads the client when you open it.");
+    auto steam=option("Steam","Download and set up Steam. Includes 32-bit support.");
     list->addSpacing(10);
-    auto eac=option("Proton Easy Anti-Cheat Runtime","Opens the installation in Steam after sign-in. Only supported games can use it.");
-    label("EA Javelin requires Windows. The Proton runtime is for Easy Anti-Cheat only.");
-    auto status=label("Steam needs an internet connection. You can install the local components offline.");
+    auto eac=option("Proton Easy Anti-Cheat Runtime","Request the runtime through Steam for compatible games.");
+    auto status=label("Steam requires internet access and may ask you to sign in or confirm the runtime.");
     status->setStyleSheet("color:"+lake::accent());
     auto buttons=new QHBoxLayout;
     column->addLayout(buttons);
     auto skip=new QPushButton("Skip setup");
     auto later=new QPushButton("Remind me later");
-    auto go=new QPushButton("Install selected");
+    auto go=new QPushButton("Install");
     go->setObjectName("go");
     buttons->addWidget(skip);
     buttons->addWidget(later);
@@ -71,46 +70,66 @@ int main(int argc, char **argv) {
     auto finish=[&]{ settings.setValue("done",true); window.close(); };
     QObject::connect(skip,&QPushButton::clicked,finish);
     QObject::connect(later,&QPushButton::clicked,&window,&QWidget::close);
-    auto update=[&]{
-        if (eac->isChecked()) steam->setChecked(true);
-        if (steam->isChecked()) libs->setChecked(true);
-        steam->setEnabled(!eac->isChecked());
-        libs->setEnabled(!steam->isChecked());
-        go->setEnabled(libs->isChecked());
-    };
-    for (auto box:{libs,steam,eac}) QObject::connect(box,&QCheckBox::toggled,update);
-    steam->setChecked(true);
+    QObject::connect(eac,&QCheckBox::toggled,[&](bool on){ if (on) steam->setChecked(true); });
+    QObject::connect(steam,&QCheckBox::toggled,[&](bool on){
+        if (on) libs->setChecked(true);
+        else eac->setChecked(false);
+    });
+    QObject::connect(libs,&QCheckBox::toggled,[&](bool on){
+        if (!on) steam->setChecked(false);
+        go->setEnabled(on);
+    });
+    eac->setChecked(true);
+
     QProcess process;
     process.setProcessChannelMode(QProcess::MergedChannels);
-    auto complete=[&]{
-        if (steam->isChecked()) {
-            QStringList args;
-            if (eac->isChecked()) args << "steam://install/1826330";
-            if (!QProcess::startDetached("/usr/games/steam",args)) {
-                status->setText("Could not open Steam. Retry from Settings → Gaming.");
-                return;
-            }
-        } else QMessageBox::information(&window,"Gaming Setup","32-bit libraries are installed.");
-        finish();
+    QTimer retry;
+    retry.setSingleShot(true);
+    bool preparing=false;
+    auto prepare=[&]{
+        preparing=true;
+        status->setText("Downloading and verifying the Steam launcher…");
+        process.start("/usr/libexec/sysvoid-prepare-steam",QStringList{});
     };
+    QObject::connect(&retry,&QTimer::timeout,prepare);
     QObject::connect(go,&QPushButton::clicked,[&]{
-        if (steam->isChecked() && QFile::exists("/usr/games/steam")) { complete(); return; }
-        status->setText("Approve the administrator prompt to install local packages.");
-        window.setEnabled(false);
+        card->setEnabled(false);
+        for (auto b:{skip,later,go}) b->setEnabled(false);
+        if (steam->isChecked() && QFile::exists("/usr/games/steam")) { prepare(); return; }
+        preparing=false;
+        status->setText("Enter your administrator password to install the selected components.");
         process.start("/usr/bin/pkexec",{"/usr/libexec/sysvoid-install-games",steam->isChecked()?"steam":"compat32"});
     });
     QObject::connect(&process,&QProcess::readyRead,[&]{
         process.readAll();
-        status->setText("Installing local packages…");
+        if (!preparing) status->setText("Installing local packages…");
     });
     QObject::connect(&process,&QProcess::errorOccurred,[&]{
-        window.setEnabled(true);
+        card->setEnabled(true);
+        for (auto b:{skip,later,go}) b->setEnabled(true);
         status->setText("Could not run the installer. Try again from Settings → Gaming.");
     });
     QObject::connect(&process,&QProcess::finished,[&](int code,QProcess::ExitStatus exit){
-        window.setEnabled(true);
-        if (exit==QProcess::NormalExit && !code) complete();
-        else status->setText(code==126?"Authorization canceled. You can try again.":"Setup failed. Check administrator access and available disk space, then retry.");
+        if (exit==QProcess::NormalExit && !code) {
+            if (!steam->isChecked()) { finish(); return; }
+            if (!preparing) { prepare(); return; }
+            QStringList args;
+            if (eac->isChecked()) args << "steam://install/1826330";
+            if (QProcess::startDetached("/usr/games/steam",args)) { finish(); return; }
+            status->setText("Could not open Steam. Retry from Settings → Gaming.");
+        } else if (preparing && code==10) {
+            status->setText("Local packages installed. Steam download unavailable. Retrying in one minute. Close to stop.");
+            retry.start(60000);
+            return;
+        } else if (preparing) {
+            status->setText(code==12 ? "Existing Steam files found. Open Steam to repair the installation." :
+                                      "Could not verify or unpack Steam. Check disk space and retry.");
+        } else {
+            status->setText(code==126 ? "Authorization canceled. You can try again." :
+                                        "Setup failed. Check administrator access and available disk space, then retry.");
+        }
+        card->setEnabled(true);
+        for (auto b:{skip,later,go}) b->setEnabled(true);
     });
     window.resize(570,window.sizeHint().height());
     window.show();

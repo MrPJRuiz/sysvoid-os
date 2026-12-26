@@ -7,6 +7,15 @@ for bundle in compat32 nv32 steam; do
 done
 test -x root/usr/libexec/sysvoid-install-games
 test -x root/usr/bin/sysvoid-welcome
+test -x root/usr/libexec/sysvoid-prepare-steam
+test -x root/usr/bin/xz
+# The user bootstrap must match Debian's trusted archive before shipping.
+launcher=$(dpkg-deb --fsys-tarfile root/opt/sysvoid/steam/steam-installer_*.deb | tar -xOf - ./usr/games/steam)
+for key in version digest; do
+    expected=$(sed -n "s/^$key=//p" root/usr/libexec/sysvoid-prepare-steam)
+    test -n "$expected"
+    grep -Fq "$expected" <<<"$launcher"
+done
 grep -Fxq 'LANG=en_US.UTF-8' root/etc/locale.conf
 grep -Fxq 'XKBLAYOUT="us"' root/etc/default/keyboard
 chroot root env LC_ALL=en_US.UTF-8 locale -k t_fmt | grep -Fxq 't_fmt="%r"'
@@ -50,3 +59,24 @@ check ./compat32/*.deb ./steam/*.deb
 check ./compat32/*.deb ./nvidia/*.deb ./nv32/*.deb
 check ./compat32/*.deb ./steam/*.deb ./nvidia/*.deb ./nv32/*.deb
 '
+
+# A failed download must leave no partial client or overwrite existing data.
+test_home=$(chroot root mktemp -d)
+trap 'rm -f "$log"; rm -rf -- "root$test_home"' EXIT
+chown 65534:65534 "root$test_home"
+prepare() {
+    unshare -n chroot --userspec=65534:65534 root env HOME="$test_home" /usr/libexec/sysvoid-prepare-steam
+}
+# curl is part of the optional bundle, so simulate a missing downloader too.
+result=0
+prepare || result=$?
+test "$result" = 10
+test -z "$(ls -A "root$test_home/.steam")"
+client="root$test_home/.steam/debian-installation"
+mkdir -p "$client/ubuntu12_32"
+result=0
+prepare || result=$?
+test "$result" = 12
+touch "$client/steam.sh" "$client/ubuntu12_32/steam"
+chmod 755 "$client/steam.sh" "$client/ubuntu12_32/steam"
+prepare

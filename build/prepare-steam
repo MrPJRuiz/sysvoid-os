@@ -1,0 +1,36 @@
+#!/bin/bash
+# Invoked as the desktop user only after choosing Steam in Gaming Setup.
+set -euo pipefail
+(( EUID != 0 ))
+umask 077
+base="$HOME/.steam"
+dest="$base/debian-installation"
+# Existing clients and custom library locations belong to Steam.
+for path in "$base/steam" "$base/root" "$dest"; do
+    if [[ -x "$path/steam.sh" && -x "$path/ubuntu12_32/steam" ]]; then exit 0; fi
+done
+[[ ! -e "$dest" && ! -L "$dest" && ! -e "$base/steam" && ! -e "$base/root" ]] || exit 12
+mkdir -p "$base"
+stage=$(mktemp -d "$base/.sysvoid-XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+# Keep the archive pinned to the version and digest in Debian's steam-installer.
+version=1.0.0.87
+digest=649375d2f9377f8009aaf3e2ff09978041eb9114897d9c5a3886f1d82e27ba1f
+cd "$stage"
+curl -q --proto '=https' --fail --silent --show-error --location --retry 2 --connect-timeout 10 --max-time 180 \
+    "https://repo.steampowered.com/steam/archive/beta/steam_$version.tar.gz" -o launcher.tgz || exit 10
+echo "$digest  launcher.tgz" | sha256sum --check --status || exit 11
+mkdir -p client/deb-installer
+tar -xOzf launcher.tgz steam-launcher/bootstraplinux_ubuntu12_32.tar.xz >client/bootstrap.tar.xz
+tar -C client -xJf client/bootstrap.tar.xz
+test -x client/steam.sh && test -x client/ubuntu12_32/steam || exit 11
+echo "$version" >client/deb-installer/version
+mv -Tn client "$dest"
+test ! -d client
+# Replace Debian's "Install Steam" label for this account only.
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+mkdir -p "$apps"
+if [[ ! -e "$apps/steam.desktop" && ! -L "$apps/steam.desktop" ]]; then
+    sed 's/^Name=Install Steam$/Name=Steam/' /usr/share/applications/steam.desktop >steam.desktop
+    mv -n steam.desktop "$apps/steam.desktop"
+fi

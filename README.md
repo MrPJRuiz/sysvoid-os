@@ -1,18 +1,18 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 10 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 11 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 10 adds US defaults and first-login Gaming Setup.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 11 starts Gaming Setup with all three options selected.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.10-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.11-amd64.iso.sha256)
 
 ## First sign-in
 
 US English, a US keyboard, US dollar amounts and a 12-hour clock are the defaults. The installer starts in America/New_York. Choose a different location or keyboard during setup if needed.
 
-Gaming Setup offers optional 32-bit graphics libraries and the Steam launcher from the local image. Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
+Gaming Setup selects 32-bit graphics libraries, Steam and Proton Easy Anti-Cheat Runtime by default. Click **Install** and enter your administrator password once. The image provides the local packages. Setup downloads and verifies the Steam bootstrap as your regular user, then starts Steam with the [runtime installation request](https://steamdb.info/app/1826330/). Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
 
-Steam needs internet access to download its client. The optional [Proton Easy Anti-Cheat Runtime](https://steamdb.info/app/1826330/) opens through Steam. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton). [EA Javelin](https://help.ea.com/en/articles/platforms/pc-ea-anticheat/) requires Windows.
+Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
 
 ![First sign-in with Gaming Setup and the 12-hour taskbar clock](docs/welcome.png)
 
@@ -72,6 +72,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 11 installed offline in a Secure Boot VM. With networking enabled after installation, all three choices appeared selected. One administrator prompt installed the libraries and launcher. Steam downloaded its client with the runtime request on its command line. The final Steam menu label was tested separately, then included in the rebuilt ISO. Runtime completion and gameplay remain unverified.
 
 Beta 10 installed from virtual USB on a blank 80 GiB disk with UEFI Secure Boot and networking disabled. The login and taskbar clocks displayed PM. Gaming Setup appeared on first sign-in, installed 32-bit libraries and then opened the Steam installer on a second run. Separate offline package tests covered both standard and NVIDIA configurations. Physical GPU operation, Steam sign-in and game compatibility remain untested.
 

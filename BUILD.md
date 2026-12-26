@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 10
+# Build and test sysVoid OS Beta 11
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.10-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.11-amd64.iso.sha256
 ```
 
 The build checks Plasma color and icon switching with an isolated profile in the staged system. For a visual check, boot the USB, open Start, then select Settings → Appearance → Night. Confirm the panel icons, wallpaper, Settings and Files update. Enable Automatic theme from Start and confirm the current local time determines the theme again.
@@ -20,6 +20,8 @@ Start each build with an empty container. Debian sid and experimental move over 
 The builder bootstraps a new Debian root and installs Plasma, the signed kernel and headers, firmware, apps and Calamares. CMake builds the sysVoid OS session, Start, Settings, setup and provisioning tools. CTest checks wallpaper transitions and storage policy. The live system creates its temporary account and scoped sudo permissions during startup. The installed system is unpacked from the original read-only filesystem.
 
 The builder downloads the optional Steam launcher and i386 libraries into separate bundles at image creation. It removes the temporary i386 architecture from the build system image. The offline test checks the manifests and simulates both options with and without NVIDIA. The first-login helper enables i386 only when the user approves installation and runs APT in a separate network namespace.
+
+After installation, the desktop user downloads the Steam launcher archive from Valve. The build checks the pinned version and SHA-256 in `build/prepare-steam` against the bundled Debian launcher. Update both pins together when Debian changes them. The helper verifies the archive, extracts it into a staging directory and leaves existing installations alone. Steam handles its own client updates, account authentication and the runtime installation request.
 
 The build checks the NVIDIA candidate version before downloading. If a newer release appears, validate its kernel compatibility and update the version, DKMS overrides and package manifest together. The offline build test rechecks the SHA-256 manifest and simulates installation from the packaged files in a new network namespace. This test does not exercise physical hardware.
 

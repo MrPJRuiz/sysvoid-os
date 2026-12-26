@@ -1,4 +1,4 @@
-# sysVoid OS Beta 10 PC test guide
+# sysVoid OS Beta 11 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
@@ -30,7 +30,7 @@ The selector looks for the standard Microsoft EFI loader and its BCD store each 
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.10-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.10-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.11-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.11-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → Gaming → Graphics driver. Stop if the live environment fails to work reliably.
@@ -53,4 +53,6 @@ Check Settings, Files, Mail, sleep and resume, then restart again without the US
 
 ## Optional gaming software
 
-After signing in, leave Steam selected for the launcher and 32-bit libraries. Clear Steam to install just the libraries. Approve the local installation with your administrator password. Steam needs a connection to download its client and sign in. If you chose Proton Easy Anti-Cheat and Steam did not show the prompt after sign-in, reopen Gaming Setup from Settings → Gaming and select the runtime again. It works only with games that support it. Use Windows for EA Javelin games.
+All three options start checked. Click **Install** and enter your administrator password once. For offline use, clear Steam to keep just the 32-bit libraries. Steam downloads require internet access. If the bootstrap download fails, setup retries every minute while open.
+
+Steam may ask you to sign in or confirm the runtime installation. If Steam does not show the request after sign-in, reopen **Settings → Gaming → Gaming Setup** and click **Install** again. The runtime works only with supported games.
