@@ -1,14 +1,14 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 5 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 6 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 5 is a hardware test candidate.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 6 is a desktop theme preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.5-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.6-amd64.iso.sha256)
 
 ## Dual boot with Windows
 
-Beta 5 lets you choose space in GiB using a slider or numeric field. Read the [installation guide](INSTALL.md#prepare-windows-first) before changing a disk.
+Setup lets you choose space in GiB using a slider or numeric field. Read the [installation guide](INSTALL.md#prepare-windows-first) before changing a disk.
 
 * **Unallocated space** uses a contiguous gap of at least 32 GiB. Existing partitions keep their sizes.
 * **Shrink Windows** uses any adjacent gap first and takes the remaining space from the end of an eligible NTFS system volume. Review the before and after sizes and [confirm the change](docs/resize-confirm.png). Resizing carries a risk of data loss. Only proceed with a verified backup. BitLocker, hibernation and unsupported layouts block this operation.
@@ -20,13 +20,21 @@ Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid
 
 ![Installed OS selector with Windows Boot Manager selected](docs/selector.png)
 
-![Start on the installed desktop](docs/start.png)
+## Appearance
+
+The default theme follows the local clock. Day starts at 07:00 and Night starts at 19:00. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** in Start keeps the current look.
+
+The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors change together. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
+
+![Daytime Start menu](docs/start.png)
+
+![Nighttime desktop](docs/night.png)
 
 ## What's in the image
 
 - The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
 - Setup offers an offline NVIDIA 620.70.10 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
-- The desktop has a centered taskbar, Start search and four backgrounds that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
+- The desktop has a centered taskbar, Start search and two coordinated themes that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
 - Gaming Center reads the default Steam library and generates GameMode and MangoHud launch options. Steam is a download link until installed. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
 - The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
@@ -40,6 +48,8 @@ Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 6 was built and tested as a live USB in a UEFI virtual machine. Switching to Night updated the panel, launcher and Settings. Re-enabling Automatic at 18:32 switched the open Files window from [Night](docs/files-night.png) to [Day](docs/files-day.png) without restarting it. The build checks all 24 hours of the theme schedule, the storage policy and the Plasma Day → Night → Day settings. This theme build has not been through another full installation test. The storage results below apply to Beta 5.
 
 [Beta 5 booted](docs/resize-boot.png) under UEFI Secure Boot on a synthetic GPT disk with a real NTFS filesystem and placeholder Windows files. A 40 GiB allocation reduced NTFS from 112 to 72 GiB. The rehearsal identified 63,485 clusters requiring relocation. After installation the [hashes of all six test files matched](docs/resize-tests.txt), including a file spanning the removed region. Other existing partitions were unchanged. Setup [blocked a volume scheduled for checking](docs/dirty.png) without changing the disk image. Real Windows login, post-resize disk checking and physical hardware remain unverified.
 

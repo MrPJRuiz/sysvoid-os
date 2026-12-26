@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 cd /build/root
+python3 /work/build/palette.py
 icons=/usr/share/sysvoid-os/icons
 cp ".$icons/start.svg" ".$icons/sysvoid-start.svg"
 cp ".$icons/start.svg" usr/share/icons/hicolor/scalable/apps/sysvoid-start.svg
@@ -15,11 +16,13 @@ entry() {
     printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=%s\nCategories=System;\n' "$2" "$3" "$4" >"$1"
 }
 entry usr/share/applications/sysvoid-os.desktop "sysVoid OS" "sysvoid-start" sysvoid-os
-entry usr/share/applications/sysvoid-overview.desktop "Task view" "$icons/taskview.svg" "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut Overview"
-entry usr/share/applications/sysvoid-settings.desktop "Settings" "$icons/settings.svg" sysvoid-settings
-entry usr/share/applications/sysvoid-guide.desktop "sysVoid OS Guide" "$icons/start.svg" "sysvoid-os --guide"
+entry usr/share/applications/sysvoid-overview.desktop "Task view" sysvoid-taskview "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut Overview"
+entry usr/share/applications/sysvoid-settings.desktop "Settings" sysvoid-settings sysvoid-settings
+entry usr/share/applications/sysvoid-guide.desktop "sysVoid OS Guide" sysvoid-start "sysvoid-os --guide"
+mkdir -p etc/skel/.config/gtk-3.0
+printf '[Settings]\ngtk-theme-name=Breeze\n' >etc/skel/.config/gtk-3.0/settings.ini
 mkdir -p etc/skel/Desktop
-entry etc/skel/Desktop/01-computer.desktop "This computer" "$icons/computer.svg" "dolphin /"
+entry etc/skel/Desktop/01-computer.desktop "This computer" sysvoid-computer "dolphin /"
 entry etc/skel/Desktop/02-home.desktop "Home" user-home "dolphin"
 entry etc/skel/Desktop/03-trash.desktop "Recycle Bin" user-trash "dolphin trash:/"
 cp usr/share/applications/sysvoid-guide.desktop etc/skel/Desktop/05-guide.desktop
@@ -30,7 +33,7 @@ cat >/home/live/Desktop/04-install.desktop <<'ENTRY'
 [Desktop Entry]
 Type=Application
 Name=Install sysVoid OS
-Icon=/usr/share/sysvoid-os/icons/start.svg
+Icon=sysvoid-start
 Exec=sysvoid-os --install
 ENTRY
 chmod 755 /home/live/Desktop/04-install.desktop
@@ -44,7 +47,7 @@ sed -i 's/^NAME=sysvoid-os/NAME="sysVoid OS"/;s/PRETTY_NAME="sysvoid-os/PRETTY_N
 sed -i -E '/^    (productName|shortProductName|versionedName|shortVersionedName):/s/sysvoid-os/sysVoid OS/' etc/calamares/branding/sysvoid-os/branding.desc
 sed -i 's/Installing sysvoid-os/Installing sysVoid OS/' etc/calamares/branding/sysvoid-os/show.qml
 echo '[Icons]
-Theme=breeze' >>etc/skel/.config/kdeglobals
+Theme=SysVoidDay' >>etc/skel/.config/kdeglobals
 sed -i '/^for (const board of desktops())/,$d' usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/layouts/org.kde.plasma.desktop-layout.js
 cat >>usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/layouts/org.kde.plasma.desktop-layout.js <<'END'
 for (const board of desktops()) {

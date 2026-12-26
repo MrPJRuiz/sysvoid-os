@@ -1,4 +1,4 @@
-#include <QtWidgets>
+#include "theme.h"
 #include "hardware.h"
 
 struct Row {QString title,detail,action;};
@@ -69,25 +69,11 @@ int main(int argc,char **argv) {
     QApplication app(argc,argv);
     QWidget window;
     window.setWindowTitle("Settings");
-    window.setWindowIcon(QIcon("/usr/share/sysvoid-os/icons/settings.svg"));
+    window.setWindowIcon(lake::icon("settings"));
     window.resize(1160,740);
-    window.setStyleSheet(R"(
-        QWidget {color:#182331;font:14px "Noto Sans"}
-        QWidget#base {background:#f3f3f3}
-        QLineEdit {background:white;border:1px solid #ccd2dc;border-bottom:1px solid #777f8d;border-radius:6px;padding:8px}
-        QLineEdit:focus {border-bottom:2px solid #2266cc}
-        QListWidget,QScrollArea,QWidget#content {background:transparent;border:none;outline:none}
-        QListWidget::item {padding:5px 10px;border-left:3px solid transparent;margin:1px 0;border-radius:6px}
-        QListWidget::item:hover {background:#e8ecf2}
-        QListWidget::item:selected {background:#eaeaea;color:#172031;border-left-color:#1766cd}
-        QScrollBar:vertical {width:6px;background:#eee}
-        QScrollBar::handle:vertical {background:#b5bbc0;border-radius:3px}
-        QPushButton {background:#fdfdfd;border-bottom:1px solid #eee;text-align:left}
-        QPushButton:hover {background:#f9fcff;border-color:#acbfdc}
-        QPushButton:focus {border:2px solid #2466c7}
-        QLabel {background:transparent}
-    )");
     window.setObjectName("base");
+    lake::style(window);
+
     auto layout=new QHBoxLayout(&window);
     layout->setContentsMargins(14,14,34,16);
     layout->setSpacing(34);
@@ -95,19 +81,7 @@ int main(int argc,char **argv) {
     layout->addLayout(side);
     auto profile=new QHBoxLayout;
     auto avatar=new QLabel;
-    QPixmap portrait(58,58);
-    portrait.fill(Qt::transparent);
-    {
-        QPainter paint(&portrait);
-        paint.setRenderHints(QPainter::Antialiasing|QPainter::SmoothPixmapTransform);
-        QPainterPath circle;
-        circle.addEllipse(0,0,58,58);
-        paint.setClipPath(circle);
-        auto photo=QPixmap("/usr/share/sysvoid-os/day.png");
-        int h=photo.height();
-        paint.drawPixmap(0,0,58,58,photo,photo.width()-h,0,h,h);
-    }
-    avatar->setPixmap(portrait);
+    avatar->setPixmap(lake::icon("start").pixmap(48,48));
     profile->addWidget(avatar);
     auto user=qEnvironmentVariable("USER").toHtmlEscaped();
     profile->addWidget(new QLabel("<b>"+user+"</b><br><small>Local account</small>"),1);
@@ -119,7 +93,9 @@ int main(int argc,char **argv) {
     side->addWidget(search);
     auto nav=new QListWidget;
     nav->setFixedWidth(272);
+    nav->setStyleSheet("QListWidget::item {padding:3px 8px}");
     nav->setIconSize({18,18});
+    nav->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     side->addWidget(nav,1);
     auto pane=new QVBoxLayout;
     layout->addLayout(pane,1);
@@ -138,7 +114,7 @@ int main(int argc,char **argv) {
     Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics"};
     Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig"};
     Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics"};
-    Row wallpaper{"Desktop background","Daylight cycle, dawn, day, sunset or night","scene"};
+    Row wallpaper{"Appearance","Automatic theme (7 AM to 7 PM daylight), Day or Night","scene"};
     Row updates{"Software updates","Check installed packages in Discover","plasma-discover --mode update"};
     QList<Page> pages{
         {"Home","go-home",{{"sysVoid OS  ·  "+channel,system,"systemsettings"},wallpaper,graphics,security,updates}},
@@ -155,7 +131,7 @@ int main(int argc,char **argv) {
         {"Privacy and security","security-high",{security,{"Screen lock","Automatic locking and password protection","kcm_screenlocker"},{"Recent activity","Manage file and application history","kcm_recentFiles"},{"Search","Choose indexed folders","kcm_baloofile"}}},
         {"Updates","system-software-update",{updates,{"sysVoid OS  ·  "+channel,"View builds and installation notes","repo"}}}
     };
-    for (auto &p:pages) new QListWidgetItem(QIcon::fromTheme(p.icon),p.name,nav);
+    for (auto &p:pages) new QListWidgetItem(lake::symbol(p.icon),p.name,nav);
     auto act=[&](QString a){
         auto info=[&](QString msg){QMessageBox::information(&window,"sysVoid OS",msg);};
         if (a=="graphics"){
@@ -163,10 +139,11 @@ int main(int argc,char **argv) {
             auto result=sysvoid::probe("/usr/bin/mokutil",{"--test-key",key});
             info(gpu+"\nSecure Boot: "+sb+"\n"+(result.isEmpty()?"No confirmed DKMS key enrollment.":result));
         } else if (a=="scene"){
-            QStringList options{"Daylight cycle","Night","Dawn","Day","Sunset"};
-            QSettings prefs("sysvoid-os","sysvoid-os");
-            auto choice=QInputDialog::getItem(&window,"Desktop background","Wallpaper",options,prefs.value("scene",-1).toInt()+1,false);
-            if (!choice.isEmpty()) prefs.setValue("scene",options.indexOf(choice)-1);
+            QStringList options{"Automatic","Day","Night"};
+            const QList<int> modes{lake::automatic,lake::day,lake::night};
+            auto choice=QInputDialog::getItem(&window,"Appearance","Wallpaper, icons and colors",
+                options,modes.indexOf(lake::choice()),false);
+            if (!choice.isEmpty()) lake::select(modes.at(options.indexOf(choice)));
         } else if (a=="kvm") info("Windows Mode uses Virtual Machine Manager. Enable Intel VT-x or AMD-V, then choose Create a new virtual machine and select your Windows installation media.");
         else if (a=="gaming") gamingCenter(&window);
         else if (a=="anti") info("Check the publisher’s Linux or Proton support for each game. Some anti-cheat systems require a native Windows installation.");
@@ -187,7 +164,7 @@ int main(int argc,char **argv) {
         content->setObjectName("content");
         auto rows=new QVBoxLayout(content);
         rows->setContentsMargins(0,0,6,0);
-        rows->setSpacing(0);
+        rows->setSpacing(7);
         QSet<QString> seen;
         for (int i=0;i<pages.size();i++){
             if (query.isEmpty() && i!=index) continue;
@@ -207,16 +184,16 @@ int main(int argc,char **argv) {
                     {"kcm_gamecontroller","input-gaming"},{"scene","preferences-desktop-wallpaper"},
                     {"kcm_pulseaudio","audio-volume-high"},{"kcm_kscreen","video-display"}
                 };
-                image->setPixmap(QIcon::fromTheme(symbols.value(r.action,pages[i].icon)).pixmap(18,18));
+                image->setPixmap(lake::symbol(symbols.value(r.action,pages[i].icon)).pixmap(18,18));
                 line->addWidget(image);
-                auto desc=new QLabel(r.title.toHtmlEscaped()+"<br><span style='color:#566374;font-size:13px'>"+r.detail.toHtmlEscaped()+"</span>");
+                auto desc=new QLabel(r.title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+r.detail.toHtmlEscaped()+"</span>");
                 desc->setWordWrap(true);
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
                 arrow->setStyleSheet("font-size:22px");
                 if (r.action=="steam") {
                     auto status=new QLabel(QStandardPaths::findExecutable("steam").isEmpty()?"Steam not detected":"Installed");
-                    status->setStyleSheet("font-size:12px;color:#566374");
+                    status->setStyleSheet("font-size:12px");
                     status->setAttribute(Qt::WA_TransparentForMouseEvents);
                     line->addWidget(status);
                 }
@@ -227,11 +204,6 @@ int main(int argc,char **argv) {
             }
         }
         if (seen.isEmpty()) rows->addWidget(new QLabel("No matching settings"));
-        auto list=content->findChildren<QPushButton*>();
-        if (!list.isEmpty()){
-            list.first()->setStyleSheet("border-top-left-radius:12px;border-top-right-radius:12px");
-            list.last()->setStyleSheet(list.last()->styleSheet()+";border-bottom-left-radius:12px;border-bottom-right-radius:12px");
-        }
         rows->addStretch();
         scroll->setWidget(content);
     };
@@ -239,6 +211,18 @@ int main(int argc,char **argv) {
     QObject::connect(nav,&QListWidget::itemClicked,[&]{search->clear();});
     QObject::connect(search,&QLineEdit::textChanged,render);
     nav->setCurrentRow(app.arguments().contains("--gaming")?9:0);
+    QTimer poll;
+    QString current=lake::name();
+    QObject::connect(&poll,&QTimer::timeout,&window,[&]{
+        if (current==lake::name()) return;
+        current=lake::name();
+        lake::style(window);
+        window.setWindowIcon(lake::icon("settings"));
+        for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::symbol(pages[i].icon));
+        avatar->setPixmap(lake::icon("start").pixmap(48,48));
+        render();
+    });
+    poll.start(1000);
     window.showMaximized();
     return app.exec();
 }

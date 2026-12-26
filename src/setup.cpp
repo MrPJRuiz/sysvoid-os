@@ -1,4 +1,4 @@
-#include <QtWidgets>
+#include "theme.h"
 #include "hardware.h"
 
 #include "storage.h"
@@ -32,17 +32,10 @@ int main(int argc,char **argv) {
     QApplication app(argc,argv);
     QWidget window;
     window.setWindowTitle("Install sysVoid OS");
-    window.setWindowIcon(QIcon("/usr/share/sysvoid-os/icons/start.svg"));
+    window.setWindowIcon(lake::icon("start"));
     window.resize(920,610);
-    window.setStyleSheet(R"(
-        QWidget {background:white;color:#172033;font:14px "Noto Sans"}
-        QLabel#rail {background:#e9f2ff;color:#174a98;padding:26px;font-weight:600}
-        QLabel#card {background:#f2f5f9;border-radius:9px;padding:14px}
-        QLabel#code {background:#fff3d9;border-radius:8px;padding:15px}
-        QPushButton {padding:9px 25px;border:1px solid #ccd4e0;border-radius:6px}
-        QPushButton#go {background:#185dc6;color:white}
-        QPushButton#go:disabled {background:#abb4c1}
-    )");
+    window.setObjectName("base");
+    lake::style(window);
     auto row=new QHBoxLayout(&window);
     row->setContentsMargins(0,0,0,0);
     auto rail=new QLabel("Install sysVoid OS\n\n\nStorage & graphics\n\nLanguage & region\n\nKeyboard\n\nAccount\n\nReview & install");

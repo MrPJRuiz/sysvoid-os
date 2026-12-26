@@ -1,30 +1,43 @@
-#include <QtWidgets>
+#include "theme.h"
 #include <QtDBus>
-#include <array>
+#include <KIconLoader>
 #include <LayerShellQt/Window>
 #include <KApplicationTrader>
 #include <KService>
 
 namespace {
-constexpr std::array names{"night","dawn","day","sunset"};
-constexpr int scene(int h) {
-    if (h < 5 || h >= 20) return 0;
-    if (h < 8) return 1;
-    return h < 17 ? 2 : 3;
-}
 QString readText(QString file) {
     QFile f(file);
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
 }
 void applyScene() {
-    int i = QSettings().value("scene",-1).toInt();
-    if (i < 0 || i >= int(names.size())) i = scene(QTime::currentTime().hour());
-    static int previous = -1;
-    if (previous == i) return;
-    auto bus = QDBusConnection::sessionBus().interface();
-    if (!bus || !bus->isServiceRegistered("org.kde.plasmashell")) return;
-    if (QProcess::startDetached("plasma-apply-wallpaperimage",
-        {QString("/usr/share/sysvoid-os/%1.png").arg(names.at(i))})) previous = i;
+    static QString previous;
+    const QString theme = lake::name();
+    if (previous == theme) return;
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.interface() || !bus.interface()->isServiceRegistered("org.kde.plasmashell")) return;
+    const bool dark = lake::dark();
+    const QString wallpaper = dark ? "night.png" : "day.png";
+    // Run helpers in order so concurrent writes cannot undo the icon change.
+    if (QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","Icons","--key","Theme","--notify",theme}))
+        return;
+    // Invalidate both KIconLoader and Qt platform caches before Plasma
+    // repaints the panel in response to the palette change.
+    for (int group=KIconLoader::FirstGroup; group<KIconLoader::LastGroup; ++group) {
+        KIconLoader::emitChange(static_cast<KIconLoader::Group>(group));
+        auto signal = QDBusMessage::createSignal("/KGlobalSettings","org.kde.KGlobalSettings","notifyChange");
+        signal << 4 << group; // IconChanged
+        bus.send(signal);
+    }
+    if (QProcess::execute("plasma-apply-colorscheme",{theme})) return;
+    if (QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+wallpaper})) return;
+    if (!QStandardPaths::findExecutable("gsettings").isEmpty()) {
+        for (auto pair : {QStringList{"color-scheme",dark?"prefer-dark":"default"},
+                          QStringList{"icon-theme",theme},
+                          QStringList{"gtk-theme","Breeze"}})
+            QProcess::execute("gsettings",QStringList{"set","org.gnome.desktop.interface"}+pair);
+    }
+    previous = theme;
 }
 void launch(QString program, QStringList args = {}) {
     if (!QProcess::startDetached(program,args))
@@ -34,19 +47,15 @@ void launch(QString program, QStringList args = {}) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && QString(argv[1]) == "--test") {
-        constexpr std::array expected{0,0,0,0,0,1,1,1,2,2,2,2,2,2,2,2,2,3,3,3,0,0,0,0};
-        for (int i = 0; i < 24; ++i) if (scene(i) != expected[i]) return 1;
+        for (int h = 0; h < 24; ++h)
+            if (lake::scene(h) != (h >= 7 && h < 19 ? 2 : 0)) return 1;
         return 0;
     }
     QApplication app(argc,argv);
     app.setOrganizationName("sysvoid-os");
     app.setApplicationName("sysvoid-os");
     app.setApplicationDisplayName("sysVoid OS");
-    const QString base = "/usr/share/sysvoid-os/icons/";
-    auto icon = [&](QString id){
-        auto file = base + id + ".svg";
-        return QFile::exists(file) ? QIcon(file) : QIcon::fromTheme(id);
-    };
+    auto icon = lake::icon;
     const bool live = QFile::exists("/run/live/medium/live/filesystem.squashfs");
     auto install = [live] { if (live) launch("sysvoid-setup"); };
     if (app.arguments().contains("--install")) { install(); return 0; }
@@ -55,7 +64,7 @@ int main(int argc, char **argv) {
         app.setQuitOnLastWindowClosed(false);
         QTimer clock;
         QObject::connect(&clock,&QTimer::timeout,applyScene);
-        clock.start(60000);
+        clock.start(2000);
         QTimer::singleShot(1500,applyScene);
         QTimer::singleShot(6000,applyScene);
         if (live && readText("/proc/cmdline").split(' ').contains("sysvoid.install"))
@@ -75,7 +84,7 @@ int main(int argc, char **argv) {
     menu.setWindowTitle("Start");
     menu.setWindowIcon(icon("start"));
     const QSize screen = app.primaryScreen()->availableSize();
-    menu.setFixedSize(qMin(740,screen.width()-12),qMin(652,screen.height()-36));
+    menu.setFixedSize(qMin(548,screen.width()-12),qMin(500,screen.height()-36));
     if (app.platformName().startsWith("wayland")) {
         menu.winId();
         using W = LayerShellQt::Window;
@@ -92,26 +101,30 @@ int main(int argc, char **argv) {
     auto card = new QFrame;
     card->setObjectName("card");
     frame->addWidget(card);
-    menu.setStyleSheet(R"(
-      #card {background:rgba(244,245,248,248);border:1px solid #d2d7e1;border-radius:20px;}
-      QWidget {color:#18202c;font:10pt "Noto Sans";}
-      QLineEdit {border:1px solid #d6dce3;border-radius:22px;background:#f9fafe;padding:0 16px;}
-      QLabel {font-weight:600;}
-      QPushButton {border:0;border-radius:7px;padding:8px;background:#e8ebee;}
-      QPushButton:hover,QListWidget::item:hover,QListWidget::item:selected {background:white;border-radius:9px;}
-      QListWidget {background:transparent;border:0;outline:0;}
-      #foot {background:#f8f9fc;border-top:1px solid #e1e4eb;border-bottom-left-radius:20px;border-bottom-right-radius:20px;}
-      #foot QPushButton {background:transparent;}
-      #foot QPushButton:hover {background:#ebeff5;}
-    )");
+    lake::style(menu);
     auto body = new QVBoxLayout(card);
     body->setContentsMargins(0,0,0,0);
     auto main = new QVBoxLayout;
     main->setContentsMargins(28,26,28,0);
     main->setSpacing(16);
     body->addLayout(main,1);
+    auto header = new QHBoxLayout;
+    auto wolf = new QLabel;
+    wolf->setPixmap(icon("start").pixmap(42,42));
+    header->addWidget(wolf);
+    header->addStretch();
+    auto power = new QPushButton(lake::symbol("system-shutdown",22),QString());
+    power->setAccessibleName("Power");
+    power->setToolTip("Power");
+    power->setIconSize({22,22});
+    QObject::connect(power,&QPushButton::clicked,[&]{
+        launch("qdbus6",{"org.kde.LogoutPrompt","/LogoutPrompt","promptLogout"});
+        app.quit();
+    });
+    header->addWidget(power);
+    main->addLayout(header);
     auto search = new QLineEdit;
-    search->addAction(QIcon::fromTheme("edit-find"),QLineEdit::LeadingPosition);
+    search->addAction(lake::symbol("edit-find"),QLineEdit::LeadingPosition);
     search->setPlaceholderText("Search apps, files and settings");
     search->setFixedHeight(46);
     search->setClearButtonEnabled(true);
@@ -127,24 +140,18 @@ int main(int argc, char **argv) {
     grid->setViewMode(QListView::IconMode);
     grid->setMovement(QListView::Static);
     grid->setResizeMode(QListView::Adjust);
-    grid->setIconSize({42,42});
-    grid->setGridSize({(menu.width()-82)/6,94});
+    grid->setIconSize({56,56});
+    grid->setGridSize({(menu.width()-82)/4,95});
     grid->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     grid->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     main->addWidget(grid,1);
     struct Entry { QString name, image, command; QStringList args{}; };
     const auto home = QDir::homePath();
     QList<Entry> pinned{
-        {"Steam","application-x-executable","xdg-open",{"https://store.steampowered.com/about/"}},
-        {"Gaming","input-gaming","sysvoid-settings",{"--gaming"}},{"Files","files","dolphin"},
-        {"Store","store","plasma-discover"},{"Chromium","browser","chromium"},
-        {"Settings","settings","sysvoid-settings"},{"Terminal","terminal","konsole"},
-        {"Mail","mail","kmail"},{"Calendar","calendar","korganizer"},
-        {"Write","write","libreoffice",{"--writer"}},{"Tables","tables","libreoffice",{"--calc"}},
-        {"Slides","slides","libreoffice",{"--impress"}},{"Calculator","calculator","kcalc"},
-        {"Notes","notes","kate"},{"Music","music","elisa"},
-        {"Videos","videos","haruna"},{"Documents","folder-documents","dolphin",{home+"/Documents"}},
-        {"Pictures","folder-pictures","dolphin",{home+"/Pictures"}}
+        {"Files","files","dolphin"},{"Mail","mail","kmail"},
+        {"Calendar","calendar","korganizer"},{"Settings","settings","sysvoid-settings"},
+        {"Browser","browser","chromium"},{"Music","music","elisa"},
+        {"Photos","photos","gwenview"},{"Terminal","terminal","konsole"}
     };
     QList<Entry> apps;
     bool all = false;
@@ -154,6 +161,9 @@ int main(int argc, char **argv) {
         if (listing && apps.isEmpty()) {
             for (const auto &s : KApplicationTrader::query([](const KService::Ptr &s){return !s->noDisplay();}))
                 apps.append({s->name(),s->icon(),"kstart",{"--application",s->desktopEntryName()}});
+            apps.append({"Gaming Center","input-gaming","sysvoid-settings",{"--gaming"}});
+            if (QStandardPaths::findExecutable("steam").isEmpty())
+                apps.append({"Get Steam","applications-games","xdg-open",{"https://store.steampowered.com/about/"}});
             std::sort(apps.begin(),apps.end(),[](const Entry &a,const Entry &b){return a.name.localeAwareCompare(b.name)<0;});
         }
         label->setText(!q.isEmpty() ? "Search results" : all ? "All apps" : "Pinned");
@@ -193,22 +203,21 @@ int main(int argc, char **argv) {
     foot->setFixedHeight(64);
     auto tools = new QHBoxLayout(foot);
     tools->setContentsMargins(28,8,24,8);
-    auto user = new QLabel;
-    user->setPixmap(icon("user-identity").pixmap(34,34));
-    tools->addWidget(user);
-    tools->addWidget(new QLabel(live ? "Live User" : qEnvironmentVariable("USER")));
+    auto mode = new QLabel(lake::dark() ? "☾   Automatic theme" : "☀   Automatic theme");
+    tools->addWidget(mode);
     tools->addStretch();
-    auto shortcut = [&](QString title,QString id,QString cmd,QStringList args = {}) {
-        auto b = new QPushButton(icon(id),QString());
-        b->setAccessibleName(title);
-        b->setToolTip(title);
-        b->setFixedSize(40,40);
-        QObject::connect(b,&QPushButton::clicked,[&,cmd,args]{launch(cmd,args);app.quit();});
-        tools->addWidget(b);
-    };
-    shortcut("Files","folder-open","dolphin");
-    shortcut("Settings","configure","sysvoid-settings");
-    shortcut("Power","system-shutdown","qdbus6",{"org.kde.LogoutPrompt","/LogoutPrompt","promptLogout"});
+    auto toggle = new QPushButton;
+    toggle->setObjectName("automatic");
+    toggle->setAccessibleName("Automatic theme");
+    toggle->setCheckable(true);
+    toggle->setChecked(lake::choice()==lake::automatic);
+    toggle->setText(toggle->isChecked()?"On":"Off");
+    toggle->setMinimumWidth(62);
+    QObject::connect(toggle,&QPushButton::clicked,[&](bool on){
+        lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
+        app.quit();
+    });
+    tools->addWidget(toggle);
     body->addWidget(foot);
     fill();
     QShortcut escape(QKeySequence(Qt::Key_Escape),&menu);

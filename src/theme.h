@@ -1,0 +1,73 @@
+#pragma once
+#include <QtWidgets>
+
+namespace lake {
+constexpr int automatic = -1, night = 0, day = 2;
+constexpr int scene(int hour) { return hour >= 7 && hour < 19 ? day : night; }
+inline int choice() {
+    const int value = QSettings("sysvoid-os","sysvoid-os").value("scene",automatic).toInt();
+    return value == day || value == night ? value : automatic;
+}
+inline bool dark() {
+    int mode = choice();
+    return (mode == automatic ? scene(QTime::currentTime().hour()) : mode) == night;
+}
+inline void select(int mode) {
+    QSettings prefs("sysvoid-os","sysvoid-os");
+    prefs.setValue("scene",mode);
+    prefs.sync();
+}
+inline QString name() { return dark() ? "SysVoidNight" : "SysVoidDay"; }
+inline QString accent() { return dark() ? "#7dc5ea" : "#00777a"; }
+inline QIcon icon(const QString &id) {
+    auto path = "/usr/share/icons/"+name()+"/scalable/apps/sysvoid-app-"+id+".svg";
+    return QFile::exists(path) ? QIcon(path) : QIcon::fromTheme(id);
+}
+inline QIcon symbol(const QString &id, int size=18) {
+    auto pixmap = QIcon::fromTheme(id+"-symbolic",QIcon::fromTheme(id)).pixmap(size,size);
+    if (pixmap.isNull()) return {};
+    // Keep details inside full-color icons which have an opaque background.
+    auto image = pixmap.toImage();
+    for (int y=0; y<image.height(); ++y)
+        for (int x=0; x<image.width(); ++x) {
+            const QColor pixel=image.pixelColor(x,y);
+            if (pixel.alpha()>128 && pixel.hslSaturation()>75) return QIcon(pixmap);
+        }
+    QPainter painter(&pixmap);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(pixmap.rect(),QColor(dark()?"#cfe9fc":"#285767"));
+    painter.end();
+    return QIcon(pixmap);
+}
+inline void style(QWidget &window) {
+    const bool d = dark();
+    window.setStyleSheet(QString(R"(
+        QWidget {color:%1;font:14px "Noto Sans";selection-background-color:%5;selection-color:%7}
+        QWidget#base,QDialog,QMessageBox {background:%2}
+        #card {background:%6;border:1px solid %4;border-radius:20px}
+        #foot {border-top:1px solid %4}
+        QLabel {background:transparent}
+        QLabel#rail {background:%3;color:%5;padding:26px;font-weight:600}
+        QLabel#card {background:%3;border-radius:12px;padding:14px}
+        QLabel#code {background:#fff3d9;color:#302716;border-radius:8px;padding:15px}
+        QLineEdit,QComboBox,QSpinBox {background:%3;border:1px solid %4;border-radius:12px;padding:8px}
+        QLineEdit:focus,QPushButton:focus {border:2px solid %5}
+        QListWidget,QScrollArea,QWidget#content {background:transparent;border:none;outline:none}
+        QScrollBar:vertical {background:%2;width:8px;margin:0}
+        QScrollBar::handle:vertical {background:%4;border-radius:4px;min-height:24px}
+        QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0}
+        QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical {background:%2}
+        QListWidget::item {padding:5px 8px;border:2px solid transparent;border-radius:9px}
+        QListWidget::item:hover,QPushButton:hover {background:%8}
+        QListWidget::item:selected {background:%8;color:%1;border-color:%5}
+        QPushButton {background:%3;border:1px solid %4;border-radius:10px;padding:7px}
+        #card QPushButton {background:transparent;border:none}
+        #card QPushButton:hover,#card QPushButton:focus {background:%8}
+        #card QPushButton#automatic {background:%3;border:1px solid %4;border-radius:16px}
+        QPushButton#go,#card QPushButton#automatic:checked {background:%5;color:%7}
+        QPushButton:disabled {background:%4;color:%2}
+    )").arg(d?"#f1f7fc":"#152a38",d?"#2c3a49":"#e7f1f8",d?"#394a5b":"#f8fcff",
+            d?"#738699":"#c0d5e1",accent(),d?"rgba(46,62,79,232)":"rgba(231,242,250,230)",
+            d?"#0f2232":"white",d?"#486079":"#cce8ee"));
+}
+}

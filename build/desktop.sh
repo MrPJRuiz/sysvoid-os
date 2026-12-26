@@ -23,7 +23,7 @@ END
 cat >etc/skel/.config/kdeglobals <<'END'
 [General]
 BrowserApplication=firefox-esr.desktop
-AccentColor=34,88,205
+
 [KDE]
 SingleClick=false
 END
@@ -106,18 +106,18 @@ images:
     productIcon: mark.svg
     productWelcome: mark.svg
 style:
-    SidebarBackground: "#e9f2ff"
-    SidebarText: "#173664"
-    SidebarBackgroundCurrent: "#cde1ff"
-    SidebarTextCurrent: "#164899"
+    SidebarBackground: "#e7f1f8"
+    SidebarText: "#152a38"
+    SidebarBackgroundCurrent: "#cce8ee"
+    SidebarTextCurrent: "#005861"
 END
 echo 'import QtQuick
 Item {
     function onActivate() {}
     function onLeave() {}
-    Text { anchors.centerIn: parent; text: "Installing sysvoid-os"; font.pixelSize: 24; color: "#2258cd" }
+    Text { anchors.centerIn: parent; text: "Installing sysvoid-os"; font.pixelSize: 24; color: "#00777a" }
 }' >branding/sysvoid-os/show.qml
-echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#cde1ff"/><path d="M75 26H35a12 12 0 0 0 0 24h30a12 12 0 0 1 0 24H25" fill="none" stroke="white" stroke-width="12"/></svg>' >branding/sysvoid-os/mark.svg
+echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#cce8ee"/><path d="M75 26H35a12 12 0 0 0 0 24h30a12 12 0 0 1 0 24H25" fill="none" stroke="white" stroke-width="12"/></svg>' >branding/sysvoid-os/mark.svg
 echo 'unpack:
   - source: /run/live/medium/live/filesystem.squashfs
     sourcefs: squashfs

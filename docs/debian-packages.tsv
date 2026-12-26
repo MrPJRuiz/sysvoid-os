@@ -25,6 +25,7 @@ bluez	5.88-1+b1
 bluez-obexd	5.88-1+b1
 breeze	4:6.8.4-1
 breeze-cursor-theme	4:6.8.4-1
+breeze-gtk-theme	6.8.4-1
 breeze-icon-theme	4:6.32.0-1
 breeze-wallpaper	4:6.8.4-1
 bsdutils	1:2.42.4-1
@@ -160,6 +161,8 @@ grub-efi-amd64-unsigned	2.14-5
 grub-pc-bin	2.14-5
 grub2-common	2.14-5
 gsettings-desktop-schemas	51.0-2
+gstreamer1.0-plugins-base:amd64	1.29.2-1
+gstreamer1.0-plugins-good:amd64	1.29.2-1+b1
 gtk-update-icon-cache	4.24.1+ds-1
 gwenview	4:26.08.3-2
 gzip	1.14-1
@@ -189,6 +192,7 @@ kbd	2.10.0-1+b1
 kcalc	4:26.12.0-1
 kde-cli-tools	4:6.8.4-1
 kde-cli-tools-data	4:6.8.4-1
+kde-config-gtk-style:amd64	4:6.8.4-1
 kde-config-screenlocker	6.8.4-1
 kde-style-breeze	4:6.8.4-1
 kde-style-breeze-data	4:6.8.4-1
@@ -201,6 +205,7 @@ kglobalacceld	6.8.4-1
 kimageformat6-plugins	6.32.0-1
 kio-extras	4:26.08.3-1+b1
 kio-extras-data	4:26.08.3-1
+kio-fuse	5.1.1-1
 kio-ldap:amd64	26.08.2-2
 kio6	6.32.0-1
 kirigami-addons-data	1.16.2-1
@@ -323,6 +328,7 @@ libcddb2	1.3.2-7.1
 libcdio-cdda2t64:amd64	10.2+2.0.2-2+b2
 libcdio-paranoia2t64:amd64	10.2+2.0.2-2+b2
 libcdio19t64:amd64	2.2.0-4.1
+libcdparanoia0:amd64	3.10.2+debian-14+b2
 libcdr-0.1-1:amd64	0.1.11-1
 libcfitsio10t64:amd64	4.7.0-2
 libchromaprint1:amd64	1.6.2-1
@@ -371,6 +377,7 @@ libdrm-nouveau2:amd64	2.4.134-3
 libdrm-radeon1:amd64	2.4.134-3
 libdrm2:amd64	2.4.134-3
 libduktape207:amd64	2.7.0-2+b3
+libdv4t64:amd64	1.0.0-18
 libdvbpsi10:amd64	1.3.3-2
 libdvdnav4:amd64	7.0.0-2+b1
 libdvdread8t64:amd64	7.1.1-1
@@ -904,6 +911,8 @@ libokular6core4	4:26.08.2-1
 libopenal-data	1:1.25.2-2
 libopenal1:amd64	1:1.25.2-2
 libopenconnect5:amd64	9.21-5
+libopencore-amrnb0:amd64	0.1.6-1+b3
+libopencore-amrwb0:amd64	0.1.6-1+b3
 libopenexr-3-4-33:amd64	3.4.16+ds-1+b1
 libopenfec1:amd64	1.4.2.12+dfsg-1+b2
 libopengl0:amd64	1.7.0-3+b1
@@ -1081,6 +1090,7 @@ librevenge-0.0-0:amd64	0.0.7-2
 librist4:amd64	0.2.21+dfsg-1
 libroc0.4:amd64	0.4.0+dfsg-6+b1
 librsvg2-2:amd64	2.63.5-1
+librsvg2-common:amd64	2.63.5-1
 librubberband3:amd64	4.0.0+dfsg-4
 libsamplerate0:amd64	0.2.2-4+b3
 libsasl2-2:amd64	2.1.28+dfsg1-13
@@ -1207,6 +1217,8 @@ libusbredirparser1t64:amd64	0.15.0-3
 libutf8proc3:amd64	2.12.0-1
 libuuid1:amd64	2.42.4-1
 libuv1t64:amd64	1.53.0-1
+libv4l-0t64:amd64	1.32.0-5
+libv4lconvert0t64:amd64	1.32.0-5
 libva-drm2:amd64	2.24.1-2
 libva-wayland2:amd64	2.24.1-2
 libva-x11-2:amd64	2.24.1-2
@@ -1231,6 +1243,7 @@ libvirt-daemon-system	12.10.0-2
 libvirt-glib-1.0-0:amd64	5.0.0-4
 libvirt0:amd64	12.10.0-2
 libvisio-0.1-1:amd64	0.1.12-1
+libvisual-0.4-0:amd64	0.4.2-6
 libvlc5:amd64	3.0.24-6+b1
 libvlccore9:amd64	3.0.24-6+b1
 libvolume-key1:amd64	0.3.12-10+b2
@@ -1244,6 +1257,7 @@ libvte-2.91-common	0.84.3-2
 libvulkan1:amd64	1.4.363.0-1
 libwacom-common	2.20.0-1
 libwacom9:amd64	2.20.0-1
+libwavpack1:amd64	5.9.0-2
 libwayland-client0:amd64	1.26.0-1
 libwayland-cursor0:amd64	1.26.0-1
 libwayland-egl1:amd64	1.26.0-1
@@ -1586,6 +1600,8 @@ x11-utils	7.7+7
 x11-xkb-utils	7.7+9
 x11-xserver-utils	7.7+11
 xauth	1:1.1.2-1.1
+xdg-desktop-portal	1.22.1+ds-1
+xdg-desktop-portal-kde	6.8.4-1
 xdg-user-dirs	0.20-1
 xdg-utils	1.2.1-2
 xfonts-encodings	1:1.0.4-2.2
@@ -1604,6 +1620,7 @@ xserver-xorg-video-fbdev	1:0.5.0-2
 xserver-xorg-video-nouveau	1:1.0.18-1
 xserver-xorg-video-radeon	1:22.0.0-1
 xserver-xorg-video-vesa	1:2.6.0-2
+xsettingsd	1.0.2-1
 xwayland	2:26.1.0-1
 xz-utils	5.8.5-2
 zlib1g:amd64	1:1.3.dfsg+really1.3.2-4
