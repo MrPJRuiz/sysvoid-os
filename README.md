@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 24 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 25 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 24 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 25 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.24-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.25-amd64.iso.sha256)
 
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
 
@@ -60,7 +60,7 @@ The lookup runs independently of authentication. It times out after six seconds,
 | --- | --- |
 | ![Daytime login in SDDM test mode](docs/login.png) | ![Nighttime login in SDDM test mode](docs/login-night.png) |
 
-Chromium is the only bundled desktop browser and handles HTTP, HTTPS and HTML files. The Recycle Bin switches between the empty and full designs from the [desktop icon set](artwork/icons/SOURCES.md).
+Chromium 159 is bundled as a system Flatpak with its runtime and handles HTTP, HTTPS and HTML files. The Recycle Bin switches between the empty and full designs from the [desktop icon set](artwork/icons/SOURCES.md).
 
 ## Remote access
 
@@ -121,9 +121,11 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 
 ## Verification on December 26, 2026
 
+[Beta 25 results and known version gaps](docs/beta25.md) cover three offline Secure Boot installations, MOK enrollment, the Windows boot selector and NTFS preservation checks. The test environment simulated NVIDIA detection and Windows partitions. Real hardware and Windows sign-in are still pending.
+
 Beta 24 installed offline on a blank 80 GiB QEMU disk with Secure Boot enabled and no network device. The test temporarily simulated an NVIDIA PCI vendor ID inside the live guest. The installer built and signed the driver on Linux 7.4. MokManager accepted the one-time code and [mokutil confirmed enrollment after reboot](docs/mok24.png). The signed module reached hardware detection and reported no GPU. The installed system also accepted the 32-bit NVIDIA libraries offline. Both Vulkan loader architectures enumerated a Mesa software device in isolated tests.
 
-The final ISO shortens the enrollment instructions and disables an unused live-console generator. It was boot-tested and its provisioning executable, mokutil, Vulkan loader and offline package manifests were checked against the installation test. Physical NVIDIA acceleration, monitor outputs and motherboard firmware remain unverified.
+The Beta 24 ISO shortens the enrollment instructions and disables an unused live-console generator. It was boot-tested and its provisioning executable, mokutil, Vulkan loader and offline package manifests were checked against the installation test. Physical NVIDIA acceleration, monitor outputs and motherboard firmware remain unverified.
 
 Beta 23 booted from virtual USB in a Secure Boot VM. The GE-Proton installer downloaded the official x86-64 release as a non-root test user, verified its checksum, extracted the tool and checked the runtime requirement. Offline tests checked interrupted setup and existing files. A signed-in Steam game launch and runtime download remain untested.
 

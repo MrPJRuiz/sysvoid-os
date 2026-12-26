@@ -174,7 +174,7 @@ int main(int argc, char **argv) {
     QList<Entry> pinned{
         {"Files","files","sysvoid-files"},{"Mail","mail","kmail"},
         {"Calendar","calendar","korganizer"},{"Settings","settings","sysvoid-settings"},
-        {"Chromium","chromium","chromium"},{"Music","music","elisa"},
+        {"Chromium","chromium","flatpak",{"run","org.chromium.Chromium"}},{"Music","music","elisa"},
         {"Photos","photos","gwenview"},{"Terminal","terminal","konsole"}
     };
     QList<Entry> apps;

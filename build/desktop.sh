@@ -1,6 +1,10 @@
 #!/bin/bash
 set -eu
 cd /build/root
+# DKMS 3.5 defaults to skipping signatures in Calamares' target chroot.
+# The installer creates the key on the destination, never in the image.
+mkdir -p etc/dkms/framework.conf.d
+echo 'try_sign_modules="true"' >etc/dkms/framework.conf.d/sysvoid-signing.conf
 mkdir -p etc/{sddm.conf.d,xdg/autostart,calamares/modules,calamares/branding/sysvoid-os,sysvoid-os} usr/local/sbin
 cat >etc/os-release.new <<'END'
 NAME=sysvoid-os
@@ -21,18 +25,18 @@ application/vnd.flatpak.ref=org.kde.discover.desktop;
 application/vnd.flatpak.repo=org.kde.discover.desktop;
 application/vnd.appimage=sysvoid-appimage.desktop;
 application/x-iso9660-appimage=sysvoid-appimage.desktop;
-text/html=chromium.desktop;
-application/xhtml+xml=chromium.desktop;
+text/html=org.chromium.Chromium.desktop;
+application/xhtml+xml=org.chromium.Chromium.desktop;
 inode/directory=sysvoid-files.desktop;
 x-scheme-handler/trash=sysvoid-files.desktop;
 application/pdf=org.kde.okular.desktop;
 x-scheme-handler/mailto=org.kde.kmail2.desktop;
-x-scheme-handler/https=chromium.desktop;
-x-scheme-handler/http=chromium.desktop;
+x-scheme-handler/https=org.chromium.Chromium.desktop;
+x-scheme-handler/http=org.chromium.Chromium.desktop;
 END
 cat >etc/skel/.config/kdeglobals <<'END'
 [General]
-BrowserApplication=chromium.desktop
+BrowserApplication=org.chromium.Chromium.desktop
 
 [KDE]
 SingleClick=false

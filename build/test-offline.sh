@@ -25,9 +25,10 @@ chroot root env LC_ALL=en_US.UTF-8 locale -k t_fmt | grep -Fxq 't_fmt="%r"'
 chroot root env LC_ALL=en_US.UTF-8 locale -k currency_symbol | grep -Fxq 'currency_symbol="$"'
 grep -Fq 'clock.writeConfig("use24hFormat", 0)' root/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
 test ! -e root/usr/bin/firefox-esr
-test -x root/usr/bin/chromium
-test -s root/usr/share/applications/chromium.desktop
-grep -Fxq 'BrowserApplication=chromium.desktop' root/etc/skel/.config/kdeglobals
+test ! -e root/usr/bin/chromium
+unshare -n chroot root flatpak info org.chromium.Chromium | grep -F 159.0.8154.112
+test -s root/var/lib/flatpak/exports/share/applications/org.chromium.Chromium.desktop
+grep -Fxq 'BrowserApplication=org.chromium.Chromium.desktop' root/etc/skel/.config/kdeglobals
 cmp /work/docs/nvidia-bundle.sha256 root/opt/sysvoid/nvidia/SHA256SUMS
 cmp /work/docs/nvidia-i386.sha256 root/opt/sysvoid/nv32/SHA256SUMS
 unshare -n chroot root /bin/bash -ec '

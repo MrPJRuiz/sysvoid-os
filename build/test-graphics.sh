@@ -2,6 +2,8 @@
 set -euo pipefail
 cd /build
 test "$(chroot root mokutil --version)" = 0.7.3
+grep -Fxq 'try_sign_modules="true"' root/etc/dkms/framework.conf.d/sysvoid-signing.conf
+chroot root test -x /lib/modules/7.4-amd64/build/scripts/sign-file
 test ! -e root/var/lib/dkms/mok.key
 test ! -e root/var/lib/dkms/mok.pub
 for arch in nvidia nv32; do

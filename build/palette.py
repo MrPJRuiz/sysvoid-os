@@ -18,7 +18,7 @@ aliases = {
     "calendar": "korganizer org.kde.korganizer office-calendar x-office-calendar",
     "terminal": "utilities-terminal konsole org.kde.konsole", "notes": "kate org.kde.kate accessories-text-editor kwrite text-editor",
     "store": "plasmadiscover org.kde.discover system-software-install",
-    "updates": "system-software-update", "browser": "web-browser internet-web-browser", "chromium": "chromium chromium-browser",
+    "updates": "system-software-update", "browser": "web-browser internet-web-browser", "chromium": "chromium chromium-browser org.chromium.Chromium",
     "archive": "ark org.kde.ark utilities-file-archiver", "calculator": "accessories-calculator kcalc org.kde.kcalc",
     "pdf": "okular org.kde.okular", "capture": "spectacle org.kde.spectacle accessories-screenshot",
     "videos": "haruna org.kde.haruna folder-videos multimedia-video-player",

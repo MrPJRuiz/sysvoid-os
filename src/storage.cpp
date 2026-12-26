@@ -1,5 +1,7 @@
 #include "storage.h"
 #include "hardware.h"
+#include <cerrno>
+#include <QThread>
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <linux/fs.h>
@@ -294,8 +296,15 @@ QJsonArray partition(QString token) {
     QList<NewPart> fresh{{num,start,middle,esp,"ef00",guid(),"/boot/efi","vfat"},
                          {num+1,middle,end,linuxFs,"8300",guid(),"/","ext4"}};
     QFile guard(disk);
-    require(guard.open(QIODevice::ReadOnly|QIODevice::Unbuffered) && flock(guard.handle(),LOCK_EX|LOCK_NB)==0,
-            "Cannot lock disk.");
+    require(guard.open(QIODevice::ReadOnly|QIODevice::Unbuffered),"Cannot open the selected disk.");
+    // A short-lived filesystem probe can hold a shared lock after discovery.
+    // Never proceed without exclusivity. Revalidate the device and plan below.
+    for (int attempt=0; flock(guard.handle(),LOCK_EX|LOCK_NB)!=0; ++attempt) {
+        const int error=errno;
+        require(error==EWOULDBLOCK || error==EINTR,"Cannot lock the selected disk.");
+        require(attempt<50,"The disk is busy. Close apps using it and restart setup. No changes were made.");
+        QThread::msleep(100);
+    }
     quint64 active=0;
     require(ioctl(guard.handle(),BLKGETDISKSEQ,&active)==0 && active==seq.toULongLong(),"Disk identity changed.");
     require(approved(token)==choice,"Layout changed. No space allocated.");

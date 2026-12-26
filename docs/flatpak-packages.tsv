@@ -1,0 +1,6 @@
+org.chromium.Chromium	159.0.8154.112	x86_64	stable	2378edd104eb
+org.chromium.Chromium.Codecs		x86_64	stable	ade651c97483
+org.freedesktop.Platform	freedesktop-sdk-25.08.21	x86_64	25.08	a567a7c84ac7
+org.freedesktop.Platform.GL.default	26.2.8	x86_64	25.08	fdb54f2fff4d
+org.freedesktop.Platform.GL.default	26.2.8	x86_64	25.08-extra	0ac9ce0d3eec
+org.freedesktop.Platform.codecs-extra		x86_64	25.08-extra	a46f83122ab8
