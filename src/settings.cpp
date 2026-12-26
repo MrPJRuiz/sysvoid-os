@@ -4,90 +4,121 @@
 struct Row {QString title,detail,action,icon;};
 struct Page {QString name,icon; QList<Row> rows;};
 
-static void gamingCenter(QWidget *parent) {
-    QDialog dialog(parent);
-    dialog.setWindowTitle("Gaming Center");
-    dialog.resize(600,490);
-    auto col=new QVBoxLayout(&dialog);
-    col->setContentsMargins(20,18,20,18);
-    col->setSpacing(10);
-    auto steam=new QHBoxLayout;
-    auto logo=new QLabel;
-    logo->setPixmap(lake::icon("pref-steam").pixmap(QSize(36,36),dialog.devicePixelRatioF()));
-    steam->addWidget(logo);
-    const bool installed=QFileInfo("/usr/games/steam").isExecutable();
-    steam->addWidget(new QLabel(installed?"<b>Steam</b><br>Installed":"<b>Steam</b><br>Not installed"),1);
-    auto addAction=[&](QString title,QString program,bool primary) {
-        auto button=new QPushButton(title);
-        if (primary) button->setObjectName("go");
-        steam->addWidget(button);
-        QObject::connect(button,&QPushButton::clicked,&dialog,[&dialog,program,title]{
-            if (QProcess::startDetached(program,{})) dialog.accept();
-            else QMessageBox::warning(&dialog,title,"Could not start "+program);
+static void addGamingControls(QVBoxLayout *rows) {
+    auto card=[&](QString icon,QString title) {
+        auto frame=new QFrame;
+        frame->setStyleSheet(QString("QFrame#gamingPanel {background:%1;border:1px solid %2;border-radius:12px}")
+            .arg(lake::dark()?"#394a5b":"#f8fcff",lake::dark()?"#738699":"#c0d5e1"));
+        frame->setObjectName("gamingPanel");
+        rows->addWidget(frame);
+        auto grid=new QGridLayout(frame);
+        grid->setContentsMargins(18,13,18,13);
+        grid->setHorizontalSpacing(15);
+        grid->setVerticalSpacing(7);
+        grid->setColumnStretch(1,1);
+        auto logo=new QLabel;
+        logo->setPixmap(lake::icon(icon).pixmap(QSize(32,32),frame->devicePixelRatioF()));
+        grid->addWidget(logo,0,0);
+        auto heading=new QLabel(title);
+        heading->setStyleSheet("font-size:17px;font-weight:600");
+        grid->addWidget(heading,0,1);
+        return grid;
+    };
+    auto steam=card("pref-steam","Steam and games");
+    auto description=new QLabel;
+    description->setWordWrap(true);
+    steam->addWidget(description,1,1,1,2);
+    auto actions=new QHBoxLayout;
+    steam->addLayout(actions,0,2);
+    auto launch=[&](QString name,QString program) {
+        auto button=new QPushButton(name);
+        actions->addWidget(button);
+        QObject::connect(button,&QPushButton::clicked,button,[button,program,name]{
+            if (!QProcess::startDetached(program,{}))
+                QMessageBox::warning(button,name,"Could not start "+program);
         });
         return button;
     };
-    auto setup=addAction("Gaming Setup","/usr/bin/sysvoid-welcome",!installed);
+    auto setup=launch("Gaming Setup","/usr/bin/sysvoid-welcome");
     setup->setIcon(lake::icon("pref-game-setup"));
-    setup->setIconSize({22,22});
-    if (installed) addAction("Open Steam","/usr/games/steam",true);
-    col->addLayout(steam);
-    col->addWidget(new QLabel("Gaming Setup installs Steam, 32-bit libraries and Proton Easy Anti-Cheat."));
-    col->addSpacing(6);
+    setup->setIconSize({20,20});
+    auto open=launch("Open Steam","/usr/games/steam");
+    open->setObjectName("go");
+    auto games=new QComboBox;
+    games->setAccessibleName("Installed Steam games");
+    games->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    steam->addWidget(games,2,1);
+    auto play=new QPushButton("Play");
+    steam->addWidget(play,2,2,Qt::AlignRight);
+    QObject::connect(play,&QPushButton::clicked,games,[games]{
+        auto id=games->currentData().toString();
+        if (!id.isEmpty() && !QDesktopServices::openUrl(QUrl("steam://rungameid/"+id)))
+            QMessageBox::warning(games,"Play","Open Steam and sign in to start this game.");
+    });
+    auto refresh=[=]{
+        bool installed=QFileInfo("/usr/games/steam").isExecutable();
+        open->setVisible(installed);
+        setup->setObjectName(installed?"setup":"go");
+        setup->style()->unpolish(setup);
+        setup->style()->polish(setup);
+        auto selected=games->currentData();
+        games->clear();
+        auto home=QDir::homePath();
+        QSet<QString> ids;
+        for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.var/app/com.valvesoftware.Steam/data/Steam"}){
+            QDir folder(home+prefix+"/steamapps");
+            for (auto file:folder.entryList({"appmanifest_*.acf"},QDir::Files)){
+                auto id=QRegularExpression("^appmanifest_([0-9]+)\\.acf$").match(file).captured(1);
+                if (id.isEmpty() || ids.contains(id)) continue;
+                auto name=QRegularExpression("\"name\"\\s+\"([^\"]+)\"").match(sysvoid::read(folder.filePath(file))).captured(1);
+                if (name.isEmpty()) continue;
+                ids.insert(id);
+                games->addItem(name,id);
+            }
+        }
+        if (selected.isValid()) games->setCurrentIndex(qMax(0,games->findData(selected)));
+        games->setVisible(!ids.isEmpty());
+        play->setVisible(!ids.isEmpty());
+        description->setText(!ids.isEmpty()?"Choose a game from your Steam library.":
+            installed?"Open Steam to install your first game. Your games will appear here.":
+            "Use Gaming Setup to install Steam, 32-bit libraries and Proton Easy Anti-Cheat.");
+    };
+    refresh();
+    QObject::connect(qApp,&QGuiApplication::applicationStateChanged,games,[refresh](Qt::ApplicationState state){
+        if (state==Qt::ApplicationActive) refresh();
+    });
+
+    auto performance=card("pref-trophy","Game performance");
+    auto mode=new QCheckBox("Prioritize games with GameMode");
+    auto hud=new QCheckBox("Show FPS and system stats with MangoHud");
     auto status=sysvoid::probe("/usr/bin/gamemoded",{"-s"});
-    col->addWidget(new QLabel(status.isEmpty()?"GameMode status unavailable":status));
-    auto mode=new QCheckBox("Request GameMode while playing");
-    auto hud=new QCheckBox("Show performance with MangoHud");
-    auto options=new QLineEdit;
-    options->setReadOnly(true);
-    auto copy=new QPushButton("  Copy Steam launch options");
-    copy->setMinimumHeight(36);
-    col->addWidget(mode);
-    col->addWidget(hud);
-    col->addWidget(options);
-    col->addWidget(copy);
+    if (!status.isEmpty()) mode->setToolTip(status);
+    performance->addWidget(mode,1,1,1,2);
+    performance->addWidget(hud,2,1,1,2);
+    auto copy=new QPushButton("Copy launch options");
+    performance->addWidget(copy,0,2);
+    auto hint=new QLabel("Copy your options, then paste them in Steam under the game's Properties → General → Launch Options.");
+    hint->setWordWrap(true);
+    hint->setStyleSheet("font-size:13px");
+    performance->addWidget(hint,3,1,1,2);
     QSettings prefs("sysvoid-os","gaming");
     mode->setChecked(prefs.value("mode",true).toBool());
     hud->setChecked(prefs.value("hud",false).toBool());
-    auto refresh=[&]{
+    auto changed=[=]{
+        QSettings prefs("sysvoid-os","gaming");
         prefs.setValue("mode",mode->isChecked());
         prefs.setValue("hud",hud->isChecked());
+        copy->setText("Copy launch options");
+    };
+    QObject::connect(mode,&QCheckBox::toggled,copy,changed);
+    QObject::connect(hud,&QCheckBox::toggled,copy,changed);
+    QObject::connect(copy,&QPushButton::clicked,copy,[=]{
         QStringList args;
         if (mode->isChecked()) args<<"/usr/games/gamemoderun";
         if (hud->isChecked()) args<<"mangohud";
-        options->setText((args<<"%command%").join(' '));
-        copy->setText("  Copy Steam launch options");
-    };
-    QObject::connect(mode,&QCheckBox::toggled,&dialog,refresh);
-    QObject::connect(hud,&QCheckBox::toggled,&dialog,refresh);
-    QObject::connect(copy,&QPushButton::clicked,&dialog,[&]{
-        QApplication::clipboard()->setText(options->text());
-        copy->setText("  Copied. Paste into the game’s Properties in Steam.");
+        QApplication::clipboard()->setText((args<<"%command%").join(' '));
+        copy->setText("Copied!");
     });
-    refresh();
-    col->addWidget(new QLabel("Games in your default Steam library"));
-    auto games=new QListWidget;
-    col->addWidget(games);
-    auto home=QDir::homePath();
-    QSet<QString> ids;
-    for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.var/app/com.valvesoftware.Steam/data/Steam"}){
-        QDir folder(home+prefix+"/steamapps");
-        for (auto file:folder.entryList({"appmanifest_*.acf"},QDir::Files)){
-            auto id=QRegularExpression("^appmanifest_([0-9]+)\\.acf$").match(file).captured(1);
-            if (id.isEmpty() || ids.contains(id)) continue;
-            auto name=QRegularExpression("\"name\"\\s+\"([^\"]+)\"").match(sysvoid::read(folder.filePath(file))).captured(1);
-            if (name.isEmpty()) continue;
-            ids.insert(id);
-            auto item=new QListWidgetItem(name,games);
-            item->setData(Qt::UserRole,id);
-        }
-    }
-    if (ids.isEmpty()) games->addItem("No local installations found");
-    QObject::connect(games,&QListWidget::itemActivated,&dialog,[](QListWidgetItem *item){
-        auto id=item->data(Qt::UserRole).toString();
-        if (!id.isEmpty()) QDesktopServices::openUrl(QUrl("steam://rungameid/"+id));
-    });
-    dialog.exec();
 }
 
 int main(int argc,char **argv) {
@@ -200,7 +231,6 @@ int main(int argc,char **argv) {
                 options,modes.indexOf(lake::choice()),false);
             if (!choice.isEmpty()) lake::select(modes.at(options.indexOf(choice)));
         } else if (a=="kvm") info("Windows Mode uses Virtual Machine Manager. Enable Intel VT-x or AMD-V, then choose Create a new virtual machine and select your Windows installation media.");
-        else if (a=="gaming") gamingCenter(&window);
         else if (a=="anti") info("Check the publisher’s Linux or Proton support for each game. Some anti-cheat systems require a native Windows installation.");
         else if (a=="repo") QDesktopServices::openUrl(QUrl("https://github.com/MrPJRuiz/sysvoid-os/tree/"+channel));
         else {
@@ -224,9 +254,13 @@ int main(int argc,char **argv) {
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
                 QString keywords=pages[i].name+" "+r.title+" "+r.detail;
-                if (r.action=="gaming") keywords+=" Gaming Setup Steam and games 32-bit libraries Proton Easy Anti-Cheat MangoHud Steam library";
+                if (r.action=="gaming") keywords+=" Game performance FPS launch options Gaming Setup Steam and games 32-bit libraries Proton Easy Anti-Cheat MangoHud Steam library";
                 if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
                 seen.insert(r.icon);
+                if (r.action=="gaming") {
+                    addGamingControls(rows);
+                    continue;
+                }
                 auto button=new QPushButton;
                 button->setAccessibleName(r.title);
                 button->setMinimumHeight(62);

@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 17 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 18 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 17 brings Steam, Gaming Setup and performance controls together in Gaming Center.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 18 puts Steam, installed games and performance controls directly in Settings under Gaming.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.17-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.18-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -12,7 +12,7 @@ US English, a US keyboard, US dollar amounts and a 12-hour clock are the default
 
 Gaming Setup selects 32-bit graphics libraries, Steam and Proton Easy Anti-Cheat Runtime by default. Click **Install** and enter your administrator password once. The image provides the local packages. Setup downloads and verifies the Steam bootstrap as your regular user, then starts Steam with the [runtime installation request](https://steamdb.info/app/1826330/). Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
 
-Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Center → Gaming Setup**.
+Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
 
 ![First sign-in with Gaming Setup and the 12-hour taskbar clock](docs/welcome.png)
 
@@ -87,7 +87,7 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 - The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
 - Setup offers an offline NVIDIA 620.70.10 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
 - The desktop has a centered taskbar, Start search and two coordinated themes that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
-- [Gaming Center](docs/gaming-center.png) opens Gaming Setup or launches Steam when installed. It reads the default Steam library and generates GameMode and MangoHud launch options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
+- The [Gaming page](docs/gaming.png) opens Gaming Setup or launches Steam when installed. It reads the default Steam library and generates GameMode and MangoHud launch options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
 - The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
 
@@ -102,6 +102,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 18 booted from virtual USB in a Secure Boot VM. The Gaming page fit at 1280 x 800. Tab and Space toggled both performance options and activated Copy launch options. An offscreen Qt test used stand-in launchers and sample Steam manifests to verify setup, installed controls, library deduplication and all four launch option combinations. Starting a real Steam game remains untested.
 
 Beta 17 booted from virtual USB with Secure Boot enabled. Searching for Gaming Setup returned a single Gaming Center entry. Opening setup displayed the live session reminder. An offscreen Qt test used stand-in launchers to check both Steam states and copied launch options. Launching the actual Steam client was not tested in this build.
 

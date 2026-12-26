@@ -33,7 +33,7 @@ int main(int argc, char **argv) {
         column->addWidget(l);
         return l;
     };
-    label("Choose what to install. You can return anytime in Settings → Gaming → Gaming Center → Gaming Setup.");
+    label("Choose what to install. You can return anytime in Settings → Gaming → Gaming Setup.");
     auto card=new QFrame;
     card->setObjectName("card");
     auto list=new QVBoxLayout(card);
