@@ -37,7 +37,7 @@ Item {
     }
     component LabelText: Text {
         color: root.ink
-        font.family: "Noto Sans"
+        font.family: "Inter Display"
         font.pixelSize: root.large ? 21 : 17
         verticalAlignment: Text.AlignVCenter
     }
@@ -62,13 +62,37 @@ Item {
             width: 40; height: 40
             source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
         }
-        LabelText { height: 40; text: "sysVoid OS"; font.weight: Font.DemiBold; font.pixelSize: 22 }
+        Row {
+            height: 40
+            LabelText {
+                height: 40; text: "sys"; font.family: "Manrope"; font.weight: Font.Medium
+                font.pixelSize: 31; font.letterSpacing: -1.3
+            }
+            LabelText {
+                height: 40; text: "Void"; font.family: "Manrope"; font.weight: Font.ExtraBold
+                font.pixelSize: 31; font.letterSpacing: -1.3
+            }
+            LabelText {
+                leftPadding: 9; height: 40; topPadding: 4; text: "OS"; color: root.accent
+                font.family: "Manrope"; font.weight: Font.Bold; font.pixelSize: 16; font.letterSpacing: 2
+            }
+        }
+    }
+    Weather {
+        anchors.right: parent.right
+        anchors.rightMargin: 30
+        y: 20
+        availableWidth: root.width - 300
+        ink: root.ink
+        accent: root.accent
+        night: root.night
+        enabled: String(config.Weather).toLowerCase() !== "false"
     }
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(66, root.height * 0.095)
         spacing: 20
-        LabelText { height: 100; text: Qt.formatTime(root.now,"HH:mm"); font.pixelSize: 82; font.weight: Font.Light }
+        LabelText { height: 100; text: Qt.formatTime(root.now,"HH:mm"); font.pixelSize: 88; font.weight: Font.Light; font.letterSpacing: -2 }
         Rectangle { width: 2; height: 64; y: 18; color: root.accent }
         Column {
             anchors.verticalCenter: parent.verticalCenter
@@ -106,6 +130,7 @@ Item {
             placeholderText: qsTr("Username")
             Accessible.name: placeholderText
             color: root.ink; placeholderTextColor: root.ink
+            font.family: "Inter Display"
             font.pixelSize: root.large ? 21 : 17
             background: Rectangle { color: "transparent"; radius: 16; border.color: account.activeFocus ? root.accent : "transparent" }
             onAccepted: password.forceActiveFocus()
@@ -128,6 +153,7 @@ Item {
             echoMode: TextInput.Password
             placeholderText: qsTr("Password"); Accessible.name: placeholderText
             color: root.ink; placeholderTextColor: root.night ? "#c3d3df" : "#486474"
+            font.family: "Inter Display"
             font.pixelSize: root.large ? 21 : 17
             background: Rectangle {
                 color: root.night ? "#1a2c3d" : "#ffffff"

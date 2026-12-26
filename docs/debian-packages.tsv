@@ -105,6 +105,8 @@ firmware-realtek	20261124-1
 firmware-sof-signed	2026.09.2-1
 fontconfig	2.17.1-5
 fontconfig-config	2.17.1-5
+fonts-inter	4.1+ds1-4
+fonts-manrope	4.504+git20201211-6
 fonts-noto-core	20201225-6
 fonts-noto-mono	20201225-6
 fonts-opensymbol	4:102.13+LibO27.2.0.1-1

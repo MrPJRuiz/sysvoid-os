@@ -8,3 +8,4 @@ MainScript=Main.qml
 Theme-Id=sysvoid
 Theme-API=2.0
 QtVersion=6
+ConfigFile=theme.conf

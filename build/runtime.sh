@@ -11,4 +11,4 @@ chroot root apt-get -y -t experimental --no-install-recommends install \
   korganizer kmail accountwizard kdepim-addons gnupg pinentry-qt kaddressbook akonadi-backend-sqlite haruna elisa okular ark gwenview kate kcalc kdialog chromium \
   libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 \
   virt-manager libvirt-daemon-system qemu-system-x86 qemu-utils ovmf swtpm swtpm-tools \
-  kde-config-gtk-style breeze-gtk-theme xdg-desktop-portal-kde xsettingsd librsvg2-common gamemode mangohud kde-config-screenlocker liblayershellqtinterface6
+  kde-config-gtk-style breeze-gtk-theme xdg-desktop-portal-kde xsettingsd librsvg2-common fonts-manrope fonts-inter gamemode mangohud kde-config-screenlocker liblayershellqtinterface6
