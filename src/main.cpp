@@ -77,8 +77,7 @@ int main(int argc, char **argv) {
         app.setQuitOnLastWindowClosed(false);
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });
-        if (QSettings("sysvoid-os","gaming").contains("revision"))
-            QProcess::startDetached("/usr/libexec/sysvoid-steam",{});
+        QProcess::startDetached("/usr/libexec/sysvoid-steam",{});
         QTimer clock;
         QObject::connect(&clock,&QTimer::timeout,applyScene);
         clock.start(2000);

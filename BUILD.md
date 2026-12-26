@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 19
+# Build and test sysVoid OS Beta 20
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 60 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.19-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.20-amd64.iso.sha256
 ```
 
 The steam-options test uses a temporary Steam account and library files. It covers multiple libraries, conflicts, backup creation, malformed files, repeated updates and removal of generated options. To verify with the bundled client, sign in with a test account, install a game, then select both performance options while Steam is running. Close Settings, exit Steam completely and reopen Steam. Check the game’s launch options and start the game. Clear both boxes and exit Steam again to verify that the previous options return.

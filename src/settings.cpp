@@ -1,3 +1,4 @@
+#include "gaming.h"
 #include "theme.h"
 #include "hardware.h"
 
@@ -100,8 +101,9 @@ static void addGamingControls(QVBoxLayout *rows) {
     hint->setStyleSheet("font-size:13px");
     performance->addWidget(hint,3,1,1,2);
     QSettings prefs("sysvoid-os","gaming");
-    mode->setChecked(prefs.value("autoMode",false).toBool());
-    hud->setChecked(prefs.value("autoHud",false).toBool());
+    const GamingOptions options(prefs);
+    mode->setChecked(options.mode);
+    hud->setChecked(options.hud);
     auto showStatus=[hint]{
         QSettings settings("sysvoid-os","gaming");
         hint->setText(settings.value("status","Applies to the last Steam account used on this PC. Exit Steam to apply changes.").toString());

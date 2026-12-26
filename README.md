@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 19 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 20 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 19 applies GameMode and MangoHud launch options automatically.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 20 enables GameMode by default and leaves the FPS and system stats overlay off.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.19-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.20-amd64.iso.sha256)
 
 ## First sign-in
 
@@ -14,7 +14,7 @@ Gaming Setup selects 32-bit graphics libraries, Steam and Proton Easy Anti-Cheat
 
 Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
 
-Under **Settings → Gaming**, select GameMode or MangoHud. Both start off. If Steam is open, choose **Steam → Exit**. The changes apply automatically, even after you close Settings. They take effect the next time you launch a game. Clear both boxes to remove the options added by sysVoid OS.
+Under **Settings → Gaming**, select GameMode or MangoHud. GameMode starts on and MangoHud starts off. Saved choices take precedence. If Steam is open, choose **Steam → Exit**. The changes apply automatically, even after you close Settings. They take effect the next time you launch a game. Clear both boxes to remove the options added by sysVoid OS.
 
 This feature targets the last signed-in account in the bundled Linux Steam client. It scans installed game manifests across Steam libraries after Steam exits and at sign-in. Custom launchers and conflicting manual settings are skipped. Before each change, the helper saves the previous localconfig.vdf as localconfig.vdf.sysvoid-backup in the same directory. Keep Steam closed if restoring a backup. Separate Flatpak installations are outside its scope.
 
@@ -106,6 +106,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+Beta 20 booted from virtual USB in a Secure Boot VM. A fresh profile showed GameMode on and MangoHud off. Changing both and reopening Gaming retained the new choices. The packaged helper applied GameMode alone in a simulated Steam library without a preexisting settings file. A signed-in game launch remains untested.
 
 Beta 19 booted from virtual USB in a Secure Boot VM. Both checkboxes saved their state and displayed sign-in guidance without Steam. A separate temporary profile with simulated Steam files and a stand-in client process verified deferred updates, switching tools and restoring the original arguments. A signed-in client and actual game launch remain untested.
 

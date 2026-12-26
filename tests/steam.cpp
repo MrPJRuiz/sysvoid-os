@@ -20,6 +20,13 @@ int main(int argc,char **argv) {
     }
     QTemporaryDir dir;
     CHECK(dir.isValid());
+    QSettings prefs(dir.filePath("gaming.ini"),QSettings::IniFormat);
+    const GamingOptions defaults(prefs);
+    CHECK(defaults.mode && !defaults.hud);
+    prefs.setValue("autoMode",false);
+    prefs.setValue("autoHud",true);
+    const GamingOptions saved(prefs);
+    CHECK(!saved.mode && saved.hud);
     auto root=dir.path();
     auto config=root+"/userdata/123/config";
     CHECK(QDir().mkpath(config) && QDir().mkpath(root+"/config"));

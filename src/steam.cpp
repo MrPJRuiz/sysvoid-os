@@ -1,3 +1,4 @@
+#include "gaming.h"
 #include <QtCore>
 #include <unistd.h>
 
@@ -272,7 +273,8 @@ QString syncGames(QString root,bool useMode,bool useHud) {
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
     QSettings prefs("sysvoid-os","gaming");
-    if (!prefs.contains("revision")) return 0;
+    // On first login the settings directory may not exist yet.
+    if (!QDir().mkpath(QFileInfo(prefs.fileName()).absolutePath())) return 1;
     QLockFile lock(prefs.fileName()+".steam-watch");
     if (!lock.tryLock()) return 0;
     QString last;
@@ -281,7 +283,8 @@ int main(int argc,char **argv) {
         prefs.sync();
         QString revision=prefs.value("revision").toString();
         if (revision!=last) { pending=true; last=revision; }
-        if (!pending && !prefs.value("autoMode").toBool() && !prefs.value("autoHud").toBool()) return;
+        const GamingOptions options(prefs);
+        if (!pending && !options.mode && !options.hud) return;
         if (running()) {
             if (pending) prefs.setValue("status","Saved. Exit Steam fully to apply changes before the next launch.");
             pending=true;
@@ -293,7 +296,7 @@ int main(int argc,char **argv) {
             root=QDir::homePath()+suffix;
             if (QFileInfo::exists(root+"/config/loginusers.vdf")) break;
         }
-        auto msg=syncGames(root,prefs.value("autoMode").toBool(),prefs.value("autoHud").toBool());
+        auto msg=syncGames(root,options.mode,options.hud);
         prefs.sync();
         if (last==prefs.value("revision").toString()) prefs.setValue("status",msg);
         pending=false;
