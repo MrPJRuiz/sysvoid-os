@@ -75,6 +75,8 @@ int main(int argc, char **argv) {
     if (app.arguments().contains("--session")) {
         if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Session")) return 0;
         app.setQuitOnLastWindowClosed(false);
+        if (!live)
+            QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });
         QTimer clock;
         QObject::connect(&clock,&QTimer::timeout,applyScene);
         clock.start(2000);
@@ -175,8 +177,6 @@ int main(int argc, char **argv) {
             for (const auto &s : KApplicationTrader::query([](const KService::Ptr &s){return !s->noDisplay();}))
                 apps.append({s->name(),s->icon(),"kstart",{"--application",s->desktopEntryName()}});
             apps.append({"Gaming Center","input-gaming","sysvoid-settings",{"--gaming"}});
-            if (QStandardPaths::findExecutable("steam").isEmpty())
-                apps.append({"Get Steam","applications-games","xdg-open",{"https://store.steampowered.com/about/"}});
             std::sort(apps.begin(),apps.end(),[](const Entry &a,const Entry &b){return a.name.localeAwareCompare(b.name)<0;});
         }
         label->setText(!q.isEmpty() ? "Search results" : all ? "All apps" : "Pinned");

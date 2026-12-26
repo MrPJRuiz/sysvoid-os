@@ -32,7 +32,11 @@ END
 echo beta >etc/sysvoid-os/channel
 echo sysvoid-os >etc/hostname
 grep -q sysvoid-os etc/hosts || echo '127.0.1.1 sysvoid-os' >>etc/hosts
-echo 'LANG=C.UTF-8' >etc/default/locale
+sed -i 's/^# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' etc/locale.gen
+chroot . locale-gen
+ln -snf /usr/share/zoneinfo/America/New_York etc/localtime
+sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="us"/' etc/default/keyboard
+echo 'LANG=en_US.UTF-8' >etc/default/locale
 echo 'GRUB_TIMEOUT=10
 GRUB_DISTRIBUTOR=sysvoid-os
 GRUB_CMDLINE_LINUX_DEFAULT="quiet"' >etc/default/grub
@@ -93,7 +97,9 @@ requirements:
   check: [ storage, ram, power, root ]
   required: [ root ]
 END
-echo 'geoip:
+echo 'region: America
+zone: New_York
+geoip:
   style: none' >modules/locale.conf
 
 cat >branding/sysvoid-os/branding.desc <<'END'

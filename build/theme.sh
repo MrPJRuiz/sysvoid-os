@@ -14,6 +14,8 @@ Current=sysvoid' >etc/sddm.conf.d/10-sysvoid.conf
 entry() {
     printf '[Desktop Entry]\nType=Application\nName=%s\nIcon=%s\nExec=%s\nCategories=System;\n' "$2" "$3" "$4" >"$1"
 }
+install -Dm755 /work/build/install-games usr/libexec/sysvoid-install-games
+entry usr/share/applications/sysvoid-welcome.desktop "Gaming Setup" input-gaming sysvoid-welcome
 entry usr/share/applications/sysvoid-os.desktop "sysVoid OS" "sysvoid-start" sysvoid-os
 entry usr/share/applications/sysvoid-overview.desktop "Task view" sysvoid-taskview "qdbus6 org.kde.kglobalaccel /component/kwin invokeShortcut Overview"
 entry usr/share/applications/sysvoid-settings.desktop "Settings" sysvoid-settings sysvoid-settings

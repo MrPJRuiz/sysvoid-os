@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C
+cd /opt/sysvoid
+bundles=(compat32)
+case "$1" in
+    steam) bundles+=(steam) ;;
+    compat32) ;;
+    *) exit 2 ;;
+esac
+if dpkg-query -W -f='${Status}' nvidia-driver-libs:amd64 2>/dev/null | grep -qx 'install ok installed'; then
+    bundles+=(nv32)
+fi
+packages=()
+for group in "${bundles[@]}"; do
+    (cd "$group" && sha256sum --strict --quiet -c SHA256SUMS)
+    packages+=("$PWD/$group/"*.deb)
+done
+dpkg --add-architecture i386
+unshare -n apt-get -y --no-remove --no-install-recommends \
+    -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "${packages[@]}"

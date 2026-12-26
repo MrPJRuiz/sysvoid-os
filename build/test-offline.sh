@@ -2,6 +2,16 @@
 # No network devices in this mount tree's test process.
 set -euo pipefail
 cd /build
+for bundle in compat32 nv32 steam; do
+    (cd root/opt/sysvoid/$bundle && sha256sum --quiet -c SHA256SUMS)
+done
+test -x root/usr/libexec/sysvoid-install-games
+test -x root/usr/bin/sysvoid-welcome
+grep -Fxq 'LANG=en_US.UTF-8' root/etc/locale.conf
+grep -Fxq 'XKBLAYOUT="us"' root/etc/default/keyboard
+chroot root env LC_ALL=en_US.UTF-8 locale -k t_fmt | grep -Fxq 't_fmt="%r"'
+chroot root env LC_ALL=en_US.UTF-8 locale -k currency_symbol | grep -Fxq 'currency_symbol="$"'
+grep -Fq 'clock.writeConfig("use24hFormat", 0)' root/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
 test ! -e root/usr/bin/firefox-esr
 test -x root/usr/bin/chromium
 test -s root/usr/share/applications/chromium.desktop
@@ -29,3 +39,14 @@ if [[ $status != 124 ]] || ! grep -q 'Adding view' "$log" || grep -Eq 'qml:[0-9]
     cat "$log" >&2
     exit 1
 fi
+
+unshare -n chroot root bash -ec '
+cd /opt/sysvoid
+check() {
+  apt-get -s -o APT::Architectures::=amd64 -o APT::Architectures::=i386 --no-install-recommends --no-remove -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "$@"
+}
+check ./compat32/*.deb
+check ./compat32/*.deb ./steam/*.deb
+check ./compat32/*.deb ./nvidia/*.deb ./nv32/*.deb
+check ./compat32/*.deb ./steam/*.deb ./nvidia/*.deb ./nv32/*.deb
+'

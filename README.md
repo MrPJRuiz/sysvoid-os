@@ -1,10 +1,20 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 9 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 10 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 9 is a login screen preview.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 10 adds US defaults and first-login Gaming Setup.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.9-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.10-amd64.iso.sha256)
+
+## First sign-in
+
+US English, a US keyboard, US dollar amounts and a 12-hour clock are the defaults. The installer starts in America/New_York. Choose a different location or keyboard during setup if needed.
+
+Gaming Setup offers optional 32-bit graphics libraries and the Steam launcher from the local image. Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
+
+Steam needs internet access to download its client. The optional [Proton Easy Anti-Cheat Runtime](https://steamdb.info/app/1826330/) opens through Steam. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton). [EA Javelin](https://help.ea.com/en/articles/platforms/pc-ea-anticheat/) requires Windows.
+
+![First sign-in with Gaming Setup and the 12-hour taskbar clock](docs/welcome.png)
 
 ## Dual boot with Windows
 
@@ -49,7 +59,7 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 - The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
 - Setup offers an offline NVIDIA 620.70.10 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
 - The desktop has a centered taskbar, Start search and two coordinated themes that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
-- Gaming Center reads the default Steam library and generates GameMode and MangoHud launch options. Steam is a download link until installed. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
+- Gaming Center reads the default Steam library and generates GameMode and MangoHud launch options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
 - The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
 
@@ -62,6 +72,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
 ## Verification on December 26, 2026
+
+Beta 10 installed from virtual USB on a blank 80 GiB disk with UEFI Secure Boot and networking disabled. The login and taskbar clocks displayed PM. Gaming Setup appeared on first sign-in, installed 32-bit libraries and then opened the Steam installer on a second run. Separate offline package tests covered both standard and NVIDIA configurations. Physical GPU operation, Steam sign-in and game compatibility remain untested.
 
 Beta 9 booted from virtual USB to the live desktop in a Secure Boot VM. The SDDM test greeter displayed the correct 12-hour time and AM/PM marker in 72 cases across all 24 hours, including noon and midnight.
 

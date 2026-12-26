@@ -19,5 +19,7 @@ taskbar.writeConfig("launchers", ["applications:org.kde.dolphin.desktop", "appli
                                   "applications:org.kde.kmail2.desktop", "applications:sysvoid-settings.desktop"]);
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
-bar.addWidget("org.kde.plasma.digitalclock");
+const clock = bar.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["General"];
+clock.writeConfig("use24hFormat", 0);
 bar.addWidget("org.kde.plasma.showdesktop");
