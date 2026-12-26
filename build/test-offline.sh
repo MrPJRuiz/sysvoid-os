@@ -126,3 +126,13 @@ test -x root/usr/bin/sysvoid-remote
 test -x root/usr/libexec/sysvoid-access
 test -x root/etc/NetworkManager/dispatcher.d/90-sysvoid-access
 test -e root/usr/lib/systemd/system/sysvoid-access.service
+
+# APT simulation cannot detect dpkg conflicts between Multi-Arch: same files.
+for name in libpcre2-8-0 libunistring5; do
+    (
+        scratch=$(mktemp -d)
+        trap 'rm -rf -- "$scratch"' EXIT
+        dpkg-deb -x root/opt/sysvoid/steam/"${name}"_*_i386.deb "$scratch"
+        diff -r "root/usr/share/doc/$name" "$scratch/usr/share/doc/$name"
+    )
+done

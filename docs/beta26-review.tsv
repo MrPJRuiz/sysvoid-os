@@ -1,0 +1,114 @@
+Source	Beta 25 source	Reported upstream	Beta 26 source	Decision	Review	Evidence
+aom	3.14.1-1	3.15.3	3.15.3-0sysvoid1	Updated	Built and checked	https://storage.googleapis.com/aom-releases/libaom-3.15.3.tar.gz
+apache-arrow	26.0.1-1	27.0.0	26.0.1-1	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=apache-arrow
+aribb24	1.0.3-3	1.0.4	1.0.3-3	Held	Could not confirm reported 1.0.4 from upstream.	https://repology.org/project/aribb24/versions
+boost1.92	1.92.0-4	1.93.0	1.92.0-4	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=boost1.92
+box2d	2.4.1-4	3.2.0	2.4.1-4	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=box2d
+cfitsio	4.7.0-2	4.8.0	4.7.0-2	Held	Shared library changes from .10 to .11.	https://udd.debian.org/dmd/?packages=cfitsio
+chardet	5.2.0+dfsg-2	7.8.0	5.2.0+dfsg-2	Held	Major API transition requires Python consumer testing.	https://udd.debian.org/dmd/?packages=chardet
+clp	1.17.10+ds-1	1.17.11	1.17.10+ds-1	Held	C++ symbol compatibility failed for the solver stack.	https://udd.debian.org/dmd/?packages=clp
+codec2	1.2.0-5	1.3.0	1.2.0-5	Held	Packaging patch and library version mismatch.	https://udd.debian.org/dmd/?packages=codec2
+coinor-osi	0.108.11+ds-1	0.108.12	0.108.11+ds-1	Held	C++ symbol compatibility failed for the solver stack.	https://udd.debian.org/dmd/?packages=coinor-osi
+coinutils	2.11.12+ds-1	2.11.13	2.11.12+ds-1	Held	C++ symbol compatibility failed for the solver stack.	https://udd.debian.org/dmd/?packages=coinutils
+cracklib2	2.10.2-0.1	2.10.4	2.10.2-0.1	Held	Distribution patches failed to apply.	https://udd.debian.org/dmd/?packages=cracklib2
+dash	0.5.13.5-2	0.5.13.6	0.5.13.6-0sysvoid1	Updated	Built and checked	https://git.kernel.org/pub/scm/utils/dash/dash.git/snapshot/dash-0.5.13.6.tar.gz
+desktop-file-utils	0.28-1	0.29	0.29-0sysvoid1	Updated	Built and checked	https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.29.tar.xz
+discount	2.2.7-2.1	3.0.2.0	2.2.7-2.1	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=discount
+faad2	2.12.0-2	2.12.1	2.12.1-0sysvoid1	Updated	Built and checked	https://codeload.github.com/FreewareAdvancedAudio/faad2/tar.gz/refs/tags/2.12.1
+fontconfig	2.17.1-5	2.18.4	2.17.1-5	Held	Missing default_langs export.	https://udd.debian.org/dmd/?packages=fontconfig
+fribidi	1.0.16-5	1.0.18	1.0.18-0sysvoid1	Updated	Built and checked	https://codeload.github.com/fribidi/fribidi/tar.gz/refs/tags/v1.0.18
+glib-networking	2.90.0-2	2.90.1	2.90.1-0sysvoid1	Updated	Built and checked	https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.tar.xz
+gtk-vnc	1.5.0-1	1.6.1	1.6.1-0sysvoid1	Updated	Built and checked	https://download.gnome.org/sources/gtk-vnc/1.6/gtk-vnc-1.6.1.tar.xz
+gtk4	4.24.1+ds-1	4.24.2	4.24.1+ds-1	Held	Build dependencies conflict with development packages. Must also coordinate the Steam pool.	https://udd.debian.org/dmd/?packages=gtk4
+harfbuzz	14.4.0+ds-1	15.2.0	15.2.0-0sysvoid1	Updated	Built and checked	https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz
+highway	1.3.1~git20251202.ee36c83-3	1.4.0	1.3.1~git20251202.ee36c83-3	Held	SIMD build interrupted before validation finished.	https://udd.debian.org/dmd/?packages=highway
+hwdata	0.413-1	0.414	0.414-0sysvoid1	Updated	Built and checked	https://codeload.github.com/vcrhonek/hwdata/tar.gz/refs/tags/v0.414
+icu	78.3-2	79.1	78.3-2	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=icu
+intel-processor-trace	2.2-1	2.2.2	2.2.2-0sysvoid1	Updated	Built and checked	https://codeload.github.com/intel/libipt/tar.gz/refs/tags/v2.2.2
+jbigkit	2.1-6.1	2.2	2.1-6.1	Held	Reported release not independently validated for this image.	https://udd.debian.org/dmd/?packages=jbigkit
+kpmcore	26.04.0-1	26.12.0	26.04.0-1	Held	Calamares needs libkpmcore13. New release provides libkpmcore14.	https://download.kde.org/stable/release-service/
+krb5	1.22.3-1	1.22.5	1.22.3-1	Held	X.509 verification patch did not apply.	https://udd.debian.org/dmd/?packages=krb5
+lcms2	2.19.1-1	2.20	2.20-0sysvoid1	Updated	Built and checked	https://codeload.github.com/mm2/Little-CMS/tar.gz/refs/tags/lcms2.20
+libarchive	3.8.11-1	3.8.12	3.8.12-0sysvoid1	Updated	Built and checked	https://libarchive.org/downloads/libarchive-3.8.12.tar.xz
+libcacard	1:2.8.1-2	2.8.2	1:2.8.2-0sysvoid1	Updated	Built and checked	https://www.spice-space.org/download/libcacard/libcacard-2.8.2.tar.xz
+libcbor	0.10.2-2.2	0.15.2	0.10.2-2.2	Held	Changed binary packaging does not fit the existing library set.	https://udd.debian.org/dmd/?packages=libcbor
+libcdio	2.2.0-4.1	2.4.0	2.2.0-4.1	Held	Shared library changes from .19 to .21.	https://udd.debian.org/dmd/?packages=libcdio
+libdc1394	2.2.6-6	2.2.7	2.2.6-6	Held	Shared library changes from .25 to .26.	https://udd.debian.org/dmd/?packages=libdc1394
+libdeflate	1.25-1.1	1.27	1.27-0sysvoid1	Updated	Built and checked	https://codeload.github.com/ebiggers/libdeflate/tar.gz/refs/tags/v1.27
+libdisplay-info	0.3.0-1	0.4.0	0.3.0-1	Held	Shared library changes from .3 to .4. Offline i386 needs a coordinated update.	https://udd.debian.org/dmd/?packages=libdisplay-info
+libical3	3.0.20-3	4.0.9	3.0.20-3	Held	Library transition requires rebuilding or validating dependent applications.	https://github.com/libical/libical/releases/latest
+libjpeg-turbo	1:3.1.3-4	3.2.2	1:3.2.2-0sysvoid1	Updated	Built and checked	https://codeload.github.com/libjpeg-turbo/libjpeg-turbo/tar.gz/refs/tags/3.2.2
+libnfs	5.0.2-2	8.1.0	5.0.2-2	Held	Upstream tests failed.	https://udd.debian.org/dmd/?packages=libnfs
+libnice	0.1.23-2	0.1.24	0.1.24-0sysvoid1	Updated	Built and checked	https://libnice.freedesktop.org/releases/libnice-0.1.24.tar.gz
+libnvme	1.17-1	1.17.1	1.17.1-0sysvoid1	Updated	Built and checked	https://codeload.github.com/linux-nvme/libnvme/tar.gz/refs/tags/v1.17.1
+libopenmpt	0.8.10-1	0.8.11	0.8.11-0sysvoid1	Updated	Built and checked	https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.11+release.autotools.tar.gz
+libphonenumber	8.13.51+ds-6	9.0.46	8.13.51+ds-6	Held	Distribution patches failed to apply.	https://udd.debian.org/dmd/?packages=libphonenumber
+libplist	2.8.1-1	2.9.0	2.9.0-0sysvoid1	Updated	Built and checked	https://codeload.github.com/libimobiledevice/libplist/tar.gz/refs/tags/2.9.0
+libpwquality	1.4.5-5	1.5.0	1.5.0-0sysvoid1	Updated	Built and checked	https://codeload.github.com/libpwquality/libpwquality/tar.gz/refs/tags/libpwquality-1.5.0
+libslirp	4.9.8-1	4.9.9	4.9.9-0sysvoid1	Updated	Built and checked	https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.9/libslirp-v4.9.9.tar.gz
+libtirpc	1.3.7+ds-1	1.3.8	1.3.7+ds-1	Held	Distribution symbol map patch failed.	https://udd.debian.org/dmd/?packages=libtirpc
+libtpms	0.10.2-5	0.10.3	0.10.3-0sysvoid1	Updated	Built and checked	https://codeload.github.com/stefanberger/libtpms/tar.gz/refs/tags/v0.10.3
+libunistring	1.4.2-1	1.5	1.5-0sysvoid1	Updated	Built and checked	https://ftp.gnu.org/gnu/libunistring/libunistring-1.5.tar.xz
+libwacom	2.20.0-1	2.20.1	2.20.0-1	Held	Known and unknown device tests failed.	https://udd.debian.org/dmd/?packages=libwacom
+lmdb	0.9.35-1	0.9.38	0.9.38-0sysvoid1	Updated	Built and checked	https://git.openldap.org/openldap/openldap/-/archive/LMDB_0.9.38/openldap-LMDB_0.9.38.tar.gz
+lvm2	2.03.31-2	2.03.44	2.03.31-2	Held	Hardware or storage transition needs dedicated hardware tests.	https://udd.debian.org/dmd/?packages=lvm2
+lz4	1.11.1-2	1.12.0	1.12.0-0sysvoid1	Updated	Built and checked	https://codeload.github.com/lz4/lz4/tar.gz/refs/tags/v1.12.0
+malcontent	0.13.1-5	0.14.0	0.13.1-5	Held	Missing libgsystemservice would trigger an unpinned download.	https://udd.debian.org/dmd/?packages=malcontent
+md4c	0.5.3-1	0.6.0	0.6.0-0sysvoid1	Updated	Built and checked	https://codeload.github.com/mity/md4c/tar.gz/refs/tags/v0.6.0
+ndctl	85-1	86	85-1	Held	CXL tests require unavailable kernel test support.	https://udd.debian.org/dmd/?packages=ndctl
+nettle	3.10.2-1	4.0	3.10.2-1	Held	Cryptography library transition needs paired 32-bit validation.	https://udd.debian.org/dmd/?packages=nettle
+nghttp2	1.71.0-1	1.72.0	1.72.0-0sysvoid1	Updated	Built and checked	https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.xz
+nghttp3	1.17.0-1	1.20.0	1.20.0-0sysvoid1	Updated	Built and checked	https://github.com/ngtcp2/nghttp3/releases/download/v1.20.0/nghttp3-1.20.0.tar.xz
+ngtcp2	1.24.0-1	1.27.0	1.27.0-0sysvoid1	Updated	Built and checked	https://github.com/ngtcp2/ngtcp2/releases/download/v1.27.0/ngtcp2-1.27.0.tar.xz
+nss	2:3.134-1	3.135	2:3.134-1	Held	Security-sensitive integration needs authentication, recovery or trust interoperability tests.	https://udd.debian.org/dmd/?packages=nss
+ocl-icd	2.3.4-1	2.3.5	2.3.5-0sysvoid1	Updated	Built and checked	https://codeload.github.com/OCL-dev/ocl-icd/tar.gz/refs/tags/v2.3.5
+openexr	3.4.16+ds-1	3.5.5	3.4.16+ds-1	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=openexr
+openldap	2.6.16+dfsg-1	2.7.2	2.6.16+dfsg-1	Held	Security-sensitive integration needs authentication, recovery or trust interoperability tests.	https://udd.debian.org/dmd/?packages=openldap
+ostree	2026.7-1	2026.8	2026.8-0sysvoid1	Updated	Built and checked	https://github.com/ostreedev/ostree/releases/download/v2026.8/libostree-2026.8.tar.xz
+pam	1.7.0-8	1.7.4	1.7.0-8	Held	Security-sensitive integration needs authentication, recovery or trust interoperability tests.	https://udd.debian.org/dmd/?packages=pam
+pci.ids	0.0~2026.12.06-1	0.0~2026.12.25	0.0~2026.12.25-0sysvoid1	Updated	Built and checked	https://pci-ids.ucw.cz/v2.2/pci.ids
+pcre2	10.49-1	10.50	10.50-0sysvoid1	Updated	Built and checked	https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2
+pmdk	1.13.1-2	2.1.4	1.13.1-2	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=pmdk
+poppler	26.11.0-3	26.12.0	26.11.0-3	Held	Shared library changes from .166 to .167.	https://download.kde.org/stable/release-service/
+python-charset-normalizer	3.4.7-2	3.5.3	3.5.3-0sysvoid1	Updated	Built and checked	https://files.pythonhosted.org/packages/c2/c3/cae6d3bdefd96a941ffc247c714ac4babc488a69012e11c058f6c17c6c47/charset_normalizer-3.5.3.tar.gz
+python-idna	3.20-1	3.22	3.22-0sysvoid1	Updated	Built and checked	https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz
+python-urllib3	2.8.0-2	2.8.1	2.8.1-0sysvoid1	Updated	Built and checked	https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz
+qt6-5compat	6.11.2-7	6.12.1	6.11.2-7	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-base	6.11.2+dfsg-10	6.12.1	6.11.2+dfsg-10	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-declarative	6.11.2+dfsg-5	6.12.1	6.11.2+dfsg-5	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-location	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-multimedia	6.11.2-4	6.12.1	6.11.2-4	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-networkauth	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-positioning	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-serialport	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-shadertools	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-speech	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-svg	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-tools	6.11.2-3	6.12.1	6.11.2-3	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-virtualkeyboard	6.11.2+dfsg-2	6.12.1	6.11.2+dfsg-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-wayland	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-webchannel	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+qt6-webview	6.11.2-2	6.12.1	6.11.2-2	Held	Coordinated Qt private ABI transition requires Plasma and application rebuilds.	https://download.qt.io/official_releases/qt/6.12/
+rdma-core	65.0-1.1	66.0	65.0-1.1	Held	Hardware or storage transition needs dedicated hardware tests.	https://udd.debian.org/dmd/?packages=rdma-core
+rust-sequoia-sqv	1.5.0-1	1.6.0	1.5.0-1	Held	Package signing verifier. Preserve distribution trust tooling.	https://udd.debian.org/dmd/?packages=rust-sequoia-sqv
+rust-threecpio	0.14.0-1	0.14.1	0.14.0-1	Held	Initramfs boot dependency. Keep distribution build until recovery boot tests are available.	https://udd.debian.org/dmd/?packages=rust-threecpio
+shadow	1:4.20.5-1	4.21.1	1:4.20.5-1	Held	Security-sensitive integration needs authentication, recovery or trust interoperability tests.	https://repology.org/project/shadow/versions
+shared-mime-info	2.4-5	2.5.1	2.4-5	Held	Build requests an unpinned xdgmime checkout.	https://udd.debian.org/dmd/?packages=shared-mime-info
+simdjson	5.1.1-3	5.5.0	5.1.1-3	Held	Candidate does not provide the required .36 interface.	https://udd.debian.org/dmd/?packages=simdjson
+simdutf	9.5.0-2	9.6.0	9.5.0-2	Held	Candidate does not provide the required .39 interface.	https://udd.debian.org/dmd/?packages=simdutf
+squashfuse	0.5.2-0.3	0.6.5	0.6.5-0sysvoid1	Updated	Built and checked	https://codeload.github.com/vasi/squashfuse/tar.gz/refs/tags/0.6.5
+tslib	1.22-1.1	1.24	1.24-0sysvoid1	Updated	Built and checked	https://codeload.github.com/libts/tslib/tar.gz/refs/tags/1.24
+uriparser	1.0.1+dfsg-1	1.0.3	1.0.3-0sysvoid1	Updated	Built and checked	https://codeload.github.com/uriparser/uriparser/tar.gz/refs/tags/uriparser-1.0.3
+usbutils	1:019-1	020	1:020-0sysvoid1	Updated	Built and checked	https://www.kernel.org/pub/linux/utils/usb/usbutils/usbutils-020.tar.xz
+webrtc-audio-processing	1.3-3	2.1	1.3-3	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=webrtc-audio-processing
+xapian-core	1.4.33-1	2.2.1	1.4.33-1	Held	Build exceeded time limit. Major API transition requires consumer tests.	https://udd.debian.org/dmd/?packages=xapian-core
+xauth	1:1.1.2-1.1	1.1.5	1:1.1.5-0sysvoid1	Updated	Built and checked	https://www.x.org/releases/individual/app/xauth-1.1.5.tar.xz
+xdg-desktop-portal	1.22.1+ds-1	1.22.2	1.22.2-0sysvoid1	Updated	Built and checked	https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.2/xdg-desktop-portal-1.22.2.tar.xz
+xfonts-encodings	1:1.0.4-2.2	1.1.0	1:1.1.0-0sysvoid1	Updated	Built and checked	https://www.x.org/releases/individual/font/encodings-1.1.0.tar.xz
+xmlsec1	1.3.12-2	1.3.13	1.3.12-2	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=xmlsec1
+xserver-xorg-video-fbdev	1:0.5.0-2	0.5.1	1:0.5.0-2	Held	Xv patch failed to apply.	https://udd.debian.org/dmd/?packages=xserver-xorg-video-fbdev
+xxhash	0.8.3-2	0.8.4	0.8.4-0sysvoid1	Updated	Built and checked	https://codeload.github.com/Cyan4973/xxHash/tar.gz/refs/tags/v0.8.4
+z3	4.13.3-1.1	5.5.0	4.13.3-1.1	Held	Library transition requires rebuilding or validating dependent applications.	https://udd.debian.org/dmd/?packages=z3
+zlib	1:1.3.dfsg+really1.3.2-4	1.4	1:1.3.dfsg+really1.3.2-4	Held	Core already at 1.4. Companion minizip loses exports.	https://zlib.net/
+zvbi	0.2.46-1	0.2.47	0.2.47-0sysvoid1	Updated	Built and checked	https://codeload.github.com/zapping-vbi/zvbi/tar.gz/refs/tags/v0.2.47
+zxcvbn-c	2.6+dfsg-1	2.7	2.7-0sysvoid1	Updated	Built and checked	https://codeload.github.com/tsyrogit/zxcvbn-c/tar.gz/refs/tags/v2.7

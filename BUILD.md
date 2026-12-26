@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 25
+# Build and test sysVoid OS Beta 26
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 120 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,10 +8,12 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.25-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.26-amd64.iso.sha256
 ```
 
-Beta 25 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 26 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+
+The Beta 26 stage reads build/refresh26.sources. Each row pins a source name, target version, upstream SHA-256, Debian source descriptor SHA-256 (where applicable) and upstream URL. The PCI database URL changes in place. Use a matching archived copy if the checksum changes. The stage builds native packages, checks shared libraries for removed exports and pairs PCRE2 and libunistring with i386 builds. Its comparison baseline is docs/beta25-versions.tsv. The test ISO used an existing Beta 25 staging tree. A fresh run of the consolidated recipe remains to be verified.
 
 The Software Store build uses the KDE Discover 6.8.4 source archive from Debian, verifies its SHA-256 and adapts the frontend and notifier with build/store-ui.py. The local binaries use the distribution libraries and backends. Check library compatibility and update the version and digest in build/store-frontend.sh when moving to a new KDE release. The image includes the matching source archive and build scripts in /usr/share/doc/sysvoid-store.
 
