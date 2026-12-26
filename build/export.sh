@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+cd /build
+name=sysvoid-os-0.1.0-beta.1-amd64.iso
+mkdir -p /work/out
+cp preview.iso /work/out/$name
+cd /work/out
+sha256sum "$name" >"$name.sha256"

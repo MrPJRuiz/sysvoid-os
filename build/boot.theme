@@ -1,0 +1,38 @@
+title-text: ""
+desktop-image: "selector.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#061655"
+terminal-font: "Unifont Regular 16"
++ label {
+  left = 25%
+  top = 21%
+  width = 50%
+  height = 10%
+  text = "Choose what to start"
+  align = "center"
+  color = "#ffffff"
+  font = "Noto Sans Regular 32"
+}
++ boot_menu {
+  left = 27%
+  top = 36%
+  width = 46%
+  height = 40%
+  item_height = 48
+  item_padding = 4
+  item_spacing = 4
+  item_color = "#c6d8ff"
+  selected_item_color = "#61f9ff"
+  item_font = "Noto Sans Regular 19"
+  selected_item_font = "Noto Sans Regular 19"
+}
++ label {
+  left = 20%
+  top = 85%
+  width = 60%
+  height = 8%
+  text = "Use the arrow keys to choose, then press Enter"
+  align = "center"
+  color = "#ffffff"
+  font = "Noto Sans Regular 19"
+}
