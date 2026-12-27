@@ -4,6 +4,7 @@
 #include "inventory.h"
 #include "performance.h"
 #include "profile.h"
+#include "panels35.h"
 #include <QDBusInterface>
 
 void remotePanel(QWidget &window);
@@ -129,7 +130,7 @@ inline void saver(QVBoxLayout *rows,Action act) {
     link(rows,"Display timeout and sleep","pref-power","kcm_powerdevilprofilesconfig",act);
 }
 inline void about(QVBoxLayout *rows,Action act) {
-    auto details=QString("Device specifications\n%1\n%2\n%3 RAM   ·   %4\n\nsysVoid OS specifications\nBeta 34   ·   Linux %5")
+    auto details=QString("Device specifications\n%1\n%2\n%3 RAM   ·   %4\n\nsysVoid OS specifications\nBeta 35   ·   Linux %5")
         .arg(QSysInfo::machineHostName(),inventory::field(sysvoid::read("/proc/cpuinfo"),"model name"),
              inventory::memory(),QSysInfo::currentCpuArchitecture(),QSysInfo::kernelVersion());
     note(rows,details);
@@ -263,7 +264,10 @@ inline void taskbar(QVBoxLayout *rows){
 }
 inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
     rows->setSpacing(4);
-    if(page=="AutoPlay"){
+    panels::extras(page,rows,act);
+    if(page=="Display")panels::screens(rows,act);
+    else if(page=="Night light")panels::night(rows,act);
+    else if(page=="AutoPlay"){
         link(rows,"Removable drives at sign-in and when attached","pref-usb","kcm_device_automounter",act);
         link(rows,"Device actions for drives, cameras and memory cards","pref-devices","kcm_solid_actions",act);
     } else if(page=="Themes"){

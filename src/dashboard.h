@@ -134,7 +134,7 @@ inline void home(QVBoxLayout *rows,Action act) {
     disk->addWidget(bar);
     link(disk,"Backup and Rewind","pref-rewind","@Backup and Rewind",act);
     auto bt=panel(g,1,1);
-    link(bt,"Bluetooth     ›","pref-bluetooth","kcm_bluetooth",act);
+    link(bt,"Bluetooth     ›","pref-bluetooth","@Bluetooth",act);
     asyncLabel(bt,[]{
         if(QDir("/sys/class/bluetooth").entryList({"hci*"},QDir::Dirs).isEmpty())return QString("No Bluetooth adapter detected");
         auto s=sysvoid::probe("/usr/bin/bluetoothctl",{"devices","Connected"},1600);

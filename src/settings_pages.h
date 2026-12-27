@@ -16,7 +16,7 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"Network and internet", "Wi-Fi, Ethernet and connection settings", "@Network and internet", "pref-net-home"},
             {"Personalization", "Change the look of your desktop", "@Personalization", "pref-style-home"},
             {"Storage", disk, "@Storage", "pref-storage"},
-            {"Bluetooth", "Pair and manage wireless devices", "kcm_bluetooth", "pref-bluetooth"},
+            {"Bluetooth", "Pair and manage wireless devices", "@Bluetooth", "pref-bluetooth"},
             {"Windows Mode", "Create or open a virtual machine with your Windows ISO and license", "@Windows Mode", "pref-vm"},
             {"Power and battery", "Power profiles, cooling, screen timeout and sleep", "@Power and battery", "pref-power"},
             {"Secure Boot", sb, "@Secure Boot", "pref-secure"},
@@ -38,7 +38,7 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"About", system, "@About", "pref-about"}
         }, ""},
         {"Bluetooth and devices", "pref-devices", {
-            {"Bluetooth", "Pair and manage wireless devices", "kcm_bluetooth", "pref-bluetooth"},
+            {"Bluetooth", "Pair and manage wireless devices", "@Bluetooth", "pref-bluetooth"},
             {"Mouse", "Pointer speed and buttons", "@Mouse", "pref-mouse"},
             {"Touchpad", "Gestures, tapping and scrolling", "@Touchpad", "pref-touchpad"},
             {"Touchscreen", "Map touch input to a display", "kcm_touchscreen", "pref-touch"},
@@ -64,16 +64,16 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"Top bar", "Add a panel along the top edge", "@Top bar", "pref-top"},
             {"Themes", "Desktop appearance", "@Themes", "pref-themes"},
             {"Background", "Choose a lake scene or follow the time of day", "@Background", "photos"},
-            {"Colors", "Light, dark and accent colors", "kcm_colors", "pref-colors"},
-            {"Lock screen", "Wallpaper and sign-in protection", "kcm_screenlocker", "pref-screen"},
+            {"Colors", "Light, dark and accent colors", "@Colors", "pref-colors"},
+            {"Lock screen", "Wallpaper and sign-in protection", "@Lock screen", "pref-screen"},
             {"Screen saver", "Northern Watch · Preview the 30-second loop or adjust timing", "@Screen saver", "pref-sleep"},
             {"Fonts", "Size and rendering", "@Fonts", "pref-fonts"},
-            {"Night light", "Warm display colors after dark", "kcm_nightlight", "pref-night"}
+            {"Night light", "Warm display colors after dark", "@Night light", "pref-night"}
         }, ""},
         {"Apps", "pref-apps", {
             {"Installed apps", "Browse or remove Debian packages and Flatpaks", "@Installed apps", "report"},
             {"Default apps", "Browser, email, file manager and file types", "@Default apps", "pref-defaults"},
-            {"Startup", "Choose what starts at sign-in", "kcm_autostart", "pref-startup"},
+            {"Startup", "Choose what starts at sign-in", "@Startup", "pref-startup"},
             {"Old app compatibility", "Legacy X11 apps running under Wayland", "kcm_kwinxwayland", "pref-legacy"},
             {"Software Store", "Search Debian and Flathub for apps", "/usr/local/bin/plasma-discover", "store"},
             {"AppImages", "Add portable apps to Start or remove them", "sysvoid-appimage", "archive"}
@@ -89,9 +89,9 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"Session", "Restore applications after sign-in", "kcm_smserver", "taskview"}
         }, ""},
         {"Time and language", "pref-time", {
-            {"Date and time", "Clock, time zone and synchronization", "kcm_clock", "calendar"},
+            {"Date and time", "Clock, time zone and synchronization", "@Date and time", "calendar"},
             {"Language and region", "Display language and formats", "@Language and region", "pref-region"},
-            {"Typing", "Spelling and dictionaries", "kcm_spellchecking", "pref-spell"},
+            {"Typing", "Spelling and dictionaries", "@Typing", "pref-spell"},
             {"Typing methods", "Set up a virtual input method", "kcm_virtualkeyboard", "pref-type"},
             {"Keyboard layouts", "Input languages and layout switching", "kcm_keyboard", "pref-layouts"}
         }, ""},
@@ -117,7 +117,7 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
         }, ""},
         {"Privacy and security", "pref-privacy", {
             {"Advanced protection", "Secure Boot and firmware security", "@Advanced protection", "pref-protect"},
-            {"Screen lock", "Automatic locking and password protection", "kcm_screenlocker", "pref-lock"},
+            {"Screen lock", "Automatic locking and password protection", "@Screen lock", "pref-lock"},
             {"App permissions", "Camera, microphone, location, files and internet for Flatpak apps", "@App permissions", "pref-perm"},
             {"Firewall", "Network rules and remote sign-in", "@Firewall", "pref-wall"},
             {"SSH and SFTP", "Set up remote access, trusted networks and file transfers", "@SSH and SFTP", "pref-ssh"},
@@ -140,14 +140,14 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
         {"Display", "", {
             {"Advanced display", "Resolution, scaling and refresh rate", "kcm_kscreen", "pref-resolution"},
             {"Graphics driver", gpu, "@Graphics driver", "pref-driver"},
-            {"Night light", "Warm display colors after dark", "kcm_nightlight", "pref-night"}
+            {"Night light", "Warm display colors after dark", "@Night light", "pref-night"}
         }, "System"},
         {"Notifications", "", {
             {"Notifications from apps", "Alerts, sounds and Do Not Disturb", "kcm_notifications", "pref-alert"}
         }, "System"},
         {"Power and battery", "", {
             {"Performance and cooling", "Power profiles and hardware monitoring", "@Performance and cooling", "pref-fan"},
-            {"More power settings", "Screen timeout, sleep and battery", "kcm_powerdevilprofilesconfig", "pref-battery"}
+            {"More power settings", "Screen dimming, sleep, lid and power button", "kcm_powerdevilprofilesconfig", "pref-battery"}
         }, "System"},
         {"Performance", "", {
             {"Performance and cooling", "Power profiles and hardware monitoring", "@Performance and cooling", "pref-fan"},
@@ -230,6 +230,14 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"Firewall rules", "Review incoming and outgoing connections", "kcm_firewall", "pref-fire"},
             {"SSH and SFTP", "Set up remote access, trusted networks and file transfers", "@SSH and SFTP", "pref-ssh"}
         }, "Privacy and security"},
+        {"Screen lock", "", {}, "Privacy and security"},
+        {"Lock screen", "", {}, "Personalization"},
+        {"Bluetooth", "", {}, "Bluetooth and devices"},
+        {"Typing", "", {}, "Time and language"},
+        {"Date and time", "", {}, "Time and language"},
+        {"Colors", "", {}, "Personalization"},
+        {"Startup", "", {}, "Apps"},
+        {"Night light", "", {}, "Display"},
         {"AutoPlay", "", {}, "Bluetooth and devices"},
         {"Themes", "", {}, "Personalization"},
         {"Fonts", "", {}, "Personalization"},

@@ -2,7 +2,7 @@
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 chroot root apt-get -y -t experimental --no-install-recommends install \
-  zstd grub-pc-bin dosfstools rsync ntfs-3g/sid mtools gdisk file e2fsprogs console-setup pciutils usbutils xdg-utils \
+  hunspell-en-us sonnet6-plugins zstd grub-pc-bin dosfstools rsync ntfs-3g/sid mtools gdisk file e2fsprogs console-setup pciutils usbutils xdg-utils \
   cryptsetup-initramfs squashfs-tools pkexec xdg-user-dirs libglib2.0-bin qt6-svg-plugins sddm-theme-breeze \
   firmware-linux firmware-iwlwifi firmware-realtek firmware-atheros firmware-mediatek firmware-brcm80211 \
   firmware-sof-signed firmware-nvidia-graphics firmware-intel-graphics amd64-microcode intel-microcode \

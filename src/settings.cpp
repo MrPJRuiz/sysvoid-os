@@ -310,7 +310,11 @@ int main(int argc,char **argv) {
     QObject::connect(title,&QLabel::linkActivated,&window,[&](QString link){if(leave()){history.clear();open(link.toInt(),false);}});
     auto showModule=[&](QString id,QString name){
         if(!leave())return;
-        if(!modules->enter(id)){
+        QString detail,icon;
+        for(auto &p:pages)for(auto &r:p.rows){
+            if(r.title==name && r.action.section(' ',-1)==id){detail=r.detail;icon=r.icon;}
+        }
+        if(!modules->enter(id,detail,icon)){
             QMessageBox::warning(&window,"Settings","Could not load "+name+".");
             return;
         }
@@ -536,7 +540,8 @@ int main(int argc,char **argv) {
         window.setWindowIcon(lake::icon("settings"));
         for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::icon(pages[i].icon));
         avatar->setIcon(dashboard::face());
-        if(!modules->active())render();
+        if(modules->active())modules->appearance();
+        else render();
     });
     QObject::connect(&hardware,&QFutureWatcher<Hardware>::finished,&window,[&]{
         const auto result=hardware.result();

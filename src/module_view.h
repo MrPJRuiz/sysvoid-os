@@ -3,6 +3,7 @@
 #include <KCModuleLoader>
 #include <KAbstractConfigModule>
 #include <KPluginMetaData>
+#include "theme.h"
 
 // Only IDs from the installed settings catalog are routed here.
 class ModuleView final : public QWidget {
@@ -40,18 +41,49 @@ public:
         page=nullptr;
         module=nullptr;
     }
-    bool enter(const QString &id) {
+    void appearance(){
+        if(!page)return;
+        auto colors=qApp->palette();
+        const bool dark=lake::dark();
+        colors.setColor(QPalette::Window,QColor(dark?"#394a5b":"#f8fcff"));
+        colors.setColor(QPalette::Base,QColor(dark?"#2c3a49":"#ffffff"));
+        colors.setColor(QPalette::Button,colors.window().color());
+        for(auto role:{QPalette::ButtonText,QPalette::WindowText,QPalette::Text})
+            colors.setColor(QPalette::Active,role,QColor(dark?"#f1f7fc":"#152a38"));
+        colors.setColor(QPalette::Highlight,QColor(lake::accent()));
+        colors.setColor(QPalette::HighlightedText,QColor(dark?"#152a38":"white"));
+        page->setPalette(colors);
+        page->setStyleSheet(QString("QFrame#moduleBody{background:%1;border-radius:12px} QGroupBox{border:1px solid %2;border-radius:10px;margin-top:15px;padding:12px} QGroupBox::title{subcontrol-origin:margin;left:12px}")
+                            .arg(colors.window().color().name(),dark?"#586e81":"#c0d5e1"));
+    }
+    bool enter(const QString &id,QString detail={},QString icon={}) {
         auto data=metadata(id);
         if(!data.isValid())return false;
         page=new QWidget;
         column->addWidget(page);
         auto box=new QVBoxLayout(page);
         box->setContentsMargins(0,0,0,0);
-        auto cfg=KCModuleLoader::loadModule(data,page);
+        if(!detail.isEmpty()){
+            auto intro=new QHBoxLayout;
+            intro->setContentsMargins(8,0,8,6);
+            intro->addWidget(new lake::IconLabel(lake::icon(icon),24));
+            auto label=new QLabel(detail);
+            label->setTextFormat(Qt::PlainText);
+            label->setWordWrap(true);
+            intro->addWidget(label,1);
+            box->addLayout(intro);
+        }
+        auto body=new QFrame;
+        body->setObjectName("moduleBody");
+        box->addWidget(body,1);
+        auto bodyLayout=new QVBoxLayout(body);
+        bodyLayout->setContentsMargins(10,8,10,8);
+        appearance();
+        auto cfg=KCModuleLoader::loadModule(data,body);
         if(!cfg || !cfg->widget()) { clear(); return false; }
         if(!cfg->parent())cfg->setParent(page);
         module=cfg;
-        box->addWidget(cfg->widget(),1);
+        bodyLayout->addWidget(cfg->widget(),1);
         auto buttons=new QDialogButtonBox(QDialogButtonBox::RestoreDefaults|QDialogButtonBox::Reset|QDialogButtonBox::Apply);
         auto apply=buttons->button(QDialogButtonBox::Apply);
         auto reset=buttons->button(QDialogButtonBox::Reset);
