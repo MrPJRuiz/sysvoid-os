@@ -13,7 +13,7 @@ const QUrl home("sysvoid:/home"), root("file:///"), bin("trash:/");
 static QUrl user(){return QUrl::fromLocalFile(QDir::homePath());}
 static QString title(QUrl u){
     if(u==home) return "Home";
-    if(u==root) return "This computer";
+    if(u==root) return "My Computer";
     if(u==bin) return "Recycle Bin";
     return u.fileName().isEmpty()?u.toDisplayString():u.fileName();
 }
@@ -203,7 +203,7 @@ class Page : public QWidget {
             ++i;
             connect(card,&QPushButton::clicked,this,[this,url]{go(url);});
         }
-        add("This computer","computer",root);
+        add("My Computer","computer",root);
         add("Recycle Bin","user-trash",bin);
         auto volumes=new QFutureWatcher<QList<QStorageInfo>>(this);
         connect(volumes,&QFutureWatcher<QList<QStorageInfo>>::finished,this,[volumes,add]{

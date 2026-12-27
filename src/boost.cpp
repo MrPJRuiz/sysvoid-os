@@ -11,6 +11,33 @@ QDBusMessage call(QDBusConnection bus,QString name,QString path,QString iface,QS
     m.setArguments(args);
     return bus.call(m,QDBus::Block,1200);
 }
+// Ask the user manager to put this launcher and its future children in
+// their own scope. Never change the priority of the Steam client itself.
+void gameScope(const QDBusConnection &bus) {
+    using Property=QPair<QString,QDBusVariant>;
+    using Properties=QList<Property>;
+    using Auxiliary=QPair<QString,Properties>;
+    using Units=QList<Auxiliary>;
+    qDBusRegisterMetaType<Property>();
+    qDBusRegisterMetaType<Properties>();
+    qDBusRegisterMetaType<Auxiliary>();
+    qDBusRegisterMetaType<Units>();
+    const uint pid=getpid();
+    Properties props{
+        {"PIDs",QDBusVariant(QVariant::fromValue(QList<uint>{pid}))},
+        {"Slice",QDBusVariant("app.slice")},
+        {"CPUWeight",QDBusVariant(QVariant::fromValue(qulonglong(300)))},
+        {"IOWeight",QDBusVariant(QVariant::fromValue(qulonglong(200)))}
+    };
+    auto request=QDBusMessage::createMethodCall("org.freedesktop.systemd1","/org/freedesktop/systemd1",
+                                               "org.freedesktop.systemd1.Manager","StartTransientUnit");
+    request.setAutoStartService(false);
+    request << QString("app-sysvoid-game-%1.scope").arg(pid) << QString("fail")
+            << QVariant::fromValue(props) << QVariant::fromValue(Units{});
+    const auto reply=bus.call(request,QDBus::Block,500);
+    if(reply.type()==QDBusMessage::ErrorMessage)
+        qWarning()<<"Game scope unavailable, continuing with GameMode:"<<reply.errorName();
+}
 int ctl(QStringList args) {
     QProcess p;
     p.start("/usr/bin/systemctl",QStringList{"--user"}+args);
@@ -110,6 +137,7 @@ int main(int argc,char **argv) {
     }
     const bool battery=boost::onBattery();
     const auto plan=boost::Plan(settings,battery);
+    if (plan.gamemode && bus.isConnected()) gameScope(bus);
     if (plan.profile==boost::Competitive) {
         qputenv("__GL_MaxFramesAllowed","1");
         qputenv("MESA_VK_WSI_PRESENT_MODE","mailbox");

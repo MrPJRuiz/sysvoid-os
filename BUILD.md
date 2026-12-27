@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 32
+# Build and test sysVoid OS Beta 33
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,10 +8,12 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.32-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.33-amd64.iso.sha256
 ```
 
-Beta 32 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 33 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+
+The performance stage runs after store integration. It installs the user indexing slice, the deferred startup target, the Software Store notifier launcher and the ZRAM sizing rule. The new desktop layout lives in build/theme.sh. To test it, use a new profile with no saved Plasma positions. See [Beta 33](docs/beta33.md) for the runtime checks.
 
 The responsiveness stage changes new users’ Plasma animation speed and keeps the CUPS socket, pending-job trigger and printer target enabled. The corresponding offline test checks those triggers and exercises the Steam helper with a temporary user profile, including two atomic settings replacements.
 

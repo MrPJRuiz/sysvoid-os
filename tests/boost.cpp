@@ -1,8 +1,18 @@
+#include "../src/responsiveness.h"
 #include "../src/boost.h"
 #include "../src/display.h"
 #define REQUIRE(x) do{if (!(x)) qFatal("Failed line %d",__LINE__);}while(false)
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
+    responsive::Load load{8192,4096,0,0,0};
+    REQUIRE(load.warmMiB(false,false)==12);
+    REQUIRE(!load.warmMiB(true,false) && !load.warmMiB(false,true));
+    load.totalMiB=4096; REQUIRE(!load.warmMiB(false,false));
+    load.totalMiB=16384; load.freeMiB=8192; REQUIRE(load.warmMiB(false,false)==24);
+    load.freeMiB=1800; REQUIRE(!load.warmMiB(false,false));
+    load.freeMiB=8100; load.memory=1; REQUIRE(!load.warmMiB(false,false));
+    load.memory=0; load.io=5; REQUIRE(!load.warmMiB(false,false));
+    load.io=0; load.cpu=-1; REQUIRE(!load.warmMiB(false,false));
     QTemporaryDir dir;
     QSettings s(dir.filePath("gaming.ini"),QSettings::IniFormat);
     auto defaults=boost::Plan(s,false);

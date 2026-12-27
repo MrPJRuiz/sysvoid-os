@@ -37,7 +37,7 @@ entry usr/share/applications/sysvoid-guide.desktop "sysVoid OS Guide" sysvoid-st
 mkdir -p etc/skel/.config/gtk-3.0
 printf '[Settings]\ngtk-theme-name=Breeze\n' >etc/skel/.config/gtk-3.0/settings.ini
 mkdir -p etc/skel/Desktop
-entry etc/skel/Desktop/01-computer.desktop "This computer" sysvoid-computer "sysvoid-files /"
+entry etc/skel/Desktop/01-computer.desktop "My Computer" sysvoid-computer "sysvoid-files /"
 entry etc/skel/Desktop/02-home.desktop "Home" user-home "sysvoid-files"
 echo '[Desktop Entry]
 Type=Application
@@ -72,7 +72,12 @@ for (const board of desktops()) {
     board.currentConfigGroup = ["General"];
     board.writeConfig("arrangement", 1);
     board.writeConfig("iconSize", 3);
-    board.writeConfig("sortMode", 0);
+    // Seed one movable column. Plasma adapts the last layout to other screen sizes.
+    board.writeConfig("sortMode", -1);
+    const cells = ["1", "5", "desktop:/01-computer.desktop", "0", "0", "desktop:/02-home.desktop", "0", "1",
+        "desktop:/03-trash.desktop", "0", "2", "desktop:/05-guide.desktop", "0", "3", "desktop:/04-install.desktop", "0", "4"];
+    board.writeConfig("lastResolution", "1920x1080");
+    board.writeConfig("positions", JSON.stringify({"1920x1080": cells}));
     // Initialize the same scene before the session service takes over.
     const hour = new Date().getHours();
     const scene = hour < 5 || hour >= 19 ? "night" : hour < 7 ? "dawn" : hour < 17 ? "day" : "sunset";

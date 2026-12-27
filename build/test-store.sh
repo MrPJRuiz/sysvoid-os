@@ -13,7 +13,8 @@ test "$(offline xdg-mime query default application/vnd.flatpak.ref)" = org.kde.d
 offline desktop-file-validate /usr/share/applications/sysvoid-appimage.desktop
 grep -Fxq 'Name=Software Store' root/usr/local/share/applications/org.kde.discover.desktop
 test -x root/usr/local/libexec/DiscoverNotifier
-grep -q '^Exec=/usr/local/libexec/DiscoverNotifier ' root/etc/xdg/autostart/org.kde.discover.notifier.desktop
+test -x root/usr/libexec/sysvoid-notifier-start
+grep -q "^Exec=/usr/libexec/sysvoid-notifier-start " root/etc/xdg/autostart/org.kde.discover.notifier.desktop
 offline /usr/local/bin/plasma-discover --help | grep -F 'Find, install and update apps'
 backends=$(offline dbus-run-session /usr/local/bin/plasma-discover --listbackends 2>&1)
 grep -Fq 'packagekit-backend' <<<"$backends"

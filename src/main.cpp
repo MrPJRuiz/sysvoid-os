@@ -1,3 +1,4 @@
+#include "responsiveness.h"
 #include "changes.h"
 #include "enrollment.h"
 #include "theme.h"
@@ -11,6 +12,63 @@ namespace {
 QString readText(QString file) {
     QFile f(file);
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed() : QString();
+}
+// Use KDE's existing Wayland idle monitor. Do not start a second input
+// monitor or change the user's own pause/enable setting.
+class IndexBudget final: public QObject {
+    Q_OBJECT
+    QProcess update;
+    bool idle=false;
+    int last=0;
+    void adjust() {
+        if(update.state()!=QProcess::NotRunning) return;
+        const auto bus=QDBusConnection::sessionBus();
+        if(!bus.interface() || !bus.interface()->isServiceRegistered("org.kde.baloo").value()) return;
+        const bool gaming=bus.interface()->isServiceRegistered("org.sysvoid.GameBoost").value();
+        const int budget=idle && !gaming && responsive::sample().quiet()?80:15;
+        if(last==budget) return;
+        last=budget;
+        update.start("/usr/bin/systemctl",{"--user","set-property","--runtime",
+                     "background-sysvoidindex.slice",QString("CPUQuota=%1%").arg(budget)});
+    }
+public:
+    explicit IndexBudget(QObject *parent):QObject(parent) {
+        auto bus=QDBusConnection::sessionBus();
+        bus.connect("org.kde.baloo_idle_monitor","/","org.freedesktop.DBus.Properties",
+                    "PropertiesChanged",this,SLOT(changed(QString,QVariantMap,QStringList)));
+        auto games=new QDBusServiceWatcher("org.sysvoid.GameBoost",bus,
+            QDBusServiceWatcher::WatchForOwnerChange,this);
+        connect(games,&QDBusServiceWatcher::serviceOwnerChanged,this,[this]{adjust();});
+        connect(&update,&QProcess::finished,this,[this](int code){
+            if(code) last=0;
+            else adjust();
+        });
+        // Search can activate Baloo early. Otherwise start once the desktop
+        // has settled, keeping the existing condition for disabled indexing.
+        auto start=new QTimer(this);
+        start->setTimerType(Qt::VeryCoarseTimer);
+        connect(start,&QTimer::timeout,this,[this,start,bus]{
+            if(!bus.interface() || bus.interface()->isServiceRegistered("org.sysvoid.GameBoost").value()) return;
+            if(!bus.interface()->isServiceRegistered("org.kde.baloo").value())
+                QProcess::startDetached("/usr/bin/systemctl",{"--user","start","sysvoid-idle.target"});
+            adjust();
+            start->deleteLater();
+        });
+        start->start(75000);
+    }
+private slots:
+    void changed(const QString &,const QVariantMap &values,const QStringList &) {
+        if(!values.contains("idle")) return;
+        idle=values.value("idle").toBool();
+        adjust();
+    }
+};
+void scheduleBackground(QCoreApplication &app) {
+    new IndexBudget(&app);
+    QTimer::singleShot(35000,&app,[]{
+        if(responsive::sample().warmMiB(false,false))
+            QProcess::startDetached("/usr/libexec/sysvoid-warm",{});
+    });
 }
 void syncBin() {
     const QString path = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation)+"/03-trash.desktop";
@@ -104,6 +162,7 @@ int main(int argc, char **argv) {
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });
         // The first-login installer can add Steam after the desktop starts.
+        scheduleBackground(app);
         auto games=new QFileSystemWatcher(&app);
         games->addPath("/usr/games");
         auto startSteamSync=[games]{
@@ -283,3 +342,5 @@ int main(int argc, char **argv) {
     search->setFocus();
     return app.exec();
 }
+
+#include "main.moc"
