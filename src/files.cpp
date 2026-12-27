@@ -1,3 +1,5 @@
+#include "changes.h"
+#include <QtConcurrent>
 #include "theme.h"
 #include <KDirOperator>
 #include <KFileItem>
@@ -48,18 +50,45 @@ class Page : public QWidget {
         prefs.setValue("recent",paths.mid(0,30));
     }
     static QString itemCount(int n){return n==1 ? "1 item" : QString("%1 items").arg(n);}
+    void filterRecent(){
+        int shown=0;
+        const auto text=search->text();
+        for(int i=0;i<recent->topLevelItemCount();++i){
+            auto row=recent->topLevelItem(i);
+            const bool match=row->text(0).contains(text,Qt::CaseInsensitive);
+            row->setHidden(!match);
+            if(match) ++shown;
+        }
+        count->setText(shown==1 ? "1 recent file" : QString("%1 recent files").arg(shown));
+    }
+    int recentRequest=0;
     void showRecent(){
         recent->clear();
-        QFileIconProvider provider;
-        for(auto path:QSettings("sysvoid-os","files").value("recent").toStringList()){
-            QFileInfo f(path);
-            if(!f.isFile() || !f.fileName().contains(search->text(),Qt::CaseInsensitive)) continue;
-            auto line=new QTreeWidgetItem(recent,{f.fileName(),QLocale().toString(f.lastModified(),QLocale::ShortFormat),
-                                                  f.absolutePath(),QLocale().formattedDataSize(f.size())});
-            line->setIcon(0,provider.icon(f));
-            line->setData(0,Qt::UserRole,QUrl::fromLocalFile(path));
-        }
-        count->setText(recent->topLevelItemCount()==1 ? "1 recent file" : QString("%1 recent files").arg(recent->topLevelItemCount()));
+        const int request=++recentRequest;
+        const auto paths=QSettings("sysvoid-os","files").value("recent").toStringList();
+        if(paths.isEmpty()){filterRecent();return;}
+        count->setText("Loading recent files…");
+        auto watch=new QFutureWatcher<QList<QFileInfo>>(this);
+        connect(watch,&QFutureWatcher<QList<QFileInfo>>::finished,this,[this,request,watch]{
+            watch->deleteLater();
+            if(request!=recentRequest || current()!=home) return;
+            QFileIconProvider provider;
+            for(const auto &f:watch->result()){
+                auto line=new QTreeWidgetItem(recent,{f.fileName(),QLocale().toString(f.lastModified(),QLocale::ShortFormat),
+                                                      f.absolutePath(),QLocale().formattedDataSize(f.size())});
+                line->setIcon(0,provider.icon(f));
+                line->setData(0,Qt::UserRole,QUrl::fromLocalFile(f.filePath()));
+            }
+            filterRecent();
+        });
+        watch->setFuture(QtConcurrent::run([paths]{
+            QList<QFileInfo> entries;
+            for(const auto &path:paths){
+                QFileInfo file(path);
+                if(file.isFile()) entries.append(file);
+            }
+            return entries;
+        }));
     }
     void go(QUrl u,bool remember=true){
         u=u.adjusted(QUrl::NormalizePathSegments|QUrl::StripTrailingSlash);
@@ -131,7 +160,7 @@ class Page : public QWidget {
         }
     }
     void setupHome(){
-        auto add=[&](QString name,QString icon,QUrl url){
+        auto add=[this](QString name,QString icon,QUrl url){
             auto item=new QListWidgetItem(QIcon::fromTheme(icon),name,rail);
             item->setData(Qt::UserRole,url);
         };
@@ -176,11 +205,16 @@ class Page : public QWidget {
         }
         add("This computer","computer",root);
         add("Recycle Bin","user-trash",bin);
-        for(auto disk:QStorageInfo::mountedVolumes()){
-            auto path=disk.rootPath();
-            if(disk.isReady() && (path.startsWith("/media/") || path.startsWith("/run/media/") || path.startsWith("/mnt/")))
-                add(disk.displayName(),"drive-harddisk",QUrl::fromLocalFile(path));
-        }
+        auto volumes=new QFutureWatcher<QList<QStorageInfo>>(this);
+        connect(volumes,&QFutureWatcher<QList<QStorageInfo>>::finished,this,[volumes,add]{
+            volumes->deleteLater();
+            for(const auto &disk:volumes->result()){
+                auto path=disk.rootPath();
+                if(disk.isReady() && (path.startsWith("/media/") || path.startsWith("/run/media/") || path.startsWith("/mnt/")))
+                    add(disk.displayName(),"drive-harddisk",QUrl::fromLocalFile(path));
+            }
+        });
+        volumes->setFuture(QtConcurrent::run([]{return QStorageInfo::mountedVolumes();}));
         connect(rail,&QListWidget::itemClicked,this,&Page::choosePlace);
         connect(rail,&QListWidget::itemActivated,this,&Page::choosePlace);
         layout->addWidget(new QLabel("Recent files"));
@@ -268,7 +302,7 @@ public:
         nav->addWidget(search);
         connect(search,&QLineEdit::textChanged,this,[this](QString text){
             if(syncing) return;
-            if(current()==home){showRecent();return;}
+            if(current()==home){filterRecent();return;}
             dir->setNameFilter(text.isEmpty()?QString():"*"+text+"*");
             dir->updateDir();
         });
@@ -387,9 +421,7 @@ int main(int argc,char **argv){
     for(auto path:args) new Page(&tabs,QUrl::fromUserInput(path,QDir::currentPath(),QUrl::AssumeLocalFile));
     tabs.resize(1040,660);
     tabs.show();
-    QTimer timer;
     bool dark=lake::dark();
-    QObject::connect(&timer,&QTimer::timeout,[&]{if(dark!=lake::dark()){dark=!dark;style();}});
-    timer.start(2500);
+    changes::appearance(&tabs,[&]{if(dark!=lake::dark()){dark=!dark;style();}});
     return app.exec();
 }

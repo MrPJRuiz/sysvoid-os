@@ -27,7 +27,7 @@ target_link_libraries(sysvoid-welcome PRIVATE Qt6::DBus)
 add_test(NAME storage-policy COMMAND sysvoid-setup --test)
 
 find_package(KF6KIO REQUIRED)
-target_link_libraries(sysvoid-files PRIVATE KF6::KIOFileWidgets KF6::KIOWidgets)
+target_link_libraries(sysvoid-files PRIVATE Qt6::Concurrent KF6::KIOFileWidgets KF6::KIOWidgets)
 target_compile_options(sysvoid-files PRIVATE -Wall -Wextra)
 
 find_package(Qt6 REQUIRED COMPONENTS Network)

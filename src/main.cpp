@@ -1,3 +1,4 @@
+#include "changes.h"
 #include "enrollment.h"
 #include "theme.h"
 #include <QtDBus>
@@ -78,17 +79,13 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    QApplication app(argc,argv);
-    app.setOrganizationName("sysvoid-os");
-    app.setApplicationName("sysvoid-os");
-    app.setApplicationDisplayName("sysVoid OS");
-    auto icon = lake::icon;
     const bool live = QFile::exists("/run/live/medium/live/filesystem.squashfs");
-    auto install = [live] { if (live) launch("sysvoid-setup"); };
-    if (app.arguments().contains("--install")) { install(); return 0; }
-    if (app.arguments().contains("--session")) {
+    if (argc==2 && QString(argv[1])=="--session") {
+        // The desktop coordinator doesn't own any widgets or windows.
+        QCoreApplication app(argc,argv);
+        app.setOrganizationName("sysvoid-os");
+        app.setApplicationName("sysvoid-os");
         if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Session")) return 0;
-        app.setQuitOnLastWindowClosed(false);
         QTimer::singleShot(6000,&app,[]{
             const QSettings prefs("sysvoid-os","gaming");
             if (prefs.value("fastDisplay",false).toBool()) QProcess::startDetached("sysvoid-refresh",{"--auto"});
@@ -106,16 +103,37 @@ int main(int argc, char **argv) {
         });
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });
-        QProcess::startDetached("/usr/libexec/sysvoid-steam",{});
-        QTimer clock;
-        QObject::connect(&clock,&QTimer::timeout,applyScene);
-        clock.start(2000);
+        // The first-login installer can add Steam after the desktop starts.
+        auto games=new QFileSystemWatcher(&app);
+        games->addPath("/usr/games");
+        auto startSteamSync=[games]{
+            if(!QFileInfo("/usr/games/steam").isExecutable() &&
+               !QFile::exists(QDir::homePath()+"/.steam/root/config/loginusers.vdf") &&
+               !QFile::exists(QDir::homePath()+"/.steam/steam/config/loginusers.vdf") &&
+               !QFile::exists(QDir::homePath()+"/.local/share/Steam/config/loginusers.vdf") &&
+               !QFile::exists(QDir::homePath()+"/.steam/debian-installation/config/loginusers.vdf")) return;
+            if(QProcess::startDetached("/usr/libexec/sysvoid-steam",{})) games->deleteLater();
+        };
+        QObject::connect(games,&QFileSystemWatcher::directoryChanged,games,startSteamSync);
+        QTimer::singleShot(900,games,startSteamSync);
+        changes::appearance(&app,applyScene);
+        changes::observe(&app,QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)+"/trashrc",syncBin);
         QTimer::singleShot(1500,applyScene);
         QTimer::singleShot(6000,applyScene);
         if (live && readText("/proc/cmdline").split(' ').contains("sysvoid.install"))
-            QTimer::singleShot(1600,install);
+            QTimer::singleShot(1600,&app,[]{
+                if(!QProcess::startDetached("sysvoid-setup",{}))
+                    QProcess::startDetached("notify-send",{"sysVoid OS","Could not start the installer."});
+            });
         return app.exec();
     }
+    QApplication app(argc,argv);
+    app.setOrganizationName("sysvoid-os");
+    app.setApplicationName("sysvoid-os");
+    app.setApplicationDisplayName("sysVoid OS");
+    auto icon = lake::icon;
+    auto install = [live] { if (live) launch("sysvoid-setup"); };
+    if (app.arguments().contains("--install")) { install(); return 0; }
     if (app.arguments().contains("--guide")) {
         QMessageBox::information(nullptr,"sysVoid OS Guide",
             "Open Start to search applications. Use Settings for personalisation and Windows Mode for virtualisation.\n\n"
@@ -206,6 +224,8 @@ int main(int argc, char **argv) {
         {"Photos","photos","gwenview"},{"Terminal","terminal","konsole"}
     };
     QList<Entry> apps;
+    QStringList homeEntries;
+    bool indexed=false;
     bool all = false;
     auto fill = [&] {
         const QString q = search->text().trimmed();
@@ -232,7 +252,11 @@ int main(int argc, char **argv) {
             if (q.isEmpty() || e.name.contains(q,Qt::CaseInsensitive)) append(e);
         if (!q.isEmpty()) {
             QDir folder(home);
-            for (const auto &file : folder.entryList(QDir::AllEntries | QDir::NoDotAndDotDot))
+            if(!indexed){
+                homeEntries=folder.entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
+                indexed=true;
+            }
+            for (const auto &file : std::as_const(homeEntries))
                 if (file.contains(q,Qt::CaseInsensitive))
                     append({file,"folder","xdg-open",{folder.absoluteFilePath(file)}});
         }

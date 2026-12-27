@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd /build
-name=sysvoid-os-0.5.0-beta.31-amd64.iso
+name=sysvoid-os-0.5.0-beta.32-amd64.iso
 mkdir -p /work/out
 digest=$(sha256sum preview.iso | cut -d' ' -f1)
 # Resume interrupted transfers across the builder/host filesystem boundary.

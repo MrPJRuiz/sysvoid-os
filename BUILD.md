@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 31
+# Build and test sysVoid OS Beta 32
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,10 +8,12 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.31-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.32-amd64.iso.sha256
 ```
 
-Beta 31 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 32 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+
+The responsiveness stage changes new users’ Plasma animation speed and keeps the CUPS socket, pending-job trigger and printer target enabled. The corresponding offline test checks those triggers and exercises the Steam helper with a temporary user profile, including two atomic settings replacements.
 
 The display stage resamples the four approved source PNGs onto centered 3840 × 2160 canvases with Lanczos filtering. Run this stage after CMake installation so the packaged images replace the lower-resolution source copies. The display test uses Qt inside the staged root to render both icon sets at five device scale factors and all four scenes at five aspect and resolution combinations.
 

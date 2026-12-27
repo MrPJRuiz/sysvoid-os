@@ -1,3 +1,4 @@
+#include "changes.h"
 #include "performance.h"
 #include "gaming.h"
 #include "theme.h"
@@ -60,7 +61,49 @@ static void addGamingControls(QVBoxLayout *rows) {
     compatibility->setWordWrap(true);
     compatibility->setStyleSheet("font-size:13px");
     steam->addWidget(compatibility,3,1,1,2);
+    struct Library { bool proton=false; QList<QPair<QString,QString>> titles; };
+    auto scan=[]{
+        Library result;
+        auto home=QDir::homePath();
+        bool hasProton=false;
+        for (auto base:{"/.steam/steam","/.steam/root","/.steam/debian-installation","/.local/share/Steam"})
+            hasProton |= QFileInfo(home+base+"/compatibilitytools.d/GE-Proton11-20-x86_64/proton").isExecutable();
+        result.proton=hasProton;
+        QSet<QString> ids;
+        const QRegularExpression manifest(R"(^appmanifest_([0-9]+)\.acf$)");
+        const QRegularExpression title(R"rx("name"\s+"([^"]+)")rx");
+        QSet<QString> scanned;
+        for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.steam/debian-installation","/.var/app/com.valvesoftware.Steam/data/Steam"}){
+            QDir folder(home+prefix+"/steamapps");
+            auto path=folder.canonicalPath();
+            if(path.isEmpty() || scanned.contains(path)) continue;
+            scanned.insert(path);
+            for (auto file:folder.entryList({"appmanifest_*.acf"},QDir::Files)){
+                auto id=manifest.match(file).captured(1);
+                if (id.isEmpty() || ids.contains(id)) continue;
+                auto name=title.match(sysvoid::read(folder.filePath(file))).captured(1);
+                if (name.isEmpty() || name.startsWith("Steam Linux Runtime",Qt::CaseInsensitive)
+                    || name.startsWith("Proton ",Qt::CaseInsensitive)) continue;
+                ids.insert(id);
+                result.titles.append({name,id});
+            }
+        }
+        return result;
+    };
+    auto watch=new QFutureWatcher<Library>(games);
+    watch->setProperty("loaded",false);
     auto refresh=[=]{
+        if(!watch->isRunning()) watch->setFuture(QtConcurrent::run(scan));
+    };
+    compatibility->hide();
+    games->hide();
+    play->hide();
+    open->setVisible(QFileInfo("/usr/games/steam").isExecutable());
+    description->setText("Checking your Steam library…");
+    QObject::connect(watch,&QFutureWatcher<Library>::finished,games,[=]{
+        const auto result=watch->result();
+        watch->setProperty("loaded",true);
+        compatibility->setVisible(result.proton);
         bool installed=QFileInfo("/usr/games/steam").isExecutable();
         open->setVisible(installed);
         setup->setObjectName(installed?"setup":"go");
@@ -68,41 +111,23 @@ static void addGamingControls(QVBoxLayout *rows) {
         setup->style()->polish(setup);
         auto selected=games->currentData();
         games->clear();
-        auto home=QDir::homePath();
-        bool hasProton=false;
-        for (auto base:{"/.steam/steam","/.steam/root","/.steam/debian-installation","/.local/share/Steam"})
-            hasProton |= QFileInfo(home+base+"/compatibilitytools.d/GE-Proton11-20-x86_64/proton").isExecutable();
-        compatibility->setVisible(hasProton);
-        QSet<QString> ids;
-        for (auto prefix:{"/.local/share/Steam","/.steam/steam","/.steam/debian-installation","/.var/app/com.valvesoftware.Steam/data/Steam"}){
-            QDir folder(home+prefix+"/steamapps");
-            for (auto file:folder.entryList({"appmanifest_*.acf"},QDir::Files)){
-                auto id=QRegularExpression("^appmanifest_([0-9]+)\\.acf$").match(file).captured(1);
-                if (id.isEmpty() || ids.contains(id)) continue;
-                auto name=QRegularExpression("\"name\"\\s+\"([^\"]+)\"").match(sysvoid::read(folder.filePath(file))).captured(1);
-                if (name.isEmpty() || name.startsWith("Steam Linux Runtime",Qt::CaseInsensitive)
-                    || name.startsWith("Proton ",Qt::CaseInsensitive)) continue;
-                ids.insert(id);
-                games->addItem(name,id);
-            }
-        }
+        for(const auto &[name,id]:result.titles) games->addItem(name,id);
         if (selected.isValid()) games->setCurrentIndex(qMax(0,games->findData(selected)));
-        games->setVisible(!ids.isEmpty());
-        play->setVisible(!ids.isEmpty());
-        description->setText(!ids.isEmpty()?"Choose a game from your Steam library.":
+        games->setVisible(!result.titles.isEmpty());
+        play->setVisible(!result.titles.isEmpty());
+        description->setText(!result.titles.isEmpty()?"Choose a game from your Steam library.":
             installed?"Open Steam to install your first game. Your games will appear here.":
             "Gaming Setup includes Steam, GE-Proton, 32-bit libraries and Easy Anti-Cheat for supported games.");
-    };
+    });
     refresh();
-    QObject::connect(qApp,&QGuiApplication::applicationStateChanged,games,[refresh](Qt::ApplicationState state){
-        if (state==Qt::ApplicationActive) refresh();
+    QObject::connect(qApp,&QGuiApplication::applicationStateChanged,games,[refresh,watch](Qt::ApplicationState state){
+        if (state==Qt::ApplicationActive && watch->property("loaded").toBool()) refresh();
     });
 
     auto performance=card("pref-trophy","sysVoid GameBoost");
     auto mode=new QCheckBox("Enable GameBoost for Steam games");
     auto hud=new QCheckBox("Show FPS and system stats with MangoHud");
-    auto status=sysvoid::probe("/usr/bin/gamemoded",{"-s"});
-    if (!status.isEmpty()) mode->setToolTip(status);
+    mode->setToolTip("Apply GameBoost automatically when a Steam game starts.");
     performance->addWidget(mode,2,1,1,2);
     performance->addWidget(hud,3,1,1,2);
     auto hint=new QLabel;
@@ -118,9 +143,8 @@ static void addGamingControls(QVBoxLayout *rows) {
         QSettings settings("sysvoid-os","gaming");
         hint->setText(settings.value("status","Applies to the last Steam account used on this PC. Exit Steam to apply changes.").toString());
     };
-    auto timer=new QTimer(hint);
-    QObject::connect(timer,&QTimer::timeout,hint,showStatus);
-    timer->start(1200);
+    QDir().mkpath(QFileInfo(prefs.fileName()).absolutePath());
+    changes::observe(hint,prefs.fileName(),showStatus);
     showStatus();
     auto changed=[=]{
         QSettings settings("sysvoid-os","gaming");
@@ -186,13 +210,16 @@ int main(int argc,char **argv) {
     auto scroll=new QScrollArea;
     scroll->setWidgetResizable(true);
     pane->addWidget(scroll);
-    QString gpu;
-    for (auto card:sysvoid::adapters()) gpu+=card.name+"  ·  "+card.driver+"\n";
-    auto sb=sysvoid::secureBoot();
-
+    QString gpu="Detecting graphics…";
+    QString sb="Checking…";
+    using Hardware=QPair<QString,QString>;
+    QFutureWatcher<Hardware> hardware;
+    auto formatRow=[](QString title,QString detail){
+        return title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+detail.toHtmlEscaped()+"</span>";
+    };
     auto system=QSysInfo::machineHostName()+"  ·  Linux "+QSysInfo::kernelVersion();
     auto channel=sysvoid::read("/etc/sysvoid-os/channel");
-    const auto pages=settingsPages(system,gpu.trimmed(),sb,channel);
+    auto pages=settingsPages(system,gpu.trimmed(),sb,channel);
     QHash<QString,int> ids;
     for(int i=0;i<pages.size();++i) {
         const auto &p=pages[i];
@@ -343,7 +370,7 @@ int main(int argc,char **argv) {
                     auto reduced=new QCheckBox("Reduce motion");
                     reduced->setChecked(sysvoid::probe("/usr/bin/kreadconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--default","1"}).toDouble()==0);
                     QObject::connect(reduced,&QCheckBox::toggled,reduced,[](bool on){
-                        QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--notify",on?"0":"1"});
+                        QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--notify",on?"0":"0.5"});
                     });
                     effects->addWidget(reduced);
                     effects->addWidget(performance::action("System sounds","systemsettings",{"kcm_soundtheme"}));
@@ -357,7 +384,8 @@ int main(int argc,char **argv) {
                 line->setSpacing(15);
                 auto image=new lake::IconLabel(lake::icon(r.icon),32);
                 line->addWidget(image);
-                auto desc=new QLabel(r.title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+r.detail.toHtmlEscaped()+"</span>");
+                auto desc=new QLabel(formatRow(r.title,r.detail));
+                if(r.action=="graphics" || r.action=="secure") desc->setObjectName(r.icon);
                 desc->setWordWrap(true);
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
@@ -409,10 +437,9 @@ int main(int argc,char **argv) {
     int initial=app.arguments().contains("--hardware")?ids.value("Hardware Center"):
         app.arguments().contains("--gaming")?ids.value("Gaming"):0;
     open(initial,false);
-    QTimer poll;
     QString current=lake::name();
     int mode=lake::choice();
-    QObject::connect(&poll,&QTimer::timeout,&window,[&]{
+    changes::appearance(&window,[&]{
         if (current==lake::name() && mode==lake::choice()) return;
         mode=lake::choice();
         current=lake::name();
@@ -422,7 +449,25 @@ int main(int argc,char **argv) {
         avatar->setIcon(lake::icon("start"));
         render();
     });
-    poll.start(1000);
+    QObject::connect(&hardware,&QFutureWatcher<Hardware>::finished,&window,[&]{
+        const auto result=hardware.result();
+        gpu=result.first;
+        sb=result.second;
+        for(auto &page:pages) for(auto &row:page.rows){
+            if(row.action=="graphics") row.detail=gpu;
+            else if(row.action=="secure") row.detail="Firmware status: "+sb+"  ·  View machine owner key status";
+            else continue;
+            if(auto label=scroll->widget()->findChild<QLabel *>(row.icon))
+                label->setText(formatRow(row.title,row.detail));
+        }
+    });
     window.showMaximized();
+    QTimer::singleShot(0,&window,[&]{
+        hardware.setFuture(QtConcurrent::run([]{
+            QStringList names;
+            for(const auto &card:sysvoid::adapters()) names << card.name+"  ·  "+card.driver;
+            return Hardware{names.isEmpty()?QString("Check graphics adapters"):names.join("  ·  "),sysvoid::secureBoot()};
+        }));
+    });
     return app.exec();
 }

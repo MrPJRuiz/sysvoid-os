@@ -1,4 +1,5 @@
 #include "gaming.h"
+#include "changes.h"
 #include <QtCore>
 #include <unistd.h>
 
@@ -92,12 +93,19 @@ QByteArray readFile(QString path) {
 }
 
 bool running() {
+    // Recheck a known Steam process cheaply. Never infer that Steam has
+    // exited from a stale PID alone, especially before a config write.
+    static QString lastPid;
+    auto steam=[](const QString &pid){
+        QFile comm("/proc/"+pid+"/comm");
+        return QFileInfo(comm).ownerId()==getuid() && comm.open(QIODevice::ReadOnly)
+            && comm.readLine().trimmed()=="steam";
+    };
+    if (!lastPid.isEmpty() && steam(lastPid)) return true;
+    lastPid.clear();
     QDir proc("/proc");
-    for (auto pid:proc.entryList(QDir::Dirs|QDir::NoDotAndDotDot)) {
-        if (!pid[0].isDigit()) continue;
-        QFile comm(proc.filePath(pid+"/comm"));
-        if (QFileInfo(comm).ownerId()==getuid() && comm.open(QIODevice::ReadOnly)
-            && comm.readLine().trimmed()=="steam") return true;
+    for (const auto &pid:proc.entryList({"[0-9]*"},QDir::Dirs,QDir::Unsorted)) {
+        if (steam(pid)) { lastPid=pid; return true; }
     }
     return false;
 }
@@ -279,33 +287,54 @@ int main(int argc,char **argv) {
     QLockFile lock(prefs.fileName()+".steam-watch");
     if (!lock.tryLock()) return 0;
     QString last;
-    bool pending=true;
+    bool pending=true, hadAccount=false;
+    QTimer timer;
+    timer.setSingleShot(true);
+    QFileSystemWatcher files;
+    QTimer changed;
+    changed.setSingleShot(true);
+    // The client creates/removes steam.pid in ~/.steam on start and exit.
+    // The periodic check also covers installations without notifications.
+    QObject::connect(&files,&QFileSystemWatcher::directoryChanged,&changed,[&]{changed.start(250);});
     auto tick=[&]{
+        timer.start(30000);
+        const QString steamDir=QDir::homePath()+"/.steam";
+        if(files.directories().isEmpty() && QFileInfo(steamDir).isDir()) files.addPath(steamDir);
         prefs.sync();
         QString revision=prefs.value("revision").toString();
         if (revision!=last) { pending=true; last=revision; }
         const GamingOptions options(prefs);
         if (!pending && !options.mode && !options.hud) return;
-        if (running()) {
-            if (pending) prefs.setValue("status","Saved. Exit Steam fully to apply changes before the next launch.");
-            pending=true;
-            return;
-        }
-        if (!pending) return;
         QString root;
         for (auto suffix:{"/.steam/root","/.steam/steam","/.steam/debian-installation","/.local/share/Steam"}) {
             root=QDir::homePath()+suffix;
             if (QFileInfo::exists(root+"/config/loginusers.vdf")) break;
         }
+        const bool accountFound=QFileInfo::exists(root+"/config/loginusers.vdf");
+        if (accountFound && !hadAccount) pending=true;
+        hadAccount=accountFound;
+        if (!pending && !accountFound) return;
+        if (accountFound && running()) {
+            timer.start(2500);
+            const QString message="Saved. Exit Steam fully to apply changes before the next launch.";
+            if (prefs.value("status")!=message) prefs.setValue("status",message);
+            pending=true;
+            return;
+        }
+        if (!pending) return;
         auto msg=syncGames(root,options.mode,options.hud);
         prefs.sync();
         if (last==prefs.value("revision").toString()) prefs.setValue("status",msg);
         pending=false;
     };
-    QTimer timer;
-    QObject::connect(&timer,&QTimer::timeout,tick);
-    timer.start(2500);
+    QObject::connect(&timer,&QTimer::timeout,&app,tick);
+    QObject::connect(&changed,&QTimer::timeout,&app,tick);
+    changes::observe(&app,prefs.fileName(),[&]{
+        prefs.sync();
+        if(last!=prefs.value("revision").toString()) tick();
+    });
     tick();
+    if(!hadAccount && !QFileInfo("/usr/games/steam").isExecutable()) return 0;
     return app.exec();
 }
 #endif
