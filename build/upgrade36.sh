@@ -6,7 +6,7 @@ cd "${1:-/build}"
 base=$PWD
 test -s root/var/lib/dpkg/status
 test ! -d root/opt/sysvoid-qt
-chroot root env DEBIAN_FRONTEND=noninteractive apt-get -y --no-remove --no-install-recommends install fwupd
+chroot root env DEBIAN_FRONTEND=noninteractive apt-get -y --no-remove --no-install-recommends install fwupd orca speech-dispatcher-espeak-ng
 bash /work/build/qt612.sh "$base/sdkbuild"
 d=root/opt/sysvoid-qt
 mkdir -p "$d/bin"

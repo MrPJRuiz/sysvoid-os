@@ -30,15 +30,15 @@ export LANG=C.UTF-8 LD_LIBRARY_PATH=$dest/sdk/lib:$p/lib/$arch
 export PKG_CONFIG_PATH=$p/lib/$arch/pkgconfig:$p/share/pkgconfig
 export CPLUS_INCLUDE_PATH=$p/include:$p/include/$arch LIBRARY_PATH=$p/lib/$arch
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$dest/sdk;$p" -DBUILD_TESTING=OFF)
-cmake -S kwin-6.8.4 -B kbuild "${common[@]}" -DCMAKE_INSTALL_PREFIX="$dest/kstage"
+cmake -S kwin-6.8.4 -B kbuild "${common[@]}" -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build kbuild --target kwin_wayland -j12
-cmake -S plasma-workspace-6.8.4 -B pbuild "${common[@]}" -DCMAKE_INSTALL_PREFIX="$dest/pstage" \
+cmake -S plasma-workspace-6.8.4 -B pbuild "${common[@]}" -DCMAKE_INSTALL_PREFIX=/usr \
     -DKF6QuickCharts_DIR="/usr/lib/$arch/cmake/KF6QuickCharts"
-cmake --build pbuild --target appmenu -j4
+cmake --build pbuild --target appmenu plasmashell -j6
 d=$dest/stage/opt/qt36
 mkdir -p "$d/plugins/kf6/kded"
 cp -L kbuild/bin/libkwin.so.6 "$d/lib/"
 cp pbuild/bin/kf6/kded/appmenu.so "$d/plugins/kf6/kded/"
-cp kbuild/bin/kwin_wayland sdk/bin/qtpaths6 "$d/bin/"
-chrpath -d "$d/bin/kwin_wayland" "$d/lib/libkwin.so.6" "$d/plugins/kf6/kded/appmenu.so"
+cp pbuild/bin/plasmashell kbuild/bin/kwin_wayland sdk/bin/qtpaths6 "$d/bin/"
+chrpath -d "$d/bin/plasmashell" "$d/bin/kwin_wayland" "$d/lib/libkwin.so.6" "$d/plugins/kf6/kded/appmenu.so"
 LD_LIBRARY_PATH="$d/lib:$p/lib/$arch" "$d/bin/kwin_wayland" --version

@@ -406,6 +406,14 @@ int main(int argc,char **argv) {
                 right=dashboard::panel(columns,0,1);
                 left->addWidget(new QLabel("<b>Seeing</b>"));
                 right->addWidget(new QLabel("<b>Hearing</b>"));
+                panels::Config effects{"kwinrc","Plugins"};
+                auto shake=panels::toggle(left,"Shake to find the pointer",effects.get("shakecursorEnabled",true),
+                    "Move the mouse quickly to enlarge the pointer.");
+                QObject::connect(shake,&QCheckBox::clicked,shake,[=](bool on){
+                    if(effects.put("shakecursorEnabled",on,shake))panels::reloadKwin();
+                    else shake->setChecked(!on);
+                });
+                panels::Config{"kaccessrc","Bell"}.option(right,"Flash the screen for alert sounds","VisibleBell",false);
             }
         }
         if (query.isEmpty() && pages[index].name=="Hardware Center") inventory::show(rows);
@@ -423,7 +431,14 @@ int main(int argc,char **argv) {
                         || (page=="Updates" && r.icon=="pref-upgrade")) continue;
                     if(left) section=QStringList{"pref-text","pref-pointer","pref-assist","pref-contrast"}.contains(r.icon)?left:right;
                     auto heading=[&](QString label){section->addSpacing(13);section->addWidget(new QLabel("<b>"+label+"</b>"));};
-                    if(r.icon=="pref-osk") heading("Keyboard and touch");
+                    if(r.icon=="pref-osk"){
+                        heading("Keyboard and touch");
+                        panels::Config keyboard{"kaccessrc","Keyboard"};
+                        keyboard.option(section,"Sticky keys","StickyKeys",false);
+                        keyboard.option(section,"Sound when a modifier key is pressed","StickyKeysBeep",false);
+                        keyboard.option(section,"Bounce keys","BounceKeys",false);
+                        keyboard.option(section,"Slow keys","SlowKeys",false);
+                    }
                     if(page=="Privacy and security" && r.icon=="pref-perm")heading("App permissions");
                     if(page=="Privacy and security" && r.icon=="pref-search")heading("Search and history");
                     if(page=="Updates" && r.icon=="pref-changes")heading("Recently installed");

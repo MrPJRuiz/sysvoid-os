@@ -6,6 +6,7 @@
 #include "theme.h"
 #include "inspect36.h"
 #include <QQuickWidget>
+#include <QDBusConnection>
 
 // Only IDs from the installed settings catalog are routed here.
 class ModuleView final : public QWidget {
@@ -82,6 +83,14 @@ public:
         box->addWidget(body,1);
         appearance();
         if(inspect36::enter(id,body))return true;
+        // The wallpaper KCM calls qFatal if it cannot register its session bus listener.
+        if(id=="kcm_wallpaper" && !QDBusConnection::sessionBus().isConnected()){
+            auto layout=new QVBoxLayout(body);
+            auto warning=new QLabel("Wallpaper options need a desktop session. Sign in to Plasma and try again.");
+            warning->setWordWrap(true);
+            layout->addWidget(warning);
+            return true;
+        }
         auto cfg=KCModuleLoader::loadModule(data,body);
         if(!cfg || !cfg->widget()) { clear(); return false; }
         if(!cfg->parent())cfg->setParent(page);

@@ -2,6 +2,7 @@
 #include "dashboard.h"
 #include "quiet_hours.h"
 #include <KConfig>
+#include <KApplicationTrader>
 #include <KConfigGroup>
 #include <QDBusInterface>
 
@@ -377,6 +378,8 @@ inline void notifications(QVBoxLayout *area){
     auto tick=new QTimer(quiet);
     QObject::connect(tick,&QTimer::timeout,quiet,[=]{quiet->setChecked(d.get("Until",QDateTime())>QDateTime::currentDateTime());});
     tick->start(30000);
+    d.option(area,"Silence alerts when screens are mirrored","WhenScreensMirrored",true);
+    n.option(area,"Let urgent notifications through","CriticalInDndMode",true);
     d.option(area,"Silence alerts while sharing the screen","WhenScreenSharing",true);
     d.option(area,"Silence alerts in full screen","WhenFullscreen",true);
     Config{"plasmanotifyrc","Badges"}.option(area,"Show badges on taskbar apps","InTaskManager",true);
@@ -442,6 +445,130 @@ inline void typing(QVBoxLayout *rows,Action act){
         if(list->currentRow()>=0){delete list->takeItem(list->currentRow());save();}
     });
 }
+inline void defaultApps(QVBoxLayout *rows){
+    struct Category {QString title,detail,icon; QStringList types;};
+    const QList<Category> categories{
+        {"Web browser","Opens web links","pref-adapter",{"x-scheme-handler/https","x-scheme-handler/http","text/html"}},
+        {"Email","Opens email addresses","pref-apps",{"x-scheme-handler/mailto"}},
+        {"Pictures","Photos and other images","photos",{"image/jpeg","image/png","image/webp","image/gif","image/bmp","image/avif"}},
+        {"Music","Songs and other audio","pref-sound",{"audio/mpeg","audio/flac","audio/ogg","audio/x-wav","audio/mp4"}},
+        {"Videos","Films and clips","pref-display",{"video/mp4","video/webm","video/x-matroska","video/mpeg","video/quicktime"}},
+        {"PDF documents","Opens PDF files","pref-text",{"application/pdf"}},
+        {"Text files","Plain text and notes","pref-text",{"text/plain"}},
+        {"Files and folders","Opens folders","files",{"inode/directory"}}
+    };
+    for(const auto &category:categories){
+        auto box=new QComboBox;
+        box->setAccessibleName(category.title);
+        box->setMaximumWidth(260);
+        auto primary=category.types.first();
+        auto services=KApplicationTrader::queryByMimeType(primary);
+        auto preferred=KApplicationTrader::preferredService(primary);
+        for(const auto &service:services)
+            box->addItem(QIcon::fromTheme(service->icon()),service->name(),service->storageId());
+        box->setPlaceholderText(services.isEmpty()?"No app available":"Choose an app");
+        box->setEnabled(!services.isEmpty());
+        box->setCurrentIndex(preferred?box->findData(preferred->storageId()):-1);
+        row(rows,category.title,category.detail,category.icon)->addWidget(box);
+        QObject::connect(box,&QComboBox::activated,box,[=](int i){
+            const auto app=services.at(i);
+            QStringList failed;
+            for(const auto &type:category.types){
+                if(type!=primary && !app->hasMimeType(type))continue;
+                KApplicationTrader::setPreferredService(type,app);
+                auto selected=KApplicationTrader::preferredService(type);
+                if(!selected || selected->storageId()!=app->storageId())failed<<type;
+            }
+            if(!failed.isEmpty()){
+                auto current=KApplicationTrader::preferredService(primary);
+                box->setCurrentIndex(current?box->findData(current->storageId()):-1);
+                QMessageBox::warning(box,"Default apps","Could not confirm the default for "+failed.join(", "));
+            }
+        });
+    }
+}
+inline void repeatControls(QVBoxLayout *rows,Config k){
+    auto mode=k.get("KeyRepeat",QString("repeat"));
+    auto repeat=toggle(rows,"Repeat a key while you hold it down",mode=="repeat");
+    QList<QSlider*> controls;
+    for(bool delay:{true,false}){
+        auto key=QString(delay?"RepeatDelay":"RepeatRate");
+        auto label=QString(delay?"Repeat delay":"Repeat rate");
+        auto line=row(rows,label);
+        auto value=new QLabel;
+        auto slider=new QSlider(Qt::Horizontal);
+        slider->setAccessibleName(label);
+        slider->setRange(delay?100:1,delay?2000:100);
+        slider->setSingleStep(delay?10:1);
+        slider->setValue(qRound(k.get(key,delay?600.0:25.0)));
+        slider->setEnabled(repeat->isChecked());
+        slider->setTracking(false);
+        controls<<slider;
+        auto show=[=](int n){value->setText(QString::number(n)+(delay?" ms":" per second"));};
+        show(slider->value());
+        line->addWidget(value);
+        line->addWidget(slider,1);
+        QObject::connect(slider,&QSlider::sliderMoved,slider,show);
+        QObject::connect(slider,&QSlider::valueChanged,slider,[=](int n){
+            if(k.put(key,n,slider))reloadKwin();
+            else {QSignalBlocker guard(slider);slider->setValue(k.get(key,delay?600:25));}
+            show(slider->value());
+        });
+    }
+    QObject::connect(repeat,&QCheckBox::clicked,repeat,[=](bool enabled){
+        if(k.put("KeyRepeat",QString(enabled?"repeat":"nothing"),repeat))reloadKwin();
+        else repeat->setChecked(!enabled);
+        for(auto s:controls)s->setEnabled(repeat->isChecked());
+    });
+}
+inline void powerTimers(QVBoxLayout *rows){
+    auto profile=choice(rows,"Screen and sleep",{"Plugged in","On battery","Low battery"});
+    QStringList ids{"AC","Battery","LowBattery"};
+    auto service=new QDBusInterface("org.kde.Solid.PowerManagement","/org/kde/Solid/PowerManagement",
+        "org.kde.Solid.PowerManagement",QDBusConnection::sessionBus(),profile);
+    service->setTimeout(1200);
+    int current=service->isValid()?ids.indexOf(service->call("currentProfile").arguments().value(0).toString()):-1;
+    profile->setCurrentIndex(qMax(0,current));
+    for(bool sleep:{false,true}){
+        auto box=choice(rows,sleep?"Put my device to sleep after":"Turn off my screen after",{});
+        auto group=QString(sleep?"SuspendAndShutdown":"Display");
+        auto flag=QString(sleep?"AutoSuspendAction":"TurnOffDisplayWhenIdle");
+        auto key=QString(sleep?"AutoSuspendIdleTimeoutSec":"TurnOffDisplayIdleTimeoutSec");
+        auto read=[=]{
+            KConfig config("powerdevilrc",KConfig::SimpleConfig);
+            auto g=config.group(ids.at(profile->currentIndex())).group(group);
+            box->clear();
+            box->addItem("Use system default",-1);
+            box->addItem("Never",0);
+            for(int minutes:{1,2,3,5,10,15,20,30,45,60,90,120})
+                box->addItem(QString::number(minutes)+(minutes==1?" minute":" minutes"),minutes*60);
+            auto action=sleep?g.readEntry(flag,1):int(g.readEntry(flag,true));
+            int sec=action?g.readEntry(key,-1):0;
+            if(action>1){box->addItem("Custom power action",-2);sec=-2;}
+            if(box->findData(sec)<0)box->addItem(QString::number(sec)+" seconds",sec);
+            box->setCurrentIndex(box->findData(sec));
+            box->setEnabled(service->isValid() && !g.isEntryImmutable(flag) && !g.isEntryImmutable(key));
+        };
+        read();
+        QObject::connect(profile,&QComboBox::activated,box,read);
+        QObject::connect(box,&QComboBox::activated,box,[=](int i){
+            KConfig config("powerdevilrc",KConfig::SimpleConfig);
+            auto g=config.group(ids.at(profile->currentIndex())).group(group);
+            int sec=box->itemData(i).toInt();
+            if(sec==-2)return;
+            if(sleep && g.readEntry(flag,1)>1 && QMessageBox::question(box,"Sleep",
+                "Replace the custom idle action for this power profile?")!=QMessageBox::Yes){read();return;}
+            if(sec<0){g.deleteEntry(flag);g.deleteEntry(key);}
+            else{
+                if(sleep)g.writeEntry(flag,int(sec>0));else g.writeEntry(flag,sec>0);
+                if(sec>0)g.writeEntry(key,sec);
+            }
+            if(!config.syncNow())QMessageBox::warning(box,"Power","Could not save the power profile.");
+            else service->asyncCall("refreshStatus");
+            read();
+        });
+    }
+}
 inline void extras(QString page,QVBoxLayout *rows,Action act){
     if(page=="Notifications")notifications(rows);
     else if(page=="Screen lock")lock(rows,act);
@@ -480,7 +607,53 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
                 job->deleteLater();
             });
         });
-        link(rows,"Time zone and manual date and time","calendar","kcm_clock",act);
+        auto zone=choice(rows,"Time zone",{});
+        for(const auto &id:QTimeZone::availableTimeZoneIds())
+            zone->addItem(QString::fromUtf8(id).replace('_',' '),QString::fromUtf8(id));
+        zone->setCurrentIndex(zone->findData(clock.property("Timezone").toString()));
+        zone->setEnabled(clock.isValid());
+        zone->setMaximumWidth(320);
+        auto change=new QPushButton("Change");
+        row(rows,"Set the date and time manually","Turn off automatic time first.","calendar")->addWidget(change);
+        change->setEnabled(clock.isValid() && !ntp->isChecked());
+        QObject::connect(ntp,&QCheckBox::toggled,change,[=](bool on){change->setEnabled(!on);});
+        auto request=[](QWidget *owner,QString method,QVariantList args){
+            auto call=QDBusMessage::createMethodCall("org.freedesktop.timedate1","/org/freedesktop/timedate1",
+                "org.freedesktop.timedate1",method);
+            call.setArguments(args);
+            call.setInteractiveAuthorizationAllowed(true);
+            auto job=new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(call,120000),owner);
+            owner->setEnabled(false);
+            QObject::connect(job,&QDBusPendingCallWatcher::finished,owner,[=]{
+                owner->setEnabled(true);
+                if(job->isError())QMessageBox::warning(owner,"Date and time",job->error().message());
+                if(auto combo=qobject_cast<QComboBox*>(owner)){
+                    QDBusInterface clock("org.freedesktop.timedate1","/org/freedesktop/timedate1",
+                        "org.freedesktop.timedate1",QDBusConnection::systemBus());
+                    combo->setCurrentIndex(combo->findData(clock.property("Timezone").toString()));
+                }
+                job->deleteLater();
+            });
+        };
+        QObject::connect(zone,&QComboBox::activated,zone,[=](int i){
+            request(zone,"SetTimezone",{zone->itemData(i),true});
+        });
+        QObject::connect(change,&QPushButton::clicked,change,[=]{
+            QDialog dialog(change);
+            dialog.setWindowTitle("Set the date and time");
+            auto layout=new QVBoxLayout(&dialog);
+            auto edit=new QDateTimeEdit(QDateTime::currentDateTime());
+            edit->setDisplayFormat("MMMM d, yyyy   h:mm:ss AP");
+            edit->setCalendarPopup(true);
+            layout->addWidget(edit);
+            auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+            layout->addWidget(buttons);
+            QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+            QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+            if(dialog.exec()==QDialog::Accepted && edit->dateTime().isValid())
+                request(change,"SetTime",{edit->dateTime().toMSecsSinceEpoch()*1000LL,false,true});
+        });
+        link(rows,"More clock settings","calendar","kcm_clock",act);
         link(rows,"Regional clock format","pref-format","@Language and region",act);
     }else if(page=="Language and region"){
         QLocale locale;
@@ -489,11 +662,13 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         row(rows,"Short date",locale.toString(QDate::currentDate(),QLocale::ShortFormat));
         row(rows,"Long date",locale.toString(QDate::currentDate(),QLocale::LongFormat));
         row(rows,"Time",locale.toString(QTime::currentTime(),QLocale::ShortFormat));
+        row(rows,"Measurements",locale.measurementSystem()==QLocale::MetricSystem?"Metric":"Imperial");
         row(rows,"Money",locale.toCurrencyString(1234.56));
         row(rows,"Numbers",locale.toString(1234567.89,'f',2));
         row(rows,"First day of the week",locale.dayName(locale.firstDayOfWeek()));
         link(rows,"Keyboard","pref-keyboard","@Keyboard",act);
     }else if(page=="Keyboard"){
+        repeatControls(rows,{"kcminputrc","Keyboard"});
         auto input=new QLineEdit;
         input->setPlaceholderText("Try it here");
         input->setClearButtonEnabled(true);
@@ -523,6 +698,14 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         link(rows,"Devices and connections","pref-devices","kcm_bluetooth",act);
     }else if(page=="Multitasking"){
         Config w{"kwinrc","Windows"};
+        auto command=choice(rows,"Double-clicking a title bar will",{"Maximize or restore","Minimize","Show on all desktops","Lower","Do nothing"});
+        QStringList ops{"Maximize","Minimize","OnAllDesktops","Lower","Nothing"};
+        auto getCommand=[=]{return ops.indexOf(w.get("TitlebarDoubleClickCommand",ops.first()));};
+        command->setCurrentIndex(getCommand());
+        QObject::connect(command,&QComboBox::activated,command,[=](int i){
+            if(w.put("TitlebarDoubleClickCommand",ops.at(i),command))reloadKwin();
+            else command->setCurrentIndex(getCommand());
+        });
         for(auto pair:QList<QPair<QString,QString>>{{"Snap windows","ElectricBorderTiling"},{"Maximize at the top edge","ElectricBorderMaximize"}}){
             auto b=toggle(rows,pair.first,w.get(pair.second,true));
             QObject::connect(b,&QCheckBox::clicked,b,[=](bool on){
@@ -539,6 +722,7 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
             if(w.put("ElectricBorderDelay",values.at(i),delay))reloadKwin();
         });
     }else if(page=="Power and battery"){
+        powerTimers(rows);
         auto ctl="/usr/bin/powerprofilesctl";
         auto profile=sysvoid::probe(ctl,{"get"},1300);
         auto available=sysvoid::probe(ctl,{"list"},1300);
@@ -581,16 +765,7 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
             return list.isEmpty()?QString("No printers reported by the print service."):list;
         });
     }else if(page=="Default apps"){
-        for(auto type:QStringList{"x-scheme-handler/https","x-scheme-handler/mailto","inode/directory","application/pdf"}){
-            auto b=new QPushButton;
-            auto name=type.endsWith("https")?"Browser":type.endsWith("mailto")?"Mail":type.startsWith("inode")?"File Explorer":"PDF documents";
-            auto current=QSettings(QDir::homePath()+"/.config/mimeapps.list",QSettings::IniFormat).value("Default Applications/"+type).toStringList().value(0).section(';',0,0);
-            auto path=current.isEmpty()?QString():QStandardPaths::locate(QStandardPaths::ApplicationsLocation,current);
-            auto title=path.isEmpty()?QString():QSettings(path,QSettings::IniFormat).value("Desktop Entry/Name").toString();
-            b->setText(title.isEmpty()?"Choose":title);
-            row(rows,name)->addWidget(b);
-            QObject::connect(b,&QPushButton::clicked,b,[=]{act(type=="application/pdf"?"kcm_filetypes":"kcm_componentchooser");});
-        }
+        defaultApps(rows);
     }
 }
 }

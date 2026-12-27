@@ -18,7 +18,7 @@ set default=0
 set gfxpayload=keep
 set menu_color_normal=black/light-gray
 set menu_color_highlight=white/blue
-menuentry "Try sysVoid OS   /   Beta 36" --class sysvoid {
+menuentry "Try sysVoid OS   /   Beta 37" --class sysvoid {
  linux /live/vmlinuz boot=live quiet splash
  initrd /live/initrd
 }

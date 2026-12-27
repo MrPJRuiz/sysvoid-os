@@ -1,0 +1,150 @@
+29b71e78e5686a56b7851cff0f2df51ba0d88fd5b4e3d1569e6fb9ac9dc51f49  sysvoid-os-0.5.0-beta.37-amd64.iso
+
+Test project /build/beta37/sdk2/sysvoid
+    Start 1: scene-boundaries
+1/6 Test #1: scene-boundaries .................   Passed    0.05 sec
+    Start 2: storage-policy
+2/6 Test #2: storage-policy ...................   Passed    0.00 sec
+    Start 3: steam-options
+3/6 Test #3: steam-options ....................   Passed    0.02 sec
+    Start 4: quiet-hours
+4/6 Test #4: quiet-hours ......................   Passed    0.03 sec
+    Start 5: boost-and-display
+5/6 Test #5: boost-and-display ................   Passed    0.01 sec
+    Start 6: enrollment-dialog
+6/6 Test #6: enrollment-dialog ................   Passed    0.21 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.32 sec
+13 sections, 70 pages checked
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+1269/1269 Qt consumers passed
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+Checked 6275 ELF files for retired dependencies
+Verified offline graphics packages in preview.iso
+
+Settings module exit codes
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+
+Offline installation fixtures
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 4a0d338d6c0de5249722434a870b6aeb861ff7c52170cf309089f425dfc79558 unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows e243d0310e2888357b636d0f94c0e403e62f811b2ed28dee977b470a80ed4c1b unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel 622f17713936ca07391d19906a47059068fbc82b8827d292ac820cacb0da37ca unchanged
+/tailfile 622f17713936ca07391d19906a47059068fbc82b8827d292ac820cacb0da37ca unchanged
+/far 622f17713936ca07391d19906a47059068fbc82b8827d292ac820cacb0da37ca unchanged
+/high 7f11d5c09d297754f6ee11e73bd26d9ee1f91a687d992cd34646d0b8d5255674 unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Separate installation after offline NVIDIA driver test and manual MokManager enrollment
+mokutil --sb-state
+SecureBoot enabled
+mokutil --test-key /var/lib/dkms/mok.pub
+/var/lib/dkms/mok.pub is already enrolled
+modinfo -F version nvidia
+620.85.02
+modinfo -F signer nvidia
+DKMS module signing key
+qtpaths6 --qt-version
+6.12.1
+
+Shared installation after desktop login
+qtpaths6 --qt-version returned 6.12.1
+KWin and Plasma Shell running, zero failed system services
+No matches for segfault or KCrash in the boot journal at inspection

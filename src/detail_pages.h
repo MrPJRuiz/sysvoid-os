@@ -297,6 +297,24 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
         link(rows,"Activity history","pref-history","kcm_recentFiles",act);
     } else if(page=="Mouse"){
         link(rows,"Primary button, pointer speed and scrolling","pref-mouse","kcm_mouse",act);
+        panels::Config mouse{"kdeglobals","KDE"};
+        auto speed=panels::row(rows,"Double-click speed","Move right to require faster clicks.");
+        auto control=new QSlider(Qt::Horizontal);
+        control->setAccessibleName("Double-click speed");
+        control->setRange(100,2000);
+        control->setTracking(false);
+        control->setValue(2100-mouse.get("DoubleClickInterval",400));
+        speed->addWidget(control,1);
+        QObject::connect(control,&QSlider::valueChanged,control,[=](int n){
+            if(!mouse.put("DoubleClickInterval",2100-n,control)){
+                QSignalBlocker guard(control);
+                control->setValue(2100-mouse.get("DoubleClickInterval",400));
+                return;
+            }
+            auto signal=QDBusMessage::createSignal("/KGlobalSettings","org.kde.KGlobalSettings","notifyChange");
+            signal<<3<<0;
+            QDBusConnection::sessionBus().send(signal);
+        });
         link(rows,"Pointer size and appearance","pref-pointer","kcm_cursortheme",act);
         note(rows,"Files and folders");
         auto clicks=new QComboBox;
