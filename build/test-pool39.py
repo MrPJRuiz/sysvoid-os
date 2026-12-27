@@ -1,13 +1,17 @@
-"""Verify the Beta 39 offline update set and resolve changed system binaries."""
+"""Verify the offline update set and resolve changed system binaries."""
 import concurrent.futures
 from pathlib import Path
 import subprocess
+import sys
+
 
 root = Path("root")
-manifest = Path("/work/build/beta39.sha256")
+manifest = Path(sys.argv[1] if len(sys.argv) > 1 else "/work/build/beta39.sha256")
 targets = set()
 for row in manifest.read_text().splitlines():
     name, version, arch = row.split()[1].split("_")
+    if arch == "i386.deb":
+        continue  # The offline bundle is checked separately.
     installed = subprocess.check_output(["chroot", "root", "dpkg-query", "-W", "-f=${Version}", name],text=True)
     if installed.split(":")[-1] != version:  # Debian filenames omit the epoch.
         raise RuntimeError((name, version, installed))

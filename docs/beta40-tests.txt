@@ -1,0 +1,161 @@
+Beta 40
+9c92ee4286a943cce6c1e1a368995594c125c6487f461fd556752188ed9cff90  preview.iso
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+13 sections, 71 pages checked
+1239/1239 Qt consumers passed
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+Checked 6286 ELF files for retired dependencies
+532/532 updated ELF objects passed dependency and relocation checks
+Reading package lists...
+Building dependency tree...
+Reading state information...
+{'encoding': 'ascii', 'confidence': 1.0, 'language': 'en', 'mime_type': 'text/plain'}
+{'encoding': 'ascii', 'confidence': 1.0, 'language': 'en', 'mime_type': 'text/plain'}
+NotoSans-Regular.ttf: "Noto Sans" "Regular"
+sqv 1.6.0 (sequoia-openpgp 2.6.0, using Nettle 3.10 (Cv448: true, OCB: true))
+65534
+	libcbor.so.0.15 => /usr/lib/x86_64-linux-gnu/libcbor.so.0.15 (0x0000755ffedb0000)
+	libllhttp.so.9.5 => /usr/lib/x86_64-linux-gnu/libllhttp.so.9.5 (0x000070dd34c4b000)
+	libOpenEXR-3_5.so.34 => /usr/lib/x86_64-linux-gnu/libOpenEXR-3_5.so.34 (0x00007b086660d000)
+	libOpenEXR-3_5.so.34 => /usr/lib/x86_64-linux-gnu/libOpenEXR-3_5.so.34 (0x0000765b5deea000)
+	libxapian.so.45 => /usr/lib/x86_64-linux-gnu/libxapian.so.45 (0x00007d79bc4b3000)
+Verified offline graphics packages in preview.iso
+libc6:i386	2.44-7
+libvulkan1:i386	1.4.372.0-0sysvoid1
+steam-installer	1:1.0.0.87~ds-3
+Installed Steam launcher and 32-bit libraries in disconnected copy
+libz3-4:amd64	5.5.0-0sysvoid40
+libz3-4:i386	5.5.0-0sysvoid40
+DONE
+100% tests passed out of 12
+100% tests passed out of 8
+SUCCESS: the expected failure happened
+./apitest total: All 3499 tests passed, 1 expected failures, 48 skipped.
+== 12907 passed, 1 skipped, 6 deselected, 13 xfailed, 173 warnings in 28.90s ===
+======== 12908 passed, 6 deselected, 13 xfailed, 173 warnings in 26.64s ========
+# PASS:  1
+# SKIP:  0
+# FAIL:  0
+# PASS:  5
+# SKIP:  1
+# FAIL:  0
+# PASS:  0
+# SKIP:  2
+# FAIL:  0
+Module probes, exit codes
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI a093a6ffa3ef684e9c06f203a8001cfbef626636dfbabd231d66394b2dd49986 unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 26cb140da967f8a8f0721817ef6ab56d555045c0acaae99578e2c430a7ecc8f4 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel 960523194bd6b9e9e1ef1b0f99e1f515f0797ccc03107e83c9da4d6f985118cb unchanged
+/tailfile 960523194bd6b9e9e1ef1b0f99e1f515f0797ccc03107e83c9da4d6f985118cb unchanged
+/far 960523194bd6b9e9e1ef1b0f99e1f515f0797ccc03107e83c9da4d6f985118cb unchanged
+/high 1ced1b690fcf1de13fa5eaf1ca07b0cb8906880ecf4dabdeeaf1095400ecc1fe unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Observed in QEMU with networking disabled
+All three installations reached graphical login. Two guests required waking the display after a console switch.
+Shared disk Plasma session opened Settings, Qt 6.12.1, zero failed services.
+No segfault or KCrash lines returned in the shared guest boot journal search.
+Steam launcher, i386 Vulkan and Z3 installed offline, dpkg audit and apt-get check clean.
+Separate disk NVIDIA 620.85.02 provisioning via laboratory driver test.
+MOK countdown observed at 27 seconds, enrollment completed via the firmware menu.
+After reboot SecureBoot enabled, DKMS key enrolled, NVIDIA signer DKMS module signing key.
+Qt 6.12.1, zero failed services, dpkg audit clean.

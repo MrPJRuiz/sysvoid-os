@@ -7,6 +7,9 @@ import subprocess
 import tempfile
 
 retired = {"libcfitsio.so.10", "libkpmcore.so.13", "libsimdutf.so.39", "libjbig.so.0"}
+retired.update({"libcbor.so.0.10", "libgit2.so.1.9", "libllhttp.so.9.4", "libxapian.so.30",
+                "libdc1394.so.25", "libcdio.so.19", "libOpenEXR-3_4.so.33",
+                "libOpenEXRCore-3_4.so.33", "libOpenEXRUtil-3_4.so.33"})
 count = 0
 errors = []
 

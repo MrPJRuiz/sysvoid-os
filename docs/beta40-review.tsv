@@ -1,0 +1,46 @@
+Source	Beta 39	Alert	Beta 40	Decision	Evidence or remaining work
+apache-arrow	26.0.1-1+b1	27.0.0	26.0.1-1+b1	Held	Arrow and Parquet 27 need a coordinated liborcus rebuild with simdjson.
+boost1.92	1.92.0-4+b1	1.93.0	1.92.0-4+b1	Held	LibreOffice links the 1.92 locale and thread runtime. Requires coordinated Boost and office builds.
+box2d	2.4.1-4	3.2.0	2.4.1-4	Held	LibreOffice requires ABI 2. The initial 3.2 build also lacked doctest-dev.
+chardet	5.2.0+dfsg-2	7.8.0	7.8.0-0sysvoid40	Updated	Installed and checked in the image.
+codec2	1.2.0-5	1.3.0	1.2.0-5	Held	FFmpeg libavcodec63 requires ABI 1.2. The initial 1.3 build lacked build dependencies.
+discount	2.2.7-2.1+b2	3.0.2.0	2.2.7-2.1+b2	Held	3.0 dropped a Debian configure option. KDEPIM and Discover use libmarkdown2.
+firmware-free	20241210-3	20261124	20241210-3	Held	The alert targets the entire linux-firmware tree. A newer free-only split and hardware validation are outstanding.
+fontconfig	2.17.1-5	2.18.4	2.19.0-0sysvoid40	Updated	Installed and checked in the image.
+gtkmm4.0	4.24.0-2	4.25.0	4.24.0-2	Development series	Keep the 4.24 stable branch.
+icu	78.3-2	79.1	78.3-2	Held	24 source consumers include Calamares, Qt and office components. The desktop also has private Qt dependencies.
+krb5	1.22.3-1	1.22.5	1.22.5-0sysvoid40	Updated	Installed and checked in the image.
+libcbor	0.10.2-2.2	0.15.2	0.15.2-0sysvoid40	Updated	Installed and checked in the image.
+libcdio	2.2.0-4.1	2.4.0	2.4.0-0sysvoid40	Updated	Installed and checked in the image.
+libdc1394	2.2.6-6+b2	2.2.7	2.2.7-0sysvoid40	Updated	Installed and checked in the image.
+libdisplay-info	0.3.0-1+b1	0.4.0	0.3.0-1+b1	Held	0.4 built with ABI 4. Mesa, mpv and both KWin installations still use ABI 3.
+libgit2	1.9.7+ds-1	2.0.0	2.0.0-0sysvoid40	Updated	Installed and checked in the image.
+libical3	3.0.20-3	20221025-f9ed452c1d	3.0.20-3	Held	The timestamp tag is unrelated. The upstream 4.0.9 build did not pass packaging. CalendarCore still uses ABI 3.
+libldac	2.0.2.3+git20200429+ed310a0-5+b2	2.0.2.3+git20250110+eeee1a3	2.0.2.3+git20250110+eeee1a3-0sysvoid40	Updated	Installed and checked in the image.
+libnfs	5.0.2-2	8.1.0	5.0.2-2	Held	8.1 failed its test stage and provides ABI 18. VLC needs ABI 14.
+libpciaccess	0.19.1-0sysvoid1	86vm-1.1.7	0.19.1-0sysvoid1	Unrelated alert	86vm describes another Xorg library.
+libphonenumber	8.13.51+ds-6+b4	9.0.46	8.13.51+ds-6+b4	Held	9.0.46 failed generation of test metadata. Evolution and Itinerary use ABI 8.
+libplist	2.9.0-0sysvoid1	2.9.1	2.9.1-0sysvoid40	Updated	Installed and checked in the image.
+libxi	2:1.8.4-1	86vm-1.1.7	2:1.8.4-1	Unrelated alert	86vm describes another Xorg library.
+libyuv	0.0.1991.20261209-1	0.0.1991.20261223	0.0.1991.20261223-0sysvoid40	Updated	Installed and checked in the image.
+llhttp	9.4.4+~cs12.11.9-2	9.5.0+~cs12.11.9	9.5.0+~cs12.11.9-1	Updated	Installed and checked in the image.
+luajit	2.1.0+openresty20260824-1~exp2	2.1.0+openresty20261117	2.1.0+openresty20261117-0sysvoid40	Updated	Installed and checked in the image.
+lvm2	2:1.02.205-2+b2	2.03.44	2:1.02.218-0sysvoid40	Updated	2.03.44 source produces device-mapper 1.02.218. The image uses dmsetup and its library.
+ndctl	85-1	86	86-0sysvoid40	Updated	Installed and checked in the image.
+nettle	3.10.2-1+b1	4.0	3.10.2-1+b1	Held	4.0 built with new Nettle and Hogweed ABIs. Existing GnuTLS, curl, sqv and others need the previous pair.
+openexr	3.4.16+ds-1+b1	3.5.5	3.5.5-0sysvoid40	Updated	Installed and checked in the image.
+openldap	2.6.16+dfsg-1	2.7.2	2.7.2-0sysvoid40	Updated	Installed and checked in the image.
+pam	1.7.0-8	1.7.4	1.7.4-0sysvoid40	Updated	Installed and checked in the image.
+pango1.0	1.58.3-1	1.59.0	1.58.3-1	Development series	Keep the 1.58 stable branch.
+pmdk	1.13.1-2	2.1.4	1.13.1-2	Held	2.1.4 failed persistent memory tests in the builder. No suitable DAX hardware for validation.
+poppler	26.11.0-3	26.12.0	26.11.0-3	Held	26.12 failed 75 of 93 tests in this environment. ABI 167 needs rebuilt LibreOffice and Itinerary.
+pygobject	3.58.1-1+b1	3.59.0	3.58.1-1+b1	Development series	Keep the 3.58 stable branch.
+python3-defaults	3.14.8-1	3.15.3	3.14.8-1	Runtime installed	3.15.3 is installed. Distribution scripts retain Python 3.14 as the default.
+rdma-core	65.0-1.1	66.0	66.0-0sysvoid40	Updated	Installed and checked in the image.
+rust-sequoia-sqv	1.5.0-1	1.6.0	1.6.0-0sysvoid40	Updated	Installed and checked in the image.
+simdjson	5.1.1-3	5.5.0	5.1.1-3	Held	5.5.0 built with ABI 40. Arrow and Parquet require ABI 36.
+underscore	1.13.8~dfsg+~1.13.0-1	1.13.9+~1.13.0	1.13.9+~1.13.0-0sysvoid40	Updated	Installed and checked in the image.
+webrtc-audio-processing	1.3-3+b3	2.1	1.3-3+b3	Held	2.1 compilation failed. PipeWire uses the 1.x library.
+xapian-core	1.4.33-1	2.2.1	2.2.1-0sysvoid40	Updated	Installed and checked in the image.
+xmlsec1	1.3.12-2	1.3.13	1.3.12-2	Held	1.3.13 built with ABI 10313. LibreOffice and libpskc still require 10312.
+z3	4.13.3-1.1	5.5.0	5.5.0-0sysvoid40	Updated	Installed and checked in the image.
