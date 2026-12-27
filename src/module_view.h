@@ -76,14 +76,17 @@ public:
         auto body=new QFrame;
         body->setObjectName("moduleBody");
         box->addWidget(body,1);
-        auto bodyLayout=new QVBoxLayout(body);
-        bodyLayout->setContentsMargins(10,8,10,8);
         appearance();
         auto cfg=KCModuleLoader::loadModule(data,body);
         if(!cfg || !cfg->widget()) { clear(); return false; }
         if(!cfg->parent())cfg->setParent(page);
         module=cfg;
-        bodyLayout->addWidget(cfg->widget(),1);
+        // Some widget-based modules install a layout on their host during loading.
+        auto bodyLayout=body->layout();
+        if(!bodyLayout)bodyLayout=new QVBoxLayout(body);
+        bodyLayout->setContentsMargins(10,8,10,8);
+        if(cfg->widget()!=body && bodyLayout->indexOf(cfg->widget())<0)
+            bodyLayout->addWidget(cfg->widget());
         auto buttons=new QDialogButtonBox(QDialogButtonBox::RestoreDefaults|QDialogButtonBox::Reset|QDialogButtonBox::Apply);
         auto apply=buttons->button(QDialogButtonBox::Apply);
         auto reset=buttons->button(QDialogButtonBox::Reset);
