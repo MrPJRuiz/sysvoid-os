@@ -2,16 +2,30 @@
 #include <QtWidgets>
 
 namespace lake {
-constexpr int automatic = -1, night = 0, day = 2;
-constexpr int scene(int hour) { return hour >= 7 && hour < 19 ? day : night; }
+constexpr int automatic = -1, night = 0, sunrise = 1, day = 2, sunset = 3;
+constexpr int scene(int hour) {
+    if (hour < 5 || hour >= 19) return night;
+    if (hour < 7) return sunrise;
+    return hour < 17 ? day : sunset;
+}
+inline QString wallpaper(int mode) {
+    switch (mode) {
+    case sunrise: return "dawn.png";
+    case day: return "day.png";
+    case sunset: return "sunset.png";
+    default: return "night.png";
+    }
+}
 inline int choice() {
     const int value = QSettings("sysvoid-os","sysvoid-os").value("scene",automatic).toInt();
-    return value == day || value == night ? value : automatic;
+    return value >= night && value <= sunset ? value : automatic;
 }
-inline bool dark() {
+inline int currentScene() {
     int mode = choice();
-    return (mode == automatic ? scene(QTime::currentTime().hour()) : mode) == night;
+    return mode == automatic ? scene(QTime::currentTime().hour()) : mode;
 }
+constexpr bool darkScene(int mode) { return mode == night || mode == sunrise; }
+inline bool dark() { return darkScene(currentScene()); }
 inline void select(int mode) {
     QSettings prefs("sysvoid-os","sysvoid-os");
     prefs.setValue("scene",mode);

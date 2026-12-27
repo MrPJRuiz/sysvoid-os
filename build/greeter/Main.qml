@@ -6,7 +6,10 @@ Item {
     width: 1280
     height: 720
     property date now: new Date()
-    readonly property bool night: now.getHours() < 7 || now.getHours() >= 19
+    readonly property int hour: now.getHours()
+    readonly property bool night: hour < 7 || hour >= 19
+    readonly property string wallpaper: hour < 5 || hour >= 19 ? "night.png"
+                                     : hour < 7 ? "dawn.png" : hour < 17 ? "day.png" : "sunset.png"
     readonly property color ink: night ? "#f1f7fc" : "#152a38"
     readonly property color accent: night ? "#9ad8f6" : "#00777a"
     readonly property color glass: night ? "#ed25394d" : "#edf1f9ff"
@@ -32,15 +35,15 @@ Item {
     }
     Image {
         anchors.fill: parent
-        source: "file:///usr/share/sysvoid-os/" + (root.night ? "night.png" : "day.png")
+        source: "file:///usr/share/sysvoid-os/" + root.wallpaper
         fillMode: Image.PreserveAspectCrop
     }
     Rectangle {
         width: parent.width
         height: parent.height * 0.56
         gradient: Gradient {
-            GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 0.49; color: root.night ? "#20203550" : "#68203550" }
+            GradientStop { position: 0; color: "#85132639" }
+            GradientStop { position: 0.42; color: root.wallpaper === "night.png" ? "#32203550" : "#75182c40" }
             GradientStop { position: 1; color: "transparent" }
         }
     }
@@ -74,15 +77,15 @@ Item {
         Row {
             height: 40
             LabelText {
-                height: 40; text: "sys"; font.family: "Manrope"; font.weight: Font.Medium
+                height: 40; text: "sys"; color: "white"; font.family: "Manrope"; font.weight: Font.Medium
                 font.pixelSize: 31; font.letterSpacing: -1.3
             }
             LabelText {
-                height: 40; text: "Void"; font.family: "Manrope"; font.weight: Font.ExtraBold
+                height: 40; text: "Void"; color: "white"; font.family: "Manrope"; font.weight: Font.ExtraBold
                 font.pixelSize: 31; font.letterSpacing: -1.3
             }
             LabelText {
-                leftPadding: 9; height: 40; topPadding: 4; text: "OS"; color: root.accent
+                leftPadding: 9; height: 40; topPadding: 4; text: "OS"; color: "#cbf1ff"
                 font.family: "Manrope"; font.weight: Font.Bold; font.pixelSize: 16; font.letterSpacing: 2
             }
         }
@@ -92,8 +95,8 @@ Item {
         anchors.rightMargin: 30
         y: 20
         availableWidth: root.width - 300
-        ink: root.ink
-        accent: root.accent
+        ink: "white"
+        accent: "#cbf1ff"
         night: root.night
         enabled: String(config.Weather).toLowerCase() !== "false"
     }

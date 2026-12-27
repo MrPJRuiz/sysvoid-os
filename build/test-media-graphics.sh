@@ -7,6 +7,7 @@ lba=$(xorriso -indev preview.iso -find /live/filesystem.squashfs -exec report_lb
 [[ $lba =~ ^[1-9][0-9]*$ ]]
 offset=$((lba * 2048))
 for path in etc/dkms/framework.conf.d/sysvoid-signing.conf usr/sbin/dkms usr/bin/mokutil usr/sbin/sysvoid-provision usr/lib/x86_64-linux-gnu/libvulkan.so.1.4.372 \
+            usr/share/sysvoid-os/{dawn,day,sunset,night}.png usr/share/sddm/themes/sysvoid/Main.qml boot/grub/themes/sysvoid-os/selector.png \
             opt/sysvoid/{nvidia,nv32,compat32,steam}/SHA256SUMS; do
     unsquashfs -offset "$offset" -cat preview.iso "$path" | cmp - "root/$path"
 done

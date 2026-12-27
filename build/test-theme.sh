@@ -2,6 +2,12 @@
 # Exercise the actual Plasma tools in a disposable home in the staged image.
 set -eu
 cd /build
+for scene in dawn day sunset night; do
+    cmp "/work/artwork/$scene.png" "root/usr/share/sysvoid-os/$scene.png"
+done
+cmp /work/artwork/night.png root/boot/grub/themes/sysvoid-os/selector.png
+cmp /work/build/greeter/Main.qml root/usr/share/sddm/themes/sysvoid/Main.qml
+chroot root sysvoid-os --test
 home=$(chroot root mktemp -d)
 export QT_QPA_PLATFORM=offscreen HOME="$home" LANG=C.UTF-8
 chroot root sysvoid-settings --test-icons

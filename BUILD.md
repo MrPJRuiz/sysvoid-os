@@ -8,7 +8,7 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.27-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.27-realistic-amd64.iso.sha256
 ```
 
 Beta 27 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.

@@ -24,13 +24,19 @@ void syncBin() {
 }
 void applyScene() {
     syncBin();
-    static QString previous;
-    const QString theme = lake::name();
-    if (previous == theme) return;
+    static int previous = lake::automatic;
+    const int scene = lake::currentScene();
+    if (previous == scene) return;
     auto bus = QDBusConnection::sessionBus();
     if (!bus.interface() || !bus.interface()->isServiceRegistered("org.kde.plasmashell")) return;
-    const bool dark = lake::dark();
-    const QString wallpaper = dark ? "night.png" : "day.png";
+    const bool dark = lake::darkScene(scene);
+    const QString theme = dark ? "SysVoidNight" : "SysVoidDay";
+    const QString wallpaper = lake::wallpaper(scene);
+    if (previous != lake::automatic && lake::darkScene(previous) == dark) {
+        if (!QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+wallpaper}))
+            previous = scene;
+        return;
+    }
     // Run helpers in order so concurrent writes cannot undo the icon change.
     if (QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","Icons","--key","Theme","--notify",theme}))
         return;
@@ -50,7 +56,7 @@ void applyScene() {
                           QStringList{"gtk-theme","Breeze"}})
             QProcess::execute("gsettings",QStringList{"set","org.gnome.desktop.interface"}+pair);
     }
-    previous = theme;
+    previous = scene;
 }
 void launch(QString program, QStringList args = {}) {
     if (!QProcess::startDetached(program,args))
@@ -60,8 +66,12 @@ void launch(QString program, QStringList args = {}) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && QString(argv[1]) == "--test") {
-        for (int h = 0; h < 24; ++h)
-            if (lake::scene(h) != (h >= 7 && h < 19 ? 2 : 0)) return 1;
+        const QStringList images{"night.png","dawn.png","day.png","sunset.png"};
+        for (int h = 0; h < 24; ++h) {
+            const auto mode = lake::scene(h);
+            if (mode != "000001122222222223300000"[h]-'0' || lake::wallpaper(mode) != images.at(mode)) return 1;
+            if (lake::darkScene(mode) != (h < 7 || h >= 19)) return 2;
+        }
         return 0;
     }
     QApplication app(argc,argv);

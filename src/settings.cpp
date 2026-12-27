@@ -187,8 +187,8 @@ int main(int argc,char **argv) {
     Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics","pref-gpu"};
     Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig","pref-power"};
     Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics","pref-secure"};
-    Row wallpaper{"Appearance","Choose Automatic, Day or Night for wallpaper, icons and colors","scene","photos"};
-    Row automatic{"Automatic theme","Day from 7 AM to 7 PM, Night from 7 PM to 7 AM","automatic","pref-auto"};
+    Row wallpaper{"Appearance","Choose a lake scene or follow the time of day","scene","photos"};
+    Row automatic{"Automatic theme","Sunrise at 5 AM, day at 7 AM, sunset at 5 PM and night at 7 PM","automatic","pref-auto"};
     Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote","pref-ssh"};
     Row updates{"Software updates","Review available Debian and Flatpak updates","/usr/local/bin/plasma-discover --mode update","pref-upgrade"};
     QList<Page> pages{
@@ -242,8 +242,8 @@ int main(int argc,char **argv) {
             auto result=sysvoid::probe("/usr/bin/mokutil",{"--test-key",key});
             info(gpu+"\nSecure Boot: "+sb+"\n"+(result.isEmpty()?"No confirmed DKMS key enrollment.":result));
         } else if (a=="scene"){
-            QStringList options{"Automatic","Day","Night"};
-            const QList<int> modes{lake::automatic,lake::day,lake::night};
+            QStringList options{"Automatic","Sunrise","Day","Sunset","Night"};
+            const QList<int> modes{lake::automatic,lake::sunrise,lake::day,lake::sunset,lake::night};
             auto choice=QInputDialog::getItem(&window,"Appearance","Wallpaper, icons and colors",
                 options,modes.indexOf(lake::choice()),false);
             if (!choice.isEmpty()) lake::select(modes.at(options.indexOf(choice)));
@@ -313,7 +313,7 @@ int main(int argc,char **argv) {
                                 toggle->setChecked(enabled());
                                 QMessageBox::warning(toggle,"Automatic updates","Could not save this setting.");
                             }
-                        } else lake::select(on ? lake::automatic : lake::dark() ? lake::night : lake::day);
+                        } else lake::select(on ? lake::automatic : lake::currentScene());
                         toggle->setText(toggle->isChecked()?"On":"Off");
                     });
                     QObject::connect(button,&QPushButton::clicked,toggle,&QPushButton::click);

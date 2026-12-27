@@ -46,11 +46,11 @@ Setup lets you choose space in GiB using a slider or numeric field. Read the [in
 
 Setup creates a dedicated EFI partition and Linux root, then registers a sysVoid OS firmware entry. The themed selector checks for Windows Boot Manager and its boot configuration store at every startup. Select Windows with the arrow keys and Enter, or wait ten seconds for sysVoid OS.
 
-![Installed OS selector with Windows Boot Manager selected](docs/selector.png)
+![Live USB boot selector](docs/lake-menu.png)
 
 ## Sign-in and desktop
 
-The login screen follows the day and night schedule and includes a local clock, account and password fields, larger text and power controls. The boot selector uses the moonlit lake at all hours and keeps GRUB’s vertical keyboard navigation.
+The login screen follows the four local wallpaper times independently of personal desktop overrides and includes a local clock, account and password fields, larger text and power controls. The boot selector uses the moonlit lake at all hours and keeps GRUB’s vertical keyboard navigation.
 
 The sign-in screen uses the Manrope wordmark and an Inter Display clock. A large white time sits above the weekday and date. New Plasma panels use a compact 12-hour clock over the US date. Click it to open the [calendar](docs/clock.png). Existing panel customizations are preserved. When a connection is available before sign-in, the greeter requests local conditions from [wttr.in](https://github.com/chubin/wttr.in) over HTTPS. The service sees the public IP and estimates the city. VPNs can change the result. The greeter sends no account names, passwords or GPS coordinates. US locations use °F and other locations use °C.
 
@@ -90,9 +90,13 @@ The Explorer interface is new C++ and Qt code built on KDE's KIO file widgets. T
 
 The boot selector, installer, sign-in screen and Start menu share the same [wolf artwork](artwork/icons/start.svg). Night mode lightens the outer fur for contrast.
 
-The default theme follows the local clock. Day starts at 7:00 AM and Night starts at 7:00 PM. Open **Settings → Personalization → Appearance** to keep either theme on. Turning off **Automatic theme** under Personalization keeps the current look.
+The realistic alpine lake is the default. The desktop and login screen use fixed local times. Open **Settings → Personalization → Appearance** to choose any one scene or return to Automatic. Turning off **Automatic theme** keeps the current desktop scene.
 
-The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors change together. Day uses the original desktop and app icon colors. Night brightens the midtones while retaining each icon’s hue. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
+| Sunrise · 5 AM | Day · 7 AM | Sunset · 5 PM | Night · 7 PM |
+| --- | --- | --- | --- |
+| ![Sunrise](artwork/dawn.png) | ![Day](artwork/day.png) | ![Sunset](artwork/sunset.png) | ![Night](artwork/night.png) |
+
+The wolf Start icon, pinned apps, Settings and Plasma colors switch to Day at 7 AM and Night at 7 PM. Day uses the original desktop and app icon colors. Night brightens the midtones while retaining each icon’s hue. KDE apps inherit the desktop palette. GTK apps can use Breeze and the system preference. Apps with custom interfaces, web pages and document colors can differ.
 
 ![Daytime Start menu](docs/start.png)
 
@@ -120,6 +124,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+The [realistic wallpaper edition](docs/sysvoid-os-0.5.0-beta.27-realistic-amd64.iso.sha256) repackages Beta 27 with rebuilt desktop applications, new artwork and an updated greeter. The package list matched Beta 27. All three native tests and the theme, Files, Store and media checks passed. A Secure Boot live VM displayed the moonlit menu and all four desktop scenes when its clock changed. SDDM test mode displayed each matching background. The installation tests below used the original Beta 27 image.
 
 [Beta 27 test results](docs/beta27.md) cover the [remaining 67 source projects](docs/beta27-review.tsv), coordinated library changes and installer tests.
 
