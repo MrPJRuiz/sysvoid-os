@@ -1,0 +1,18 @@
+Source	Beta 40	Beta 41	Integration
+apache-arrow	26.0.1-1+b1	27.0.0	Rebuilt liborcus against Arrow and Parquet 27 with the compute library.
+boost1.92	1.92.0-4+b1	1.93.0	Thread and locale installed. LibreOffice still needs the 1.92 pair.
+box2d	2.4.1-4	3.2.0	New API tested with a falling body. LibreOffice slideshows still require 2.4.1.
+codec2	1.2.0-5	1.3.0	FFmpeg rebuilt for 1.3.
+discount	2.2.7-2.1+b2	3.0.2.0	Rebuilt Discover PackageKit, Okular and both KMail consumers.
+firmware-free	20241210-3	20241210-3	All installed firmware payloads matched the December 24 tree after rebuilding xircom_pgs from source. Debian split package retained.
+icu	78.3-2	79.1	Phone number library uses 79. Qt and other applications still need 78.
+libdisplay-info	0.3.0-1+b1	0.4.0	mpv uses 0.4. Mesa and KWin still require 0.3.
+libical3	3.0.20-3	4.0.9	KCalendarCore uses ABI 4. The timestamp signal is unrelated.
+libnfs	5.0.2-2	8.1.0	Rebuilt VLC NFS plugin. Network share tests require an NFS server.
+libphonenumber	8.13.51+ds-6+b4	9.0.46	Rebuilt Itinerary and Evolution address book. Used the upstream generated metadata.
+nettle	3.10.2-1+b1	4.0	Debian nettle4 packages supply Nettle 9 and Hogweed 7 for libRIST. GnuTLS and others need the prior ABI.
+pmdk	1.13.1-2	2.1.4	libpmem updated. Non-PMEM tests passed, with skips. Three simulated persistence tests failed. No DAX hardware.
+poppler	26.11.0-3	26.12.0	Rebuilt PDF utilities, Qt, GLib, C++ and Itinerary. LibreOffice still requires 166.
+simdjson	5.1.1-3	5.5.0	Rebuilt Arrow with ABI 40.
+webrtc-audio-processing	1.3-3+b3	2.1	Rebuilt PipeWire echo cancellation plugin for API 2.
+xmlsec1	1.3.12-2	1.3.13	libpskc uses 10313. LibreOffice still needs 10312.

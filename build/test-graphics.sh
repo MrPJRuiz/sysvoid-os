@@ -21,7 +21,7 @@ done
 for bits in 64 32; do
     target=root
     [[ $bits == 64 ]] || target=$work
-    gcc -m$bits -Igraphics/prefix/include /work/tests/vulkan.c -Lgraphics/vk$bits/loader \
-        -lvulkan -o "$target/tmp/sysvoid-vk-test"
+    gcc -m$bits -Igraphics/prefix/include /work/tests/vulkan.c -L"$target/usr/lib/$(gcc -m$bits -print-multiarch)" \
+        -l:libvulkan.so.1 -o "$target/tmp/sysvoid-vk-test"
     VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json unshare -n chroot "$target" /tmp/sysvoid-vk-test
 done

@@ -2,7 +2,7 @@
 set -euo pipefail
 test -f /.dockerenv
 cd /build
-unshare -n python3 /work/build/test-pool39.py /work/build/beta40.sha256
+unshare -n python3 /work/build/test-pool39.py /work/build/beta40.sha256 "$@"
 unshare -n chroot root bash -euo pipefail <<'TEST'
 export LC_ALL=C.UTF-8
 for old in libcbor0.10 libgit2-1.9 libllhttp9.4 libopenexr-3-4-33 libxapian30 libcdio19t64 libdc1394-25; do

@@ -1,0 +1,191 @@
+Beta 41 staging and ISO checks
+eff12fec1cb6552e84afe8e08252cbd4e798957802176f22fd323cd6e4a58bb3  sysvoid-os-0.5.0-beta.41-amd64.iso
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+updates41 PASS
+13 sections, 71 pages checked
+1239/1239 Qt consumers passed
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+Checked 6303 ELF files for retired dependencies
+939/939 updated ELF objects passed dependency and relocation checks
+Reading package lists...
+Building dependency tree...
+Reading state information...
+liborcus-0.22.so.0 loaded libarrow.so.2700
+liborcus-0.22.so.0 loaded libparquet.so.2700
+libarrow.so.2700 loaded libsimdjson.so.40
+libavcodec.so.63 loaded libcodec2.so.1.3
+libmpv.so.2 loaded libdisplay-info.so.4
+vlc/plugins/access/libnfs_plugin.so loaded libnfs.so.18
+spa-0.2/aec/libspa-aec-webrtc.so loaded libwebrtc-audio-processing-2.so.1
+libKF6CalendarCore.so.6 loaded libical.so.4.0
+libKPim6Itinerary.so.6.9 loaded libpoppler.so.167
+libKPim6Itinerary.so.6.9 loaded libphonenumber.so.9
+libebook-contacts-1.2.so.5 loaded libphonenumber.so.9
+libphonenumber.so.9 loaded libicuuc.so.79
+libphonenumber.so.9 loaded libboost_thread.so.1.93.0
+libpskc.so.0 loaded libxmlsec1.so.10313
+librist.so.4 loaded libnettle.so.9
+librist.so.4 loaded libhogweed.so.7
+qt6/plugins/okular_generators/okularGenerator_md.so loaded libmarkdown.so.3
+libkmailmarkdown.so.6 loaded libmarkdown.so.3
+qt6/plugins/discover/packagekit-backend.so loaded libmarkdown.so.3
+pdfinfo version 26.12.0
+Copyright 2005-2026 The Poppler Developers - http://poppler.freedesktop.org
+Copyright 1996-2011, 2022 Glyph & Cog, LLC
+convert /tmp/tmp.i6DVslFKEd/hello.txt as a Writer document -> /tmp/tmp.i6DVslFKEd/hello.pdf using filter : writer_pdf_Export
+Pages:           1
+sysVoid compatibility 41
+Parallel unsquashfs: Using 24 processors
+178 inodes (2649 blocks) to write
+
+
+created 178 files
+created 15 directories
+created 0 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Verified offline graphics packages in preview.iso
+libc6:i386	2.44-7
+libvulkan1:i386	1.4.372.0-0sysvoid1
+steam-installer	1:1.0.0.87~ds-3
+Installed Steam launcher and 32-bit libraries in disconnected copy
+Box2D 3 falling body y=4.979 after 60 steps
+libnfs client context created and closed
+libpmem map, sync, unmap and readback passed on ordinary storage
+poptest:100% tests passed out of 65
+caltest:100% tests passed out of 510
+boxresult:All Box2D tests passed!
+[==========] 314 tests from 12 test suites ran. (2078 ms total)
+[  PASSED  ] 314 tests.
+libRIST isolated loopback, first run
+ 95/125 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode packet loss 10% FAIL 6.12s exit status 1
+ 96/125 advanced+unicast+server+phase-c - libRIST:Advanced profile server mode packet loss 25% (native NACK) FAIL 2.06s exit status 1
+Ok:                108
+Expected Fail:     11
+Fail:              2
+Skipped:           4
+Repeated packet loss tests
+1/6 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode packet loss 10% OK 8.03s
+2/6 advanced+unicast+server+phase-c - libRIST:Advanced profile server mode packet loss 25% (native NACK) OK 8.03s
+3/6 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode packet loss 10% OK 8.03s
+4/6 advanced+unicast+server+phase-c - libRIST:Advanced profile server mode packet loss 25% (native NACK) OK 8.03s
+5/6 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode packet loss 10% OK 8.03s
+6/6 advanced+unicast+server+phase-c - libRIST:Advanced profile server mode packet loss 25% (native NACK) OK 8.03s
+KDE module exit codes
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+Verified all 51 package payloads with dpkg -V in a disconnected extraction.
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 9b148b8f465b43664925aa204ae4d51331c6fec2c4032f6fda9c08e505647080 unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 2ab48eadfc96eed69b3f10b459c4c92d4732d98e714369d790a767010d287c62 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel d870ecf07aa7fcb8f4cb1bc74bc82ddfadc4ef575572505187bf619f9d611712 unchanged
+/tailfile d870ecf07aa7fcb8f4cb1bc74bc82ddfadc4ef575572505187bf619f9d611712 unchanged
+/far d870ecf07aa7fcb8f4cb1bc74bc82ddfadc4ef575572505187bf619f9d611712 unchanged
+/high 98fa1179bad00f6f9c2be2e15c2f2d27176b4fc5b527f2e59a5bf671c846162d unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+VM test observations
+One live USB boot required a reset after a firmware error. All three installed guests reached graphical login.
+Shared disk Settings opened with Qt 6.12.1. Zero failed services. No segfault or KCrash matches in the boot journal.
+Steam launcher, 32-bit Vulkan and Z3 installed without networking. dpkg --audit and apt-get check clean.
+Separate disk DKMS build completed offline in driver test mode. Enrollment prompt captured with 28 seconds remaining.
+After reboot SecureBoot enabled. /var/lib/dkms/mok.pub enrolled. NVIDIA 620.85.02 signed by DKMS module signing key.
+Qt 6.12.1. dpkg audit clean. No failed services.

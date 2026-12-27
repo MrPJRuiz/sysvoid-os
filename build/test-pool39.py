@@ -7,9 +7,16 @@ import sys
 
 root = Path("root")
 manifest = Path(sys.argv[1] if len(sys.argv) > 1 else "/work/build/beta39.sha256")
+# Later manifests supersede specific packages in historical checks.
+updates = {}
+for later in sys.argv[2:]:
+    for row in Path(later).read_text().splitlines():
+        package, version, arch = row.split()[1].split("_")
+        updates[package, arch] = version
 targets = set()
 for row in manifest.read_text().splitlines():
     name, version, arch = row.split()[1].split("_")
+    version = updates.get((name, arch), version)
     if arch == "i386.deb":
         continue  # The offline bundle is checked separately.
     installed = subprocess.check_output(["chroot", "root", "dpkg-query", "-W", "-f=${Version}", name],text=True)
@@ -27,6 +34,9 @@ for row in manifest.read_text().splitlines():
 
 def check(path):
     command = ["ldd", "-r", path]
+    # Discover loads backends with its private support library already loaded.
+    if "/qt6/plugins/discover/" in path:
+        command = ["env", "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/plasma-discover", *command]
     # Python extension symbols are exported by their interpreter.
     if path.startswith("/usr/lib/python3/dist-packages/") and ".cpython-" in path:
         module, suffix = Path(path).name.split(".cpython-", 1)

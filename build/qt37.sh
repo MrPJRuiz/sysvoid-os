@@ -46,8 +46,10 @@ find "$qt/plugins/sqldrivers" -type f -name 'libqsql*.so' ! -name libqsqlite.so 
 # The first bootstrap stages the SDK as unpackaged files.
 find root/opt/sysvoid-qt/plugins/sqldrivers -type f -name 'libqsql*.so' ! -name libqsqlite.so -delete
 for bin in "$qt"/bin/sysvoid-*;do cp "$stage/bin/${bin##*/}" "$bin";done
+find "$qt" -type f -name "*.debug" -delete
 for part in Core Gui Widgets DBus Network;do
     cp "nativeqt/lib/libQt6$part.so.6.12.1" "$qt/lib/libQt6$part.so.6"
+    chrpath -d "$qt/lib/libQt6$part.so.6"
 done
 cp "$stage/lib/libkwin.so.6" "$qt/lib/"
 ln -sfn /usr/lib/qt6/libexec "$qt/libexec"

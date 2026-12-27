@@ -10,6 +10,10 @@ retired = {"libcfitsio.so.10", "libkpmcore.so.13", "libsimdutf.so.39", "libjbig.
 retired.update({"libcbor.so.0.10", "libgit2.so.1.9", "libllhttp.so.9.4", "libxapian.so.30",
                 "libdc1394.so.25", "libcdio.so.19", "libOpenEXR-3_4.so.33",
                 "libOpenEXRCore-3_4.so.33", "libOpenEXRUtil-3_4.so.33"})
+retired.update({"libphonenumber.so.8", "libarrow.so.2600", "libarrow_compute.so.2600", "libparquet.so.2600",
+                "libsimdjson.so.36", "libcodec2.so.1.2", "libmarkdown.so.2",
+                "libnfs.so.14", "libwebrtc-audio-processing-1.so.3"})
+retired.update("libical" + suffix + ".so.3" for suffix in ("", "-glib", "ss", "vcal", "_cxx", "ss_cxx"))
 count = 0
 errors = []
 
