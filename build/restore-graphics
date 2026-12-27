@@ -29,13 +29,13 @@ for group in mesa compat32 nvidia nv32; do
     done <"$group/SHA256SUMS"
 done
 if (( ! ${#files[@]} )); then echo "No newer supported packages to roll back."; exit 0; fi
-opts=(--no-download --no-remove --allow-downgrades --no-install-recommends -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "${files[@]}")
+opts=(--no-remove --allow-downgrades --no-install-recommends -o Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list -o Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d install "${files[@]}")
 plan=$(apt-get -s "${opts[@]}")
 while read -r op name rest; do
     if [[ $op == Inst && -z ${selected[${name%%:*}]+yes} ]]; then echo "Unexpected change to $name"; exit 3; fi
 done <<< "$plan"
 if [[ $1 == --restore ]]; then
-    apt-get -y "${opts[@]}"
+    unshare -n apt-get -y "${opts[@]}"
     apt-get check
     update-initramfs -u
     echo "Restart to load the restored drivers."

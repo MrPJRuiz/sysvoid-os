@@ -1,0 +1,42 @@
+Input	SHA256	Source
+deps/bc.up	ae470fec429775653e042015edc928d07c8c3b2fc59765172a330d3d87785f86	https://ftp.gnu.org/gnu/bc/bc-1.08.2.tar.gz
+deps/sbc.up	a1ada76ef35e5af9c2fbd063754dc9e37a8d989417c6eb1ecebb089b1383ae9e	https://www.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz
+deps/raqm.up	3d0add115f7d4a9410d3377462ed3c05e86342193ef984183e4380e3787b2d4c	https://github.com/HOST-Oman/libraqm/releases/download/v0.11.0/raqm-0.11.0.tar.xz
+deps/vulkan-tools.up	fdd5cf60b773937a0cbcfae410b1a5ea5644ee8f0046ff4d453e3624d3e8b54b	https://codeload.github.com/KhronosGroup/Vulkan-Tools/tar.gz/refs/tags/v1.4.372
+deps/ksanecore.up	7fb79840d0a68e1eaa654d029920bc2269158031f7eb88038edd2dd323cc36f2	https://download.kde.org/stable/release-service/26.12.0/src/ksanecore-26.12.0.tar.xz
+deps/skanpage.up	3171ac6d4222b9eef9911bc7a674fbd5a5b348980ba829f5babd000b2f2065d1	https://download.kde.org/stable/release-service/26.12.0/src/skanpage-26.12.0.tar.xz
+deps/bc_1.07.1-4.dsc	bd9acd6ac43d7729c02e6d362b1d5601c1733ad4fa6ac64d8b317d98135a4f5b	Debian source package descriptor
+deps/ksanecore_26.04.0-1.dsc	7cd0deea7d336ba0746bcb6a99f07bc3b051faf8f1822785abb35473af93f5a1	Debian source package descriptor
+deps/libwacom_2.20.0-1.dsc	8979b0c4221fca6daafb0cbf73a19ed860fa4cedd72c9fefadf7e1b6b03094e5	Debian source package descriptor
+deps/mbedtls_3.6.7-3.dsc	a468f939a098d45c5a6f64ac91a5bb41ff188d5562edbcb37aaed59f767df25f	Debian source package descriptor
+deps/pavucontrol_6.1-1.dsc	878f0fb82d91c795d08376886cf0f6e8ad3c95fa57ef8e2d79b6a6201ceb75b9	Debian source package descriptor
+deps/python-hidapi_0.15.0-1.dsc	3485a3013efe9b90d3cfd1c6774084216405ca5f20fb3050bb1269106aba43e3	Debian source package descriptor
+deps/pyusb_1.2.1-3.dsc	68a8d7ebeb93c8648e269ca8c109e7ee41801226e41a01181878a5df2dd0998e	Debian source package descriptor
+deps/raqm_0.10.5-1.dsc	d53d73c6cc800602c0264270fb00039091cb4c548f13ca0a55dfdeef00c4faad	Debian source package descriptor
+deps/rust-threecpio_0.14.0-1.dsc	f571f02ecce72f5d4e6e68648f8b3a9a8b1953abe30f0fb7b29d28dea4f3ce86	Debian source package descriptor
+deps/sbc_2.1-1.dsc	6fb4f1967c9366b3efa4240f6b951ab604620966f5cce9041117d27f3e10babc	Debian source package descriptor
+deps/skanpage_26.04.0-1.dsc	38204fc31fb1524b3c8bd4b45e7dbf842a639d280524e181bf4b56a06fbabe1e	Debian source package descriptor
+deps/vulkan-tools_1.4.341.0+dfsg1-1.dsc	f23ee185f0246c2bd577d1c0c8ea55c2700598972802765052a166228e227e5a	Debian source package descriptor
+patchset/tesseract.up	0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd	https://codeload.github.com/tesseract-ocr/tesseract/tar.gz/refs/tags/5.5.6
+patchset/ktextaddons.up	93d286626c75a6c4be76e8f2599a53d0bd3092efb8fa15a561e2edaa9f381e3a	https://download.kde.org/stable/ktextaddons/ktextaddons-2.3.1.tar.xz
+patchset/cracklib2.up	503573391cfea3e1fca0b7ea0011c887f87f49cf2a97db9a54f92094e604b82b	https://github.com/cracklib/cracklib/releases/download/v2.10.4/cracklib-2.10.4.tar.xz
+patchset/nss.up	47d7eee0f01d71180545ab3f20b55bbfafca7420ae764b2e0ef3cf5fbf93f819	https://archive.mozilla.org/pub/security/nss/releases/NSS_3_135_RTM/src/nss-3.135.tar.gz
+patchset/openrgb.up	5983cd8daf5fd0d56c83e3d0699bdb7429a69702d7147f8883a27c252dcc367d	https://gitlab.com/CalcProgrammer1/OpenRGB/-/archive/release_1.1/OpenRGB-release_1.1.tar.gz
+patchset/cracklib2_2.10.2-0.1.dsc	6bc785e12892316bbad489f71855eef7df46431bf6ed125e6f5def42c9668ead	Debian source package descriptor
+patchset/ktextaddons_2.3.0-2.dsc	c9cfc990f48c1bb278e6cda7e55d6e96c0121d04c7900335b05f5f64ad98e547	Debian source package descriptor
+patchset/nss_3.134-1.dsc	adb0bd2dc770dcc7eaa27446c84f3f2b9ca050440ccd2fee88dbda758d7ed514	Debian source package descriptor
+patchset/openrgb_1.0+ds-0.1.dsc	328d0e0dbe2124b02d6a188971f84556c700d17bed9e2913ed603293645c465e	Debian source package descriptor
+patchset/tesseract_5.5.4-1.dsc	d4b356be8689d004065136e091c823b5e1bd07b84e7d21fee11886bd2fe86e83	Debian source package descriptor
+morepkg/editorconfig-core.up	9d8b420b56a969ea3cf784861c72d26fa0e158fa1494d732df2c8a1480d36a5c	https://codeload.github.com/editorconfig/editorconfig-core-c/tar.gz/refs/tags/v0.12.11
+morepkg/faac.up	104049c62240d09cf1c98ebf842488dc2cecfccd510aaba36f7ef4cc0d39e6d9	https://codeload.github.com/FreewareAdvancedAudio/faac/tar.gz/refs/tags/faac-3.1.2
+morepkg/onetbb.up	f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20	https://codeload.github.com/uxlfoundation/oneTBB/tar.gz/refs/tags/v2023.3.0
+morepkg/editorconfig-core_0.12.10+~0.17.1-3.dsc	f61db9d0ec8d27ed3392665f8f0c677a884ceb98737749886fe5344cf583c14d	Debian source package descriptor
+morepkg/faac_3.1.1-1.dsc	1b8892f4045a07d4056d7a333ef05a6f4391508ee7dda8dd53d4b03e11a62afc	Debian source package descriptor
+morepkg/onetbb_2023.1.0-3.dsc	1a353e5d33b94b7b84fceb2610bf21091ad46e0a5763c152f1ff3b677640554a	Debian source package descriptor
+deps/cpio.tar.gz	2d2a25ff69b8029d2bdf8c4db3316940f9f00bde04dda583f5c7f8c6fc263411	https://static.crates.io/crates/threecpio/threecpio-0.14.1.crate
+deps/wacom.tar.gz	1a4d040937f82462d2bc6a7737eba98ee603e8df96a2ae89d8406f71b81265f2	https://codeload.github.com/linuxwacom/libwacom/tar.gz/refs/tags/libwacom-2.20.1
+deps/mbedtls-3.6.8.tar.bz2	bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b	https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
+deps/pulse.tar.xz	e93a7836c7307dcbc989e95fc7ec0878322514c475fabd90e89ed52fd4f15d32	https://freedesktop.org/software/pulseaudio/pavucontrol/pavucontrol-6.2.tar.xz
+deps/hidapi.tar.gz	b5c05863d2beacd47a859b2ea161852e5b7e08ef18430fe8f305ec5283132cdc	https://files.pythonhosted.org/packages/c0/9a/ee9ba032dd4461652ed0e4b58db9da04a6747f79a5841a0c0fc5ae1def67/hidapi-0.16.0.tar.gz
+deps/pyusb.tar.gz	3af070b607467c1c164f49d5b0caabe8ac78dbed9298d703a8dbf9df4052d17e	https://files.pythonhosted.org/packages/00/6b/ce3727395e52b7b76dfcf0c665e37d223b680b9becc60710d4bc08b7b7cb/pyusb-1.3.1.tar.gz
+extra/libcaca_0.99.beta20-8.dsc	49390a9dcf384dd4576ed9b1a4a33367b4ab974ad08a0fd0f76b4bd95da4b814	Debian source package descriptor

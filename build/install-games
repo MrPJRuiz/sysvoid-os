@@ -24,7 +24,7 @@ for group in "${bundles[@]}"; do
 done
 dpkg --add-architecture i386
 unshare -n apt-get -y --no-remove --no-install-recommends \
-    -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "${packages[@]}"
+    -o Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list -o Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d install "${packages[@]}"
 
 [[ $1 == gaming ]] || exit 0
 echo SYSVOID_EOS

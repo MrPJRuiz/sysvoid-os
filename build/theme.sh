@@ -1,6 +1,8 @@
 #!/bin/bash
 set -eu
 cd /build/root
+mkdir -p opt/sysvoid/offline/sources.list.d
+: >opt/sysvoid/offline/sources.list
 python3 -B /work/build/palette.py
 icons=/usr/share/sysvoid-os/icons
 cp ".$icons/start.svg" ".$icons/sysvoid-start.svg"

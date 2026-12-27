@@ -1,10 +1,18 @@
-# Build and test sysVoid OS Beta 38
+# Build and test sysVoid OS Beta 39
 
-The Beta 38 ISO was staged from the verified Beta 37 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
+The Beta 39 ISO was staged from the verified Beta 38 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
 
 The Qt stage requires the pinned SDK and source archives, the Debian development packages listed in `build/all.sh` and the experimental source index. It builds Qt Base with relocation reduction disabled and skips early theme changes until a platform theme exists. Plasma Shell, KWin and the application menu are built with the matching SDK. The local runtime package registers the system library path, diverts the selected binaries and retains the distribution files. Regenerate the package after Qt, Plasma or Haruna updates. Run `build/test-qt37.sh` and `python3 /work/build/test-qt-loader37.py` from the builder's staging directory with proc mounted in the root. Boot the ISO through SDDM and verify the Plasma session even when all command-line checks pass.
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
+
+## Beta 39 inputs
+
+Keep the local `out/Beta39-packages/` folder with this build. Its 54 Debian packages are required by `build/update39.sh`. They are outside Git. The accompanying local archive `out/Beta39-inputs.tar.zst` preserves selected build inputs, packaging and lab scripts for reference. It is not an automated rebuild recipe. In the builder, run `(cd /work/out/Beta39-packages && sha256sum -c /work/build/beta39.sha256)`. The [source receipts](docs/beta39-sources.tsv) identify inputs for the local rebuilds. A checkout by itself cannot regenerate this binary set.
+
+The GL plugin uses the libcaca event queue. The local libcaca build exports `_push_event` with default visibility in caca/caca_internals.h. It uses Debian's plugin configuration, omitting documentation from the architecture build. Package the kcmshell6 and kcmdesktopfilegenerator tools from the same 6.33.0 kcmutils build as the libraries. Keep the generator in /usr/libexec/kf6 for compatibility.
+
+Run `bash /work/build/test-updates39.sh` after applying the updates. The test checks the installed versions, ELF relocations, Python extensions, settings discovery, Vulkan, boot archive and package consistency. The graphics test requires both 32-bit and 64-bit linker inputs in /build/graphics. The [release report](docs/beta39.md) distinguishes checks on the finished image from source build tests.
 
 ## Before each build
 
@@ -16,10 +24,10 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.38-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.39-amd64.iso.sha256
 ```
 
-Beta 38 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 39 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
 
 The performance stage runs after store integration. It installs the user indexing slice, the deferred startup target, the Software Store notifier launcher and the ZRAM sizing rule. The new desktop layout lives in build/theme.sh. To test it, use a new profile with no saved Plasma positions. See [Beta 33](docs/beta33.md) for the runtime checks.
 

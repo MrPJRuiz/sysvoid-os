@@ -29,7 +29,7 @@ bool checkBundle(bool install) {
     if (!run("/usr/bin/sha256sum",{"-c","--quiet","SHA256SUMS"})) return false;
     auto packages=cache.entryList({"*.deb"},QDir::Files);
     if (!packages.contains("nvidia-open_620.85.02-0sysvoid1_amd64.deb")) return false;
-    QStringList args{"-o","Dir::Etc::sourcelist=/dev/null","-o","Dir::Etc::sourceparts=-",
+    QStringList args{"-o","Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list","-o","Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d",
                      "-y","--no-remove","--no-install-recommends"};
     if (!install) args<<"--simulate";
     args<<"install";

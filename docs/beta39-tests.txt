@@ -1,0 +1,180 @@
+Beta 39 | 2026-12-27 | source builds
+Test project /build/beta39/sdk/sysvoid
+    Start 1: scene-boundaries
+1/7 Test #1: scene-boundaries .................   Passed    0.01 sec
+    Start 2: storage-policy
+2/7 Test #2: storage-policy ...................   Passed    0.00 sec
+    Start 3: steam-options
+3/7 Test #3: steam-options ....................   Passed    0.02 sec
+    Start 4: quiet-hours
+4/7 Test #4: quiet-hours ......................   Passed    0.02 sec
+    Start 5: boost-and-display
+5/7 Test #5: boost-and-display ................   Passed    0.00 sec
+    Start 6: enrollment-dialog
+6/7 Test #6: enrollment-dialog ................   Passed    0.21 sec
+    Start 7: advanced-settings
+7/7 Test #7: advanced-settings ................   Passed    0.04 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.30 sec
+13 sections, 71 pages checked
+morepkg/tbbretry:100% tests passed out of 177
+deps/mblog:100% tests passed out of 140
+test result: ok. 118 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+Ok:                16
+Fail:              0
+Skipped:           1
+NSS test profile forward and backward readback passed
+Staging and media
+1268/1268 Qt consumers passed
+Verified offline graphics packages in preview.iso
+eb4f1eee06de52f4f7eaa9023229c39ddb967988fe97efde6a268a950b1725ae  preview.iso
+Extracted SquashFS
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+Checked 6285 ELF files for retired dependencies
+1.3.1 /usr/lib/python3/dist-packages/hid.cpython-314-x86_64-linux-gnu.so
+1.3.1 /usr/lib/python3/dist-packages/hid.cpython-315-x86_64-linux-gnu.so
+libgstreamer-gl1.0-0 1.28.10-1
+libgstreamer-plugins-bad1.0-0 1.28.10-3+b1
+libgtk-4-1 4.24.2-0sysvoid1
+libgtk-4-common 4.24.2-0sysvoid1
+libnice10 0.1.24-0sysvoid1
+1.28.10-1
+1.28.10-1
+1.28.10-1
+skanpage 26.12.0
+'DISPLAY' environment variable not set... skipping surface info
+Vulkan Instance Version: 1.4.372
+	deviceName         = llvmpipe (LLVM 22.1.8, 256 bits)
+init
+Reading package lists...
+Building dependency tree...
+Reading state information...
+240/240 updated ELF objects passed dependency and relocation checks
+libc6:i386	2.44-7
+libvulkan1:i386	1.4.372.0-0sysvoid1
+steam-installer	1:1.0.0.87~ds-3
+Installed Steam launcher and 32-bit libraries in disconnected copy
+Settings module exit codes
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+VM storage verification
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 35f3184e59de9298ab787997b262f319176c1decacc9691c357e01631f0ff6db unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 6c3aecd2cc2dae2bf282d2b2afd6ead7d5e873442fdf8d8abf281292d0ba1df6 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel b6059b050fa2f34bb61a785066266bd57e8c2cc9cd1f62d875e423008b7e3d36 unchanged
+/tailfile b6059b050fa2f34bb61a785066266bd57e8c2cc9cd1f62d875e423008b7e3d36 unchanged
+/far b6059b050fa2f34bb61a785066266bd57e8c2cc9cd1f62d875e423008b7e3d36 unchanged
+/high 66c70b619b4cec66e5810b10a0bd60e8b10c3704680ecd21231d5c5b7e45e79e unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Installed guest console observations (offline virtual machines)
+Shared guest: Qt 6.12.1, zero failed system units, dpkg audit clean.
+Steam launcher and i386 Vulkan installed. apt-get check passed.
+Separate guest after MOK enrollment and reboot:
+SecureBoot enabled
+/var/lib/dkms/mok.pub is already enrolled
+NVIDIA module version 620.85.02
+NVIDIA signer DKMS module signing key
+Qt 6.12.1
+dpkg audit clean and zero failed system units
+No physical NVIDIA adapter in guest.

@@ -2,6 +2,10 @@
 # No network devices in this mount tree's test process.
 set -euo pipefail
 cd /build
+test -f root/opt/sysvoid/offline/sources.list
+test ! -s root/opt/sysvoid/offline/sources.list
+test -d root/opt/sysvoid/offline/sources.list.d
+test -z "$(ls -A root/opt/sysvoid/offline/sources.list.d)"
 for bundle in compat32 nv32 steam; do
     (cd root/opt/sysvoid/$bundle && sha256sum --quiet -c SHA256SUMS)
 done
@@ -36,7 +40,7 @@ unshare -n chroot root /bin/bash -ec '
     sha256sum --quiet -c SHA256SUMS
     test -f nvidia-open_620.85.02-0sysvoid1_amd64.deb
     test -d /lib/modules/7.4-amd64/build
-    apt-get -s --no-remove --no-install-recommends -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install /opt/sysvoid/nvidia/*.deb
+    apt-get -s --no-remove --no-install-recommends -o Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list -o Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d install /opt/sysvoid/nvidia/*.deb
 '
 
 # Load the real SDDM theme, including both fonts, without a network or a display.
@@ -57,7 +61,7 @@ fi
 unshare -n chroot root bash -ec '
 cd /opt/sysvoid
 check() {
-  apt-get -s -o APT::Architectures::=amd64 -o APT::Architectures::=i386 --no-install-recommends --no-remove -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "$@"
+  apt-get -s -o APT::Architectures::=amd64 -o APT::Architectures::=i386 --no-install-recommends --no-remove -o Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list -o Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d install "$@"
 }
 check ./compat32/*.deb
 check ./compat32/*.deb ./steam/*.deb

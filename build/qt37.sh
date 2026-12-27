@@ -3,20 +3,29 @@
 set -euo pipefail
 test -f /.dockerenv
 cd "${1:-/build}"
-if ! test -f nativeqt/lib/libQt6Widgets.so.6.12.1; then
+# Invalidate earlier native builds when the patch list or recipe changes.
+recipe=$(sha256sum /work/build/qt{37,39}.sh)
+if [[ ! -f nativeqt/lib/libQt6Widgets.so.6.12.1 || "$(cat nativeqt/.sysvoid-recipe 2>/dev/null || true)" != "$recipe" ]]; then
     curl -fsSL --retry 3 https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qtbase-everywhere-src-6.12.1.tar.xz -o qtbase.tar.xz
     echo "cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qtbase.tar.xz" | sha256sum -c -
-    tar xf qtbase.tar.xz
+    # Extract into a fresh tree so a previous patch cannot leak into the build.
+    source_dir=$(mktemp -d "$PWD/qtbase39.XXXXXXXX")
+    tar xf qtbase.tar.xz -C "$source_dir"
+    pushd "$source_dir" >/dev/null
+    bash /work/build/qt39.sh
     # A theme event can precede KWin platform theme construction. The next
     # notification updates all style hints once the theme is available.
     file=qtbase-everywhere-src-6.12.1/src/gui/kernel/qguiapplication.cpp
     sed -i '/^void QGuiApplicationPrivate::processThemeChanged(/,+6 s/if (!qGuiApp)/if (!qGuiApp || !platformTheme())/' "$file"
     grep -Fq 'if (!qGuiApp || !platformTheme())' "$file"
-    cmake -G Ninja -S qtbase-everywhere-src-6.12.1 -B nativeqt -DFEATURE_xcb=ON -DCMAKE_BUILD_TYPE=Release \
+    popd >/dev/null
+    if [[ -e nativeqt ]];then mv -T nativeqt "$source_dir/previous-build";fi
+    cmake -G Ninja -S "$source_dir/qtbase-everywhere-src-6.12.1" -B nativeqt -DFEATURE_xcb=ON -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" -DFEATURE_reduce_relocations=OFF \
         -DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF -DCMAKE_INSTALL_PREFIX=/opt/sysvoid-qt \
         -DQT_FEATURE_icu=ON -DFEATURE_openssl_linked=ON -DQT_FEATURE_dbus=ON
     ninja -C nativeqt -j16 Gui Widgets DBus Network
+    printf '%s\n' "$recipe" >nativeqt/.sysvoid-recipe
 fi
 sdk=${2:-sdkbuild}
 sdk=$(realpath "$sdk")
@@ -63,7 +72,7 @@ for group in plugins qml; do
 done
 cat >"$pkg/DEBIAN/control" <<EOF
 Package: $name
-Version: 6.12.1-1sysvoid38
+Version: 6.12.1-1sysvoid39
 Architecture: amd64
 Maintainer: sysVoid OS <build@sysvoid.com>
 Depends: libc6, libicu78, liburing2, libqt6core6t64, kwin-wayland, plasma-workspace
