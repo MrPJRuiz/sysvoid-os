@@ -1,8 +1,8 @@
-# sysVoid OS Beta 28 PC test guide
+# sysVoid OS Beta 29 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
-**Disk encryption is off by default.** Beta 28 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
+**Disk encryption is off by default.** Beta 29 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
 
 ## Prepare Windows first
 
@@ -32,7 +32,7 @@ The selector looks for the standard Microsoft EFI loader and its BCD store each 
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.28-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.28-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.29-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.29-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → Gaming → Graphics driver. Stop if the live environment fails to work reliably.
@@ -45,7 +45,8 @@ Setup needs no internet connection. It uses a local filesystem image and an isol
 2. Standard graphics is the default. On a supported Turing or newer NVIDIA GPU, the optional driver uses cached packages and builds local kernel modules. Leave it unchecked for older or unknown GPUs. With Secure Boot enabled, write down the one-time eight-digit code, including any leading zeros. Acknowledge it before continuing. Do not share the code.
 3. Check the US English, New York time zone and US keyboard defaults. Adjust them to your location. There is no Erase disk page in this build. Create a local account. Review the summary carefully. Cancel if the target is unexpected. Keep power connected. The NVIDIA build can take several minutes during the bootloader step.
 4. Wait for **All done**. Close the installer, shut down, remove the USB, and boot the internal disk using its UEFI entry. If setup failed, capture the error before shutting down. Do not assume a partially installed disk is bootable.
-5. Only if you requested enrollment, press a key at the blue MOK prompt. Choose **Enroll MOK → Continue → Yes**, type the saved digits and select **Reboot**. Verify the key is the one you requested. If in doubt, skip enrollment and investigate. Do not enroll an unfamiliar key.
+5. Only if you requested enrollment, press a key immediately at the blue MOK prompt. Verify the key you requested and choose **Enroll MOK → Continue → Yes**. At **Password**, type the eight digits even though they stay invisible. Press **Enter** and choose **Reboot**. Do not enroll an unfamiliar key.
+6. At sign-in, check **Settings → Gaming → Graphics and devices**. If the key is unconfirmed, resolve any pending request first. You can request a new code there if needed. Use the new code only if the OS confirms that the request succeeded.
 
 ## Verify after login
 
@@ -59,7 +60,9 @@ Open Software Store from Start and search for an app. Select its source, install
 
 ## Optional gaming software
 
-All four options start checked. Click **Install** and enter your administrator password once. For offline use, clear Steam to keep just the 32-bit libraries. Steam downloads require internet access. If the bootstrap download fails, setup retries every minute while open.
+All three options start checked. Click **Install** and approve the administrator prompt. For offline use, clear Steam to keep just the 32-bit libraries. Epic, Steam and GE-Proton downloads need internet. Use **Hide** to minimize setup. Steam and GE-Proton retry a failed download up to three times at one-minute intervals. Epic retries twice with shorter delays. If verification fails, use **Change options** to continue without that component.
+
+To verify native Easy Anti-Cheat, run `easyanticheat_eos verify-installation standalone` from the account that selected the option. Check that `systemctl is-active easyanticheat_eos.socket` reports active.
 
 Steam may ask you to sign in or confirm the runtime installation. If Steam does not show the request after sign-in, reopen **Settings → Gaming → Gaming Setup** and click **Install** again. The runtime works only with supported games.
 

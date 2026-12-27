@@ -1,3 +1,4 @@
+#include "enrollment.h"
 #include "theme.h"
 #include "hardware.h"
 
@@ -124,10 +125,7 @@ int main(int argc,char **argv) {
     gpu->setEnabled(sb!="Unknown");
     body->addWidget(gpu);
     if (sysvoid::nvidia(cards)) label("Select only for a supported Turing or newer GPU. Leave unchecked for the standard Linux graphics stack.");
-    auto pin=QString::number(QRandomGenerator::system()->bounded(100000000)).rightJustified(8,'0');
-    auto code=label("<b>One-time enrollment code &nbsp; "+pin+"</b><br>At reboot press any key. Enroll MOK → Continue → Yes → enter code → Reboot.","code");
-    auto saved=new QCheckBox("I saved my enrollment code");
-    body->addWidget(saved);
+    QString pin;
     auto buttons=new QHBoxLayout;
     body->addLayout(buttons);
     buttons->addStretch();
@@ -137,9 +135,8 @@ int main(int argc,char **argv) {
     buttons->addWidget(next);
     auto refresh=[&] {
         bool enroll=gpu->isChecked() && sb=="Enabled";
-        code->setVisible(enroll);
-        saved->setVisible(enroll);
-        next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (consent->isHidden() || consent->isChecked()) && (!enroll || saved->isChecked()));
+        next->setText(enroll?"Review Secure Boot":"Continue");
+        next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (consent->isHidden() || consent->isChecked()));
     };
     auto updateSize=[&] {
         confirm->setChecked(false);
@@ -189,7 +186,6 @@ int main(int argc,char **argv) {
     QObject::connect(confirm,&QCheckBox::toggled,refresh);
     selection();
     QObject::connect(gpu,&QCheckBox::toggled,refresh);
-    QObject::connect(saved,&QCheckBox::toggled,refresh);
     QObject::connect(cancel,&QPushButton::clicked,&window,&QWidget::close);
     QProcess helper;
     QObject::connect(next,&QPushButton::clicked,[&]{
@@ -199,6 +195,10 @@ int main(int argc,char **argv) {
         if(resize && QMessageBox::warning(&window,"Confirm Windows resize",details->text()+
                 "\n\nThe resize starts only after you confirm Install in the next wizard. Continue?",
                 QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
+        if (gpu->isChecked() && sb=="Enabled") {
+            pin=enrollment::generate();
+            if (!enrollment::instructions(&window,pin)) return;
+        }
         helper.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision",gpu->isChecked()?"--nvidia":"--standard"});
         if (!helper.waitForStarted()) {
             QMessageBox::critical(&window,"Setup",helper.errorString());

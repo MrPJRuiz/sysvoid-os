@@ -17,6 +17,7 @@ entry() {
 install -Dm755 /work/build/prepare-proton usr/libexec/sysvoid-prepare-proton
 install -Dm755 /work/build/prepare-steam usr/libexec/sysvoid-prepare-steam
 install -Dm755 /work/build/install-games usr/libexec/sysvoid-install-games
+install -Dm755 /work/build/enroll usr/local/sbin/sysvoid-enroll
 cat >usr/share/applications/sysvoid-files.desktop <<'END'
 [Desktop Entry]
 Type=Application

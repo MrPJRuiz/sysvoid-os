@@ -106,6 +106,7 @@ int boot(QStringList args) {
     if (gpu && QFile::exists(plan+"/hash")) {
         if (!run("/usr/bin/mokutil",{"--import","/var/lib/dkms/mok.pub","--hash-file",plan+"/hash"}))
             return fail("Firmware key request failed.");
+        run("/usr/bin/mokutil",{"--timeout","30"});
     }
     return 0;
 }

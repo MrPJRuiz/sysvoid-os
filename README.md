@@ -1,10 +1,12 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 28 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 29 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 28 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 29 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.28-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.29-amd64.iso.sha256)
+
+[Beta 29 setup and test results](docs/beta29.md) cover first sign-in, NVIDIA driver key enrollment and Windows coexistence.
 
 [Beta 28 features and test results](docs/beta28.md) cover GameBoost, graphics recovery, performance tuning, devices and desktop changes.
 
@@ -24,7 +26,9 @@ Open **Start → Software Store** or type an app name in Start and choose **Sear
 
 US English, a US keyboard, US dollar amounts and a 12-hour clock are the defaults. The installer starts in America/New_York. Choose a different location or keyboard during setup if needed.
 
-Gaming Setup selects 32-bit graphics libraries, Steam, GE-Proton 11-20 and Proton Easy Anti-Cheat Runtime by default. Click **Install** and enter your administrator password once. The image provides the local packages. Setup downloads and verifies the Steam bootstrap as your regular user, then starts Steam with the [runtime installation request](https://steamdb.info/app/1826330/). Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
+Gaming Setup defaults to Easy Anti-Cheat, Steam with 32-bit support, and GE-Proton 11-20. Click **Install** and approve one administrator prompt. Select **Hide** to minimize the progress window. Uncheck Steam to keep only the local 32-bit libraries.
+
+The OS installer stays offline. After sign-in, Gaming Setup installs local packages, downloads Epic’s Linux installer, verifies its pinned SHA-256 and checks service access for the account that launched setup. Steam and GE-Proton downloads run as the desktop user. The [Proton runtime request](https://steamdb.info/app/1826330/) goes to Steam separately. Steam may require sign-in and confirmation. [Each game publisher must enable Proton support](https://partner.steamgames.com/doc/steamhardware/proton).
 
 GE-Proton is optional. Setup verifies the 572 MiB archive before adding it to your Steam account’s local compatibility tools. If Steam was already running, exit it and reopen it. In a game’s **Properties → Compatibility**, choose **GE-Proton11-20-x86_64** if you need it. Steam supplies Linux Runtime 4 on demand. Setup preserves existing per-game compatibility choices.
 

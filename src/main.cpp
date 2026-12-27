@@ -1,3 +1,4 @@
+#include "enrollment.h"
 #include "theme.h"
 #include <QtDBus>
 #include <KIconLoader>
@@ -93,6 +94,15 @@ int main(int argc, char **argv) {
             if (prefs.value("fastDisplay",false).toBool()) QProcess::startDetached("sysvoid-refresh",{"--auto"});
             if (prefs.value("startupSound",false).toBool())
                 QProcess::startDetached("pw-play",{"/usr/share/sounds/sysvoid/stereo/desktop-login.wav"});
+        });
+        if (!live) QTimer::singleShot(9000,&app,[]{
+            if (!enrollment::relevant()) return;
+            bool ok=enrollment::enrolled();
+            auto id=sysvoid::probe("/usr/bin/openssl",{"x509","-in",enrollment::cert,"-inform","DER","-fingerprint","-sha256","-noout"});
+            QSettings state("sysvoid-os","enrollment");
+            if (ok && !id.isEmpty() && state.value("confirmed")==id) return;
+            if (ok) state.setValue("confirmed",id); else state.remove("confirmed");
+            QProcess::startDetached("/usr/bin/notify-send",{"Secure Boot",ok?"Local driver key enrolled.":"Driver key unconfirmed. Open Settings → Gaming → Graphics and devices to review enrollment."});
         });
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });

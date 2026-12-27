@@ -1,0 +1,23 @@
+#!/bin/bash
+# This privileged helper only queues the local DKMS certificate.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+[[ $EUID == 0 && $# == 0 ]]
+cert=/var/lib/dkms/mok.pub
+test -f "$cert"
+mokutil --sb-state | grep -F 'SecureBoot enabled'
+exec 9>/run/sysvoid-enroll.lock
+flock -n 9
+if mokutil --test-key "$cert"; then exit 30; fi
+pending=$(mokutil --list-new)
+[[ -z $pending ]] || exit 31
+read -r code
+[[ $code =~ ^[0-9]{8}$ ]]
+umask 077
+hash=$(mktemp /run/sysvoid-hash.XXXXXXXX)
+trap 'rm -f -- "$hash"' EXIT
+printf '%s\n' "$code" | openssl passwd -6 -stdin >"$hash"
+unset code
+mokutil --import "$cert" --hash-file "$hash"
+mokutil --timeout 30 || :
+echo SYSVOID_QUEUED

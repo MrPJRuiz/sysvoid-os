@@ -92,7 +92,7 @@ static void addGamingControls(QVBoxLayout *rows) {
         play->setVisible(!ids.isEmpty());
         description->setText(!ids.isEmpty()?"Choose a game from your Steam library.":
             installed?"Open Steam to install your first game. Your games will appear here.":
-            "Gaming Setup includes Steam, GE-Proton, 32-bit libraries and Proton Easy Anti-Cheat.");
+            "Gaming Setup includes Steam, GE-Proton, 32-bit libraries and Easy Anti-Cheat for supported games.");
     };
     refresh();
     QObject::connect(qApp,&QGuiApplication::applicationStateChanged,games,[refresh](Qt::ApplicationState state){

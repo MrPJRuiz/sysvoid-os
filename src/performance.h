@@ -1,3 +1,4 @@
+#include "enrollment.h"
 #pragma once
 #include "boost.h"
 #include "hardware.h"
@@ -125,10 +126,10 @@ inline void hub(QWidget *owner,int selected=0) {
     }
     auto mesa=sysvoid::probe("/usr/bin/dpkg-query",{"-W","-f=${Version}","mesa-vulkan-drivers:amd64"});
     names<<"Mesa "+mesa+"   ·   Secure Boot "+sysvoid::secureBoot();
-    if (sysvoid::nvidia(cards)) names<<sysvoid::probe("/usr/bin/mokutil",{"--test-key","/var/lib/dkms/mok.pub"});
     auto heading=note(names.join("\n"));
     heading->setObjectName("card");
     gpu->addWidget(heading);
+    enrollment::controls(gpu,w);
     auto stats=note("");
     gpu->addWidget(stats);
     auto readStats=[=]{

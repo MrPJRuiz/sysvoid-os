@@ -2,8 +2,14 @@
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C
 cd /opt/sysvoid
+[[ $EUID == 0 && $# == 1 ]] || exit 2
+exec 9>/run/sysvoid-games.lock
+flock -n 9 || exit 19
 bundles=(compat32)
 case "$1" in
+    gaming) bundles+=(steam)
+        [[ ${PKEXEC_UID:-} =~ ^[1-9][0-9]{2,8}$ ]] && (( PKEXEC_UID >= 1000 && PKEXEC_UID != 65534 )) || exit 2
+        getent passwd "$PKEXEC_UID" >/dev/null || exit 2 ;;
     steam) bundles+=(steam) ;;
     compat32) ;;
     *) exit 2 ;;
@@ -19,3 +25,38 @@ done
 dpkg --add-architecture i386
 unshare -n apt-get -y --no-remove --no-install-recommends \
     -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "${packages[@]}"
+
+[[ $1 == gaming ]] || exit 0
+echo SYSVOID_EOS
+export HOME=/root
+cd /root
+uid=$PKEXEC_UID
+service=/usr/local/bin/easyanticheat_eos
+verified() {
+    [[ -x $service && -f /var/lib/easyanticheat_eos/authorizedusers/$uid ]] &&
+        "$service" verify-installation standalone --uid="$uid" &&
+        systemctl is-active --quiet easyanticheat_eos.socket
+}
+if verified; then exit 0; fi
+# Download after sign-in only. Keep the verified executable private to root.
+umask 077
+work=$(mktemp -d /var/tmp/sysvoid-eos.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+cd "$work"
+digest=f7ca164b189b88197ed8a7041bae54310f51d859ed26853c83703e1be8d4580c
+url=https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup
+for delay in 0 5 15; do
+    sleep "$delay"
+    if setpriv --reuid=nobody --regid=nogroup --clear-groups --no-new-privs \
+        /usr/bin/curl -q -fsS --proto '=https' --connect-timeout 10 --max-time 90 \
+        --max-filesize 8388608 "$url" >setup; then
+        echo "$digest  setup" | sha256sum --check --status || exit 21
+        chmod 700 setup
+        ./setup install standalone --uid="$uid" || exit 22
+        systemctl daemon-reload
+        systemctl enable --now easyanticheat_eos.socket || exit 22
+        verified || exit 22
+        exit 0
+    fi
+done
+exit 20
