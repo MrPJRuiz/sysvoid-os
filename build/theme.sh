@@ -73,18 +73,24 @@ for (const board of desktops()) {
     board.writeConfig("arrangement", 1);
     board.writeConfig("iconSize", 3);
     board.writeConfig("sortMode", 0);
+    // Initialize the same scene before the session service takes over.
+    const hour = new Date().getHours();
+    const scene = hour < 5 || hour >= 19 ? "night" : hour < 7 ? "dawn" : hour < 17 ? "day" : "sunset";
+    board.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    board.writeConfig("Image", "file:///usr/share/sysvoid-os/" + scene + ".png");
+    board.writeConfig("FillMode", 2);
 }
 END
 mkdir -p boot/grub/themes/sysvoid-os
-cp /work/artwork/night.png boot/grub/themes/sysvoid-os/selector.png
+cp usr/share/sysvoid-os/night.png boot/grub/themes/sysvoid-os/selector.png
 g++ -std=c++20 /work/build/boot-art.cpp $(pkg-config --cflags --libs Qt6Gui Qt6Svg) -o /build/boot-art
 (cd boot/grub/themes/sysvoid-os && QT_QPA_PLATFORM=offscreen /build/boot-art)
 cp /work/build/boot.theme boot/grub/themes/sysvoid-os/theme.txt
-for size in 19 32; do
+for size in 28 32; do
     grub-mkfont -s "$size" -o "boot/grub/themes/sysvoid-os/font$size.pf2" usr/share/fonts/truetype/noto/NotoSans-Regular.ttf
 done
 echo 'GRUB_THEME="/boot/grub/themes/sysvoid-os/theme.txt"
-GRUB_GFXMODE=1280x720,auto' >>etc/default/grub
+GRUB_GFXMODE=3840x2160,2560x1440,1920x1080,1280x720,auto' >>etc/default/grub
 install -m 755 /work/build/11_sysvoid_windows etc/grub.d/11_sysvoid_windows
 mkdir -p etc/default/grub.d
 echo 'GRUB_TIMEOUT_STYLE=menu

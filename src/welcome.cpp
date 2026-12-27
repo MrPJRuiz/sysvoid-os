@@ -24,8 +24,7 @@ int main(int argc, char **argv) {
     column->setContentsMargins(32,26,32,26);
     column->setSpacing(14);
     auto header=new QHBoxLayout;
-    auto wolf=new QLabel;
-    wolf->setPixmap(lake::icon("start").pixmap(56,56));
+    auto wolf=new lake::IconLabel(lake::icon("start"),56);
     header->addWidget(wolf);
     header->addSpacing(12);
     auto title=new QLabel("Ready to play?");
@@ -74,8 +73,7 @@ int main(int argc, char **argv) {
     QLabel *state[3],*name[3];
     const QStringList icons{"pref-anti","pref-steam","games"};
     for(int i=0;i<3;++i) {
-        auto image=new QLabel;
-        image->setPixmap(lake::icon(icons[i]).pixmap(32,32));
+        auto image=new lake::IconLabel(lake::icon(icons[i]),32);
         grid->addWidget(image,i,0);
         name[i]=new QLabel;
         grid->addWidget(name[i],i,1);

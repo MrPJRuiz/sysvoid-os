@@ -9,7 +9,7 @@ cat >iso/boot/grub/grub.cfg <<'END'
 insmod gfxterm
 insmod gfxmenu
 insmod png
-set gfxmode=1280x720,auto
+set gfxmode=3840x2160,2560x1440,1920x1080,1280x720,auto
 terminal_output gfxterm
 set theme=/boot/grub/theme.txt
 export theme
@@ -18,7 +18,7 @@ set default=0
 set gfxpayload=keep
 set menu_color_normal=black/light-gray
 set menu_color_highlight=white/blue
-menuentry "Try sysVoid OS   /   Beta 30" --class sysvoid {
+menuentry "Try sysVoid OS   /   Beta 31" --class sysvoid {
  linux /live/vmlinuz boot=live quiet splash
  initrd /live/initrd
 }

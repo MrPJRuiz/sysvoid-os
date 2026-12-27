@@ -25,20 +25,20 @@ int main(int argc, char **argv) {
         for (int i=0;i<9;i++)
             save(tile.copy(i%3*16,i/3*16,16,16),QString(selected?"focus_":"row_")+parts[i]);
     }
-    QImage badge(36,36,QImage::Format_ARGB32);
+    QImage badge(52,52,QImage::Format_ARGB32);
     badge.fill(Qt::transparent);
     QPainter p(&badge);
     p.setRenderHint(QPainter::Antialiasing);
     p.setBrush(QColor("#c6f4ff"));
     p.setPen(Qt::NoPen);
-    for (int i=0;i<4;i++) p.drawRect(3+i%2*16,3+i/2*16,14,14);
+    for (int i=0;i<4;i++) p.drawRect(4+i%2*23,4+i/2*23,21,21);
     p.end();
     save(badge,"icons/windows");
     badge = QImage(96,96,QImage::Format_ARGB32);
     badge.fill(Qt::transparent);
     p.begin(&badge);
     p.setRenderHint(QPainter::Antialiasing);
-    QSvgRenderer wolf(QStringLiteral("/build/root/usr/share/icons/SysVoidNight/scalable/apps/sysvoid-start.svg"));
+    QSvgRenderer wolf(QStringLiteral("../../../../usr/share/icons/SysVoidNight/scalable/apps/sysvoid-start.svg"));
     if (!wolf.isValid()) qFatal("Invalid wolf icon");
     wolf.render(&p,QRectF(badge.rect()));
     p.end();
@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
     p.begin(&title);
     p.setRenderHint(QPainter::SmoothPixmapTransform);
     p.drawImage(QRect(190,0,60,60),badge);
-    int id = QFontDatabase::addApplicationFont("/build/root/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf");
+    int id = QFontDatabase::addApplicationFont("../../../../usr/share/fonts/truetype/noto/NotoSans-Regular.ttf");
     if (id < 0) return 1;
     QFont font(QFontDatabase::applicationFontFamilies(id).first());
     font.setPixelSize(32);
@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     p.drawText(QRect(0,60,440,60),Qt::AlignCenter,"Choose what to start");
     p.end();
     save(title,"wolf");
-    badge = badge.scaled(36,36,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    badge = badge.scaled(52,52,Qt::KeepAspectRatio,Qt::SmoothTransformation);
     save(badge,"icons/sysvoid");
     save(badge,"icons/gnu-linux");
 }

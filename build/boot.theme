@@ -1,6 +1,6 @@
 title-text: ""
 desktop-image: "selector.png"
-desktop-image-scale-method: "stretch"
+desktop-image-scale-method: "crop"
 desktop-color: "#1c3147"
 terminal-font: "Unifont Regular 16"
 + image {
@@ -11,22 +11,22 @@ terminal-font: "Unifont Regular 16"
   file = "wolf.png"
 }
 + boot_menu {
-  left = 26%
+  left = 15%
   top = 30%
-  width = 48%
+  width = 70%
   height = 53%
-  item_height = 46
-  item_padding = 10
-  item_spacing = 40
+  item_height = 60
+  item_padding = 6
+  item_spacing = 32
   item_icon_space = 16
-  icon_width = 36
-  icon_height = 36
+  icon_width = 52
+  icon_height = 52
   item_pixmap_style = "row_*.png"
   selected_item_pixmap_style = "focus_*.png"
   item_color = "#e0eff8"
   selected_item_color = "#ffffff"
-  item_font = "Noto Sans Regular 19"
-  selected_item_font = "Noto Sans Regular 19"
+  item_font = "Noto Sans Regular 28"
+  selected_item_font = "Noto Sans Regular 28"
 }
 + label {
   left = 10%
@@ -36,5 +36,5 @@ terminal-font: "Unifont Regular 16"
   text = "Up / Down   Choose        Enter   Start"
   align = "center"
   color = "#ffffff"
-  font = "Noto Sans Regular 19"
+  font = "Noto Sans Regular 28"
 }

@@ -18,8 +18,7 @@ static void addGamingControls(QVBoxLayout *rows) {
         grid->setHorizontalSpacing(15);
         grid->setVerticalSpacing(7);
         grid->setColumnStretch(1,1);
-        auto logo=new QLabel;
-        logo->setPixmap(lake::icon(icon).pixmap(QSize(32,32),frame->devicePixelRatioF()));
+        auto logo=new lake::IconLabel(lake::icon(icon),32);
         grid->addWidget(logo,0,0);
         auto heading=new QLabel(title);
         heading->setStyleSheet("font-size:17px;font-weight:600");
@@ -155,8 +154,7 @@ int main(int argc,char **argv) {
     auto side=new QVBoxLayout;
     layout->addLayout(side);
     auto profile=new QHBoxLayout;
-    auto avatar=new QLabel;
-    avatar->setPixmap(lake::icon("start").pixmap(48,48));
+    auto avatar=new lake::IconLabel(lake::icon("start"),48);
     profile->addWidget(avatar);
     auto user=qEnvironmentVariable("USER").toHtmlEscaped();
     profile->addWidget(new QLabel("<b>"+user+"</b><br><small>Local account</small>"),1);
@@ -357,9 +355,7 @@ int main(int argc,char **argv) {
                 auto line=new QHBoxLayout(button);
                 line->setContentsMargins(18,8,21,8);
                 line->setSpacing(15);
-                auto image=new QLabel;
-                image->setAlignment(Qt::AlignCenter);
-                image->setPixmap(lake::icon(r.icon).pixmap(QSize(32,32),window.devicePixelRatioF()));
+                auto image=new lake::IconLabel(lake::icon(r.icon),32);
                 line->addWidget(image);
                 auto desc=new QLabel(r.title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+r.detail.toHtmlEscaped()+"</span>");
                 desc->setWordWrap(true);
@@ -394,7 +390,7 @@ int main(int argc,char **argv) {
                     continue;
                 }
                 line->addWidget(arrow);
-                for (auto l:{image,desc,arrow}) l->setAttribute(Qt::WA_TransparentForMouseEvents);
+                for (auto l:{static_cast<QLabel *>(image),desc,arrow}) l->setAttribute(Qt::WA_TransparentForMouseEvents);
                 rows->addWidget(button);
                 QObject::connect(button,&QPushButton::clicked,[&,a=r.action]{act(a);});
             }
@@ -423,7 +419,7 @@ int main(int argc,char **argv) {
         lake::style(window);
         window.setWindowIcon(lake::icon("settings"));
         for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::icon(pages[i].icon));
-        avatar->setPixmap(lake::icon("start").pixmap(48,48));
+        avatar->setIcon(lake::icon("start"));
         render();
     });
     poll.start(1000);

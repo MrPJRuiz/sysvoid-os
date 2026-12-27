@@ -3,8 +3,8 @@ import QtQuick.Controls
 
 Item {
     id: root
-    width: 1280
-    height: 720
+    implicitWidth: 1280
+    implicitHeight: 720
     property date now: new Date()
     readonly property int hour: now.getHours()
     readonly property bool night: hour < 7 || hour >= 19
@@ -37,6 +37,8 @@ Item {
         anchors.fill: parent
         source: "file:///usr/share/sysvoid-os/" + root.wallpaper
         fillMode: Image.PreserveAspectCrop
+        smooth: true
+        mipmap: true
     }
     Rectangle {
         width: parent.width
@@ -68,156 +70,166 @@ Item {
             color: btn.hovered || btn.activeFocus ? (root.night ? "#152a38" : "white") : root.ink
         }
     }
-    Row {
-        x: 30; y: 24; spacing: 10
-        Image {
-            width: 40; height: 40
-            source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
-        }
+    // Size from logical dimensions so Qt's own HiDPI factor isn't applied twice.
+    Item {
+        id: controls
+        transformOrigin: Item.TopLeft
+        scale: Math.max(1, Math.min(root.width / 1920, root.height / 1080, 2))
+        width: root.width / scale
+        height: root.height / scale
         Row {
-            height: 40
-            LabelText {
-                height: 40; text: "sys"; color: "white"; font.family: "Manrope"; font.weight: Font.Medium
-                font.pixelSize: 31; font.letterSpacing: -1.3
+            x: 30; y: 24; spacing: 10
+            Image {
+                width: 40; height: 40
+                sourceSize: Qt.size(Math.ceil(width * controls.scale), Math.ceil(height * controls.scale))
+                source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
             }
-            LabelText {
-                height: 40; text: "Void"; color: "white"; font.family: "Manrope"; font.weight: Font.ExtraBold
-                font.pixelSize: 31; font.letterSpacing: -1.3
-            }
-            LabelText {
-                leftPadding: 9; height: 40; topPadding: 4; text: "OS"; color: "#cbf1ff"
-                font.family: "Manrope"; font.weight: Font.Bold; font.pixelSize: 16; font.letterSpacing: 2
-            }
-        }
-    }
-    Weather {
-        anchors.right: parent.right
-        anchors.rightMargin: 30
-        y: 20
-        availableWidth: root.width - 300
-        ink: "white"
-        accent: "#cbf1ff"
-        night: root.night
-        enabled: String(config.Weather).toLowerCase() !== "false"
-    }
-    Column {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(72, root.height * 0.135)
-        spacing: 0
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 12
-            LabelText {
-                id: clock
-                text: (root.now.getHours() % 12 || 12) + ":" + Qt.formatTime(root.now, "mm")
-                font.pixelSize: Math.round(Math.min(root.width * 0.14, root.height * 0.14, 116))
-                font.weight: Font.DemiBold
-                font.letterSpacing: -3
-                font.features: { "tnum": 1 }
-                color: "white"
-                style: Text.Raised
-                styleColor: "#5530445b"
-            }
-            LabelText {
-                anchors.baseline: clock.baseline
-                text: root.now.getHours() < 12 ? "AM" : "PM"
-                font.pixelSize: Math.round(clock.font.pixelSize * 0.24)
-                font.weight: Font.Medium
-                color: "white"
-                style: Text.Raised
-                styleColor: "#5530445b"
-            }
-        }
-        LabelText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDate(root.now, "dddd, MMMM d")
-            font.pixelSize: Math.max(18, Math.round(clock.font.pixelSize * (root.large ? 0.30 : 0.23)))
-            font.weight: Font.Medium
-            color: "white"
-            style: Text.Raised
-            styleColor: "#7730445b"
-        }
-    }
-    Rectangle {
-        id: card
-        x: Math.max(12, (root.width - width) * 0.20)
-        y: root.height - height - (root.width < 1100 ? 102 : 60)
-        width: Math.min(root.width - 24, root.large ? 655 : 565)
-        height: 78; radius: 39; color: root.glass
-        border.color: root.night ? "#839ab1" : "#ffffff"
-        Image {
-            x: 20; y: 19; width: 40; height: 40
-            source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
-        }
-        Repeater {
-            model: userModel
-            delegate: Item {
-                required property string name
-                required property int index
-                visible: false
-                Component.onCompleted: if (index === root.selected && !account.text) account.text = name
-                Connections {
-                    target: root
-                    function onSelectedChanged() { if (index === root.selected) account.text = name }
+            Row {
+                height: 40
+                LabelText {
+                    height: 40; text: "sys"; color: "white"; font.family: "Manrope"; font.weight: Font.Medium
+                    font.pixelSize: 31; font.letterSpacing: -1.3
+                }
+                LabelText {
+                    height: 40; text: "Void"; color: "white"; font.family: "Manrope"; font.weight: Font.ExtraBold
+                    font.pixelSize: 31; font.letterSpacing: -1.3
+                }
+                LabelText {
+                    leftPadding: 9; height: 40; topPadding: 4; text: "OS"; color: "#cbf1ff"
+                    font.family: "Manrope"; font.weight: Font.Bold; font.pixelSize: 16; font.letterSpacing: 2
                 }
             }
         }
-        TextField {
-            id: account
-            x: 68; y: 14; height: 50; width: card.width * 0.24
-            placeholderText: qsTr("Username")
-            Accessible.name: placeholderText
-            color: root.ink; placeholderTextColor: root.ink
-            font.family: "Inter Display"
-            font.pixelSize: root.large ? 21 : 17
-            background: Rectangle { color: "transparent"; radius: 16; border.color: account.activeFocus ? root.accent : "transparent" }
-            onAccepted: password.forceActiveFocus()
-            onTextChanged: password.clear()
+        Weather {
+            anchors.right: parent.right
+            anchors.rightMargin: 30
+            y: 20
+            availableWidth: controls.width - 300
+            ink: "white"
+            accent: "#cbf1ff"
+            night: root.night
+            enabled: String(config.Weather).toLowerCase() !== "false"
         }
-        Action {
-            id: next
-            visible: userModel.count > 1
-            x: account.x + account.width; y: 16
-            text: "⌄"; Accessible.name: qsTr("Next account")
-            onClicked: { root.selected = (root.selected + 1) % userModel.count; password.forceActiveFocus() }
-        }
-        TextField {
-            id: password
-            anchors.left: next.right; anchors.right: login.left
-            anchors.rightMargin: 8
-            y: 14; height: 50; leftPadding: 16
-            focus: true
-            enabled: !root.waiting
-            echoMode: TextInput.Password
-            placeholderText: qsTr("Password"); Accessible.name: placeholderText
-            color: root.ink; placeholderTextColor: root.night ? "#c3d3df" : "#486474"
-            font.family: "Inter Display"
-            font.pixelSize: root.large ? 21 : 17
-            background: Rectangle {
-                color: root.night ? "#1a2c3d" : "#ffffff"
-                radius: 25; border.color: password.activeFocus ? root.accent : "transparent"
-            }
-            onAccepted: root.submit()
-        }
-        Action {
-            id: login
-            x: card.width - width - 16; y: 16
-            text: "→"; Accessible.name: qsTr("Sign in")
-            enabled: !root.waiting
-            onClicked: root.submit()
-        }
-        LabelText {
-            id: message
+        Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.top; anchors.bottomMargin: 10
-            color: "white"; style: Text.Outline; styleColor: "#233544"
+            y: Math.max(72, controls.height * 0.135)
+            spacing: 0
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 12
+                LabelText {
+                    id: clock
+                    text: (root.now.getHours() % 12 || 12) + ":" + Qt.formatTime(root.now, "mm")
+                    font.pixelSize: Math.round(Math.min(controls.width * 0.14, controls.height * 0.14, 116))
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: -3
+                    font.features: { "tnum": 1 }
+                    color: "white"
+                    style: Text.Raised
+                    styleColor: "#5530445b"
+                }
+                LabelText {
+                    anchors.baseline: clock.baseline
+                    text: root.now.getHours() < 12 ? "AM" : "PM"
+                    font.pixelSize: Math.round(clock.font.pixelSize * 0.24)
+                    font.weight: Font.Medium
+                    color: "white"
+                    style: Text.Raised
+                    styleColor: "#5530445b"
+                }
+            }
+            LabelText {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Qt.formatDate(root.now, "dddd, MMMM d")
+                font.pixelSize: Math.max(18, Math.round(clock.font.pixelSize * (root.large ? 0.30 : 0.23)))
+                font.weight: Font.Medium
+                color: "white"
+                style: Text.Raised
+                styleColor: "#7730445b"
+            }
         }
-    }
-    Row {
-        anchors.bottom: parent.bottom; anchors.right: parent.right; anchors.margins: 24
-        spacing: 10
-        Action { text: "Aa"; Accessible.name: qsTr("Toggle large text"); onClicked: root.large = !root.large }
-        Action { text: qsTr("Restart"); visible: sddm.canReboot; onClicked: sddm.reboot() }
-        Action { text: qsTr("Shut down"); visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        Rectangle {
+            id: card
+            x: Math.max(12, (controls.width - width) * 0.20)
+            y: controls.height - height - (controls.width < 1100 ? 102 : 60)
+            width: Math.min(controls.width - 24, root.large ? 655 : 565)
+            height: 78; radius: 39; color: root.glass
+            border.color: root.night ? "#839ab1" : "#ffffff"
+            Image {
+                x: 20; y: 19; width: 40; height: 40
+                sourceSize: Qt.size(Math.ceil(width * controls.scale), Math.ceil(height * controls.scale))
+                source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
+            }
+            Repeater {
+                model: userModel
+                delegate: Item {
+                    required property string name
+                    required property int index
+                    visible: false
+                    Component.onCompleted: if (index === root.selected && !account.text) account.text = name
+                    Connections {
+                        target: root
+                        function onSelectedChanged() { if (index === root.selected) account.text = name }
+                    }
+                }
+            }
+            TextField {
+                id: account
+                x: 68; y: 14; height: 50; width: card.width * 0.24
+                placeholderText: qsTr("Username")
+                Accessible.name: placeholderText
+                color: root.ink; placeholderTextColor: root.ink
+                font.family: "Inter Display"
+                font.pixelSize: root.large ? 21 : 17
+                background: Rectangle { color: "transparent"; radius: 16; border.color: account.activeFocus ? root.accent : "transparent" }
+                onAccepted: password.forceActiveFocus()
+                onTextChanged: password.clear()
+            }
+            Action {
+                id: next
+                visible: userModel.count > 1
+                x: account.x + account.width; y: 16
+                text: "⌄"; Accessible.name: qsTr("Next account")
+                onClicked: { root.selected = (root.selected + 1) % userModel.count; password.forceActiveFocus() }
+            }
+            TextField {
+                id: password
+                anchors.left: next.right; anchors.right: login.left
+                anchors.rightMargin: 8
+                y: 14; height: 50; leftPadding: 16
+                focus: true
+                enabled: !root.waiting
+                echoMode: TextInput.Password
+                placeholderText: qsTr("Password"); Accessible.name: placeholderText
+                color: root.ink; placeholderTextColor: root.night ? "#c3d3df" : "#486474"
+                font.family: "Inter Display"
+                font.pixelSize: root.large ? 21 : 17
+                background: Rectangle {
+                    color: root.night ? "#1a2c3d" : "#ffffff"
+                    radius: 25; border.color: password.activeFocus ? root.accent : "transparent"
+                }
+                onAccepted: root.submit()
+            }
+            Action {
+                id: login
+                x: card.width - width - 16; y: 16
+                text: "→"; Accessible.name: qsTr("Sign in")
+                enabled: !root.waiting
+                onClicked: root.submit()
+            }
+            LabelText {
+                id: message
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.top; anchors.bottomMargin: 10
+                color: "white"; style: Text.Outline; styleColor: "#233544"
+            }
+        }
+        Row {
+            anchors.bottom: parent.bottom; anchors.right: parent.right; anchors.margins: 24
+            spacing: 10
+            Action { text: "Aa"; Accessible.name: qsTr("Toggle large text"); onClicked: root.large = !root.large }
+            Action { text: qsTr("Restart"); visible: sddm.canReboot; onClicked: sddm.reboot() }
+            Action { text: qsTr("Shut down"); visible: sddm.canPowerOff; onClicked: sddm.powerOff() }
+        }
     }
 }

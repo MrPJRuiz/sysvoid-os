@@ -29,9 +29,9 @@ int main(int argc,char **argv) {
     QGuiApplication app(argc,argv);
     QSvgRenderer wolf(QStringLiteral("usr/share/icons/SysVoidNight/scalable/apps/sysvoid-start.svg"));
     if(!wolf.isValid())return 1;
-    QImage badge(148,148,QImage::Format_ARGB32);badge.fill(Qt::transparent);
+    QImage badge(296,296,QImage::Format_ARGB32);badge.fill(Qt::transparent);
     QPainter p(&badge);
-    wolf.render(&p,QRectF(2,2,144,144));p.end();
+    wolf.render(&p,QRectF(4,4,288,288));p.end();
     if (!badge.save("usr/share/plymouth/themes/sysvoid/wolf.png")) return 1;
     sound("desktop-login",.52,290,735);
     sound("message-new-instant",.22,970,595);

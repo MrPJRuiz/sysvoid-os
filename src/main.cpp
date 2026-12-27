@@ -154,8 +154,7 @@ int main(int argc, char **argv) {
     main->setSpacing(16);
     body->addLayout(main,1);
     auto header = new QHBoxLayout;
-    auto wolf = new QLabel;
-    wolf->setPixmap(icon("start").pixmap(42,42));
+    auto wolf=new lake::IconLabel(lake::icon("start"),42);
     header->addWidget(wolf);
     header->addStretch();
     auto power = new QPushButton(lake::symbol("system-shutdown",22),QString());

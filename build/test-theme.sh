@@ -3,9 +3,9 @@
 set -eu
 cd /build
 for scene in dawn day sunset night; do
-    cmp "/work/artwork/$scene.png" "root/usr/share/sysvoid-os/$scene.png"
+    test "$(identify -ping -format %wx%h "root/usr/share/sysvoid-os/$scene.png")" = 3840x2160
 done
-cmp /work/artwork/night.png root/boot/grub/themes/sysvoid-os/selector.png
+cmp root/usr/share/sysvoid-os/night.png root/boot/grub/themes/sysvoid-os/selector.png
 cmp /work/build/greeter/Main.qml root/usr/share/sddm/themes/sysvoid/Main.qml
 chroot root sysvoid-os --test
 home=$(chroot root mktemp -d)

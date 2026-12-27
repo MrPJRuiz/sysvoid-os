@@ -163,14 +163,12 @@ class Page : public QWidget {
             auto line=new QHBoxLayout(card);
             line->setContentsMargins(12,6,10,6);
             line->setSpacing(11);
-            auto icon=new QLabel;
-            icon->setPixmap(lake::icon(place.icon).pixmap(40,40));
+            auto icon=new lake::IconLabel(lake::icon(place.icon),40);
             line->addWidget(icon);
             auto caption=new QLabel("<b>"+place.name+"</b><br><small>"+title(user()).toHtmlEscaped()+"</small>");
             caption->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
             line->addWidget(caption,1);
-            auto pin=new QLabel;
-            pin->setPixmap(lake::symbol("pin",14).pixmap(14,14));
+            auto pin=new lake::IconLabel(lake::symbol("pin",14),14);
             line->addWidget(pin);
             cards->addWidget(card,i/3,i%3);
             ++i;

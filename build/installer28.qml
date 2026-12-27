@@ -5,6 +5,8 @@ Item {
     Image {
         anchors.fill: parent
         fillMode: Image.PreserveAspectCrop
+        smooth: true
+        mipmap: true
         property int hour: new Date().getHours()
         source: "file:///usr/share/sysvoid-os/" + (hour < 5 || hour >= 19 ? "night" : hour < 7 ? "dawn" : hour < 17 ? "day" : "sunset") + ".png"
     }

@@ -2,18 +2,28 @@ Window.SetBackgroundTopColor(0.06,0.11,0.17);
 Window.SetBackgroundBottomColor(0.03,0.05,0.10);
 cx=Window.GetX()+Window.GetWidth()/2;
 cy=Window.GetY()+Window.GetHeight()/2;
-bg=Image("lake.png").Scale(Window.GetWidth(),Window.GetHeight());
+source=Image("lake.png");
+ratio=Window.GetWidth()/source.GetWidth();
+if (Window.GetHeight()/source.GetHeight()>ratio) ratio=Window.GetHeight()/source.GetHeight();
+bg=source.Scale(source.GetWidth()*ratio+0.999,source.GetHeight()*ratio+0.999);
 lake=Sprite(bg);
-lake.SetPosition(Window.GetX(),Window.GetY(),-10);
+lake.SetPosition(cx-bg.GetWidth()/2,cy-bg.GetHeight()/2,-10);
 lake.SetOpacity(0.40);
-wolf=Sprite(Image("wolf.png"));
-wolf.SetPosition(cx-74,cy-105,1);
+factor=Window.GetHeight()/1080;
+if (factor<1) factor=1;
+if (factor>2) factor=2;
+badge=Image("wolf.png").Scale(148*factor,148*factor);
+wolf=Sprite(badge);
+wolf.SetPosition(cx-badge.GetWidth()/2,cy-105*factor,1);
 label="sysVoid OS";
 if (Plymouth.GetMode()=="shutdown") label="Shutting down";
 if (Plymouth.GetMode()=="reboot") label="Restarting";
-titleImage=Image.Text(label,0.89,0.97,1,1,"Sans Bold 18");
+font="Sans Bold 18";
+if (factor>1.2) font="Sans Bold 24";
+if (factor>1.6) font="Sans Bold 36";
+titleImage=Image.Text(label,0.89,0.97,1,1,font);
 title=Sprite(titleImage);
-title.SetPosition(cx-titleImage.GetWidth()/2,cy+58,2);
+title.SetPosition(cx-titleImage.GetWidth()/2,cy+58*factor,2);
 angle=0;
 fun tick() {
     global.angle+=0.048;
@@ -24,7 +34,7 @@ prompt=Sprite();
 fun show_prompt(text) {
     msg=Image.Text(text,1,1,1,1,"Sans 13");
     prompt.SetImage(msg);
-    prompt.SetPosition(cx-msg.GetWidth()/2,cy+108,4);
+    prompt.SetPosition(cx-msg.GetWidth()/2,cy+108*factor,4);
     prompt.SetOpacity(1);
 }
 fun password(text,count) {

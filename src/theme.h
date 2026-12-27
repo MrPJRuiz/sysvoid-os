@@ -37,8 +37,21 @@ inline QIcon icon(const QString &id) {
     auto path = "/usr/share/icons/"+name()+"/scalable/apps/sysvoid-app-"+id+".svg";
     return QFile::exists(path) ? QIcon(path) : QIcon::fromTheme(id);
 }
+// Resolve the SVG at paint time, including after a window crosses displays.
+class IconLabel final : public QLabel {
+    QIcon artwork;
+public:
+    IconLabel(QIcon icon,int edge):artwork(std::move(icon)) {
+        setFixedSize(edge,edge);
+    }
+    void setIcon(QIcon icon) { artwork=std::move(icon); update(); }
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        artwork.paint(&painter,rect(),Qt::AlignCenter);
+    }
+};
 inline QIcon symbol(const QString &id, int size=18) {
-    auto pixmap = QIcon::fromTheme(id+"-symbolic",QIcon::fromTheme(id)).pixmap(size,size);
+    auto pixmap = QIcon::fromTheme(id+"-symbolic",QIcon::fromTheme(id)).pixmap(QSize(size,size), 3.0);
     if (pixmap.isNull()) return {};
     // Keep details inside full-color icons which have an opaque background.
     auto image = pixmap.toImage();

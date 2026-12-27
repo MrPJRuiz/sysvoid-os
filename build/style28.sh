@@ -6,7 +6,7 @@ mkdir -p "$dir" usr/share/sounds/sysvoid/stereo usr/share/plasma/plasmoids/org.s
 cp -r /work/build/notifications/. usr/share/plasma/plasmoids/org.sysvoid.notifications/
 cp /work/build/panel.js usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
 install -Dm644 /work/build/installer28.qml etc/calamares/branding/sysvoid-os/show.qml
-cp /work/artwork/night.png "$dir/lake.png"
+cp usr/share/sysvoid-os/night.png "$dir/lake.png"
 cp /work/build/lake.script "$dir/sysvoid.script"
 cat >"$dir/sysvoid.plymouth" <<'END'
 [Plymouth Theme]

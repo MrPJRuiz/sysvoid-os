@@ -1,8 +1,8 @@
-# Software comparison for Beta 30
+# Software comparison for Beta 31
 
 Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) with the Beta 29 package list on December 26, 2026. The [Beta 30 manifest](debian-packages.tsv) adds Settings dependencies and leaves those versions unchanged. Version numbers below omit distribution revisions. The NVIDIA packages and gaming setup downloads are separate from the live package manifest.
 
-| Component | Prism OS | sysVoid OS Beta 30 |
+| Component | Prism OS | sysVoid OS Beta 31 |
 | --- | --- | --- |
 | Plasma, KDE Frameworks, Qt, Wayland | 6.8.4, 6.32.0, 6.11.2, 1.26.0 | 6.8.4, 6.33.0, 6.11.2, 1.26.0 |
 | Chromium | 156.0.8078.159 | 159.0.8154.112 via Flatpak |
