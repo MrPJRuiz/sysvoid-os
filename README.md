@@ -1,16 +1,22 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 29 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual and navigation references and artwork only. Beta 30 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 29 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 30 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.29-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.30-amd64.iso.sha256)
+
+[Beta 30 Settings and test results](docs/beta30.md) cover navigation, Hardware Center and device controls.
 
 [Beta 29 setup and test results](docs/beta29.md) cover first sign-in, NVIDIA driver key enrollment and Windows coexistence.
 
 [Beta 28 features and test results](docs/beta28.md) cover GameBoost, graphics recovery, performance tuning, devices and desktop changes.
 
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
+
+## Settings
+
+Open **Settings → System → Hardware Center** to view hardware, refresh readings and export a report. Use **System → Devices** for the USB and PCI lists.
 
 ## Software Store
 

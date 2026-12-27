@@ -1,6 +1,7 @@
 3cpio	0.14.0-1+b1
 accountsservice	26.27.3-2
 accountwizard	4:26.12.0-0sysvoid1
+acl	2.4.0-2
 adduser	3.162
 adwaita-icon-theme	51.0-1
 akonadi-backend-sqlite	4:26.12.0-0sysvoid1
@@ -18,12 +19,14 @@ baloo6	6.33.0-0sysvoid1
 base-files	14.2
 base-passwd	3.6.8
 bash	5.3-4+b2
+bc	1.07.1-4
 binutils	2.47.50.20261212-1
 binutils-common:amd64	2.47.50.20261212-1
 binutils-x86-64-linux-gnu	2.47.50.20261212-1
 bluedevil	4:6.8.4-1
 bluez	5.88-1+b1
 bluez-obexd	5.88-1+b1
+bolt	0.9.11-1
 breeze	4:6.8.4-1
 breeze-cursor-theme	4:6.8.4-1
 breeze-gtk-theme	6.8.4-1
@@ -56,6 +59,13 @@ cpp-x86-64-linux-gnu	4:17-20261203-1
 cryptsetup	2:2.8.9-1
 cryptsetup-bin	2:2.8.9-1
 cryptsetup-initramfs	2:2.8.9-1
+cups-client	2.4.21-2
+cups-common	2.4.21-2
+cups-daemon	2.4.21-2
+cups-filters	1.28.17-7+b3
+cups-filters-core-drivers	1.28.17-7+b3
+cups-ipp-utils	2.4.21-2
+cups-server-common	2.4.21-2
 cxx-rust-cssparser-parse	1.1.0-2
 dash	0.5.13.6-0sysvoid1
 dbus	1.16.6-2
@@ -92,6 +102,7 @@ evolution-data-server-common	3.62.2-1
 fancontrol	1:3.6.2-2
 fdisk	2.42.4-1
 file	1:5.48-0sysvoid1
+filelight	4:26.12.0-1
 findutils	4.11.0-3
 firmware-amd-graphics	20261224-0sysvoid1
 firmware-atheros	20261224-0sysvoid1
@@ -138,6 +149,7 @@ gdb	18.1-3
 gdisk	1.0.10-3
 gettext	1.0-5
 gettext-base	1.0-5
+ghostscript	10.08.1~dfsg-1
 gir1.2-atk-1.0:amd64	2.62.2-1
 gir1.2-freedesktop:amd64	1.86.0-8
 gir1.2-gdkpixbuf-2.0:amd64	2.44.8+dfsg-1
@@ -203,6 +215,7 @@ kbd	2.10.0-1+b1
 kcalc	4:26.12.0-1
 kde-cli-tools	4:6.8.4-1
 kde-cli-tools-data	4:6.8.4-1
+kde-config-flatpak	6.8.4-1
 kde-config-gtk-style:amd64	4:6.8.4-1
 kde-config-screenlocker	6.8.4-1
 kde-style-breeze	4:6.8.4-1
@@ -214,6 +227,7 @@ kdialog	4:26.12.0-0sysvoid1
 keyboard-configuration	1.250
 kglobalacceld	6.8.4-1
 kimageformat6-plugins	6.33.0-0sysvoid1
+kinfocenter	4:6.8.4-1
 kio-extras	4:26.12.0-0sysvoid1
 kio-extras-data	4:26.12.0-0sysvoid1
 kio-fuse	5.1.1-1
@@ -230,6 +244,7 @@ konsole-kpart	4:26.12.0-1
 korganizer	4:26.12.0-0sysvoid1
 kscreen	4:6.8.4-1
 ksystemstats	6.8.4-1
+kup-backup	0.10.0-1+b1
 kwallet6	6.33.0-0sysvoid1
 kwayland6-data	4:6.8.4-1
 kwin-common	4:6.8.4-3
@@ -364,6 +379,7 @@ libcryptsetup12:amd64	2:2.8.9-1
 libctf-nobfd0:amd64	2.47.50.20261212-1
 libctf0:amd64	2.47.50.20261212-1
 libcups2t64:amd64	2.4.21-2
+libcupsfilters1t64:amd64	1.28.17-7+b3
 libcurl4-gnutls:amd64	8.24.0-1+exp1
 libcurl4t64:amd64	8.24.0-1+exp1
 libcxx-rust-cssparser1:amd64	1.1.0-2
@@ -430,6 +446,7 @@ libevdev2:amd64	1.14.0+dfsg-1
 libevent-2.1-7t64:amd64	2.1.13-stable-1
 libeventviews-data	4:26.12.0-0sysvoid1
 libexecs1:amd64	1.4-2+b3
+libexif12:amd64	0.6.26-1
 libexiv2-28:amd64	0.28.9+dfsg-1
 libexiv2-data	0.28.9+dfsg-1
 libexpat1:amd64	2.11.0-2
@@ -450,6 +467,7 @@ libflatpak0:amd64	1.18.6-1
 libflite1:amd64	2.2-7+b2
 libfmt12:amd64	12.2.1+ds1-1
 libfontconfig1:amd64	2.17.1-5
+libfontembed1t64:amd64	1.28.17-7+b3
 libfontenc1:amd64	1:1.1.10-1
 libfreeaptx0:amd64	0.2.2-1+b2
 libfreehand-0.1-1	0.1.4-1
@@ -466,12 +484,15 @@ libgcc-16-dev:amd64	16.2.0-9
 libgcc-17-dev:amd64	17-20261212-2
 libgcc-s1:amd64	17-20261212-2
 libgcrypt20:amd64	1.12.5-2
+libgd3:amd64	2.3.3-17
 libgdbm-compat4t64:amd64	1.26-1+b2
 libgdbm6t64:amd64	1.26-1+b2
 libgdk-pixbuf-2.0-0:amd64	2.44.8+dfsg-1
 libgdk-pixbuf2.0-common	2.44.8+dfsg-1
 libgfortran5:amd64	17-20261212-2
+libgif7:amd64	6.1.3-1
 libgirepository-2.0-0:amd64	2.90.3-1
+libgit2-1.9:amd64	1.9.7+ds-1
 libgl1:amd64	1.7.0-3+b1
 libgl1-mesa-dri:amd64	26.3.3-1
 libgles2:amd64	1.7.0-3+b1
@@ -491,6 +512,8 @@ libgomp1:amd64	17-20261212-2
 libgpg-error0:amd64	1.62-2
 libgpgme45:amd64	2.3.1-1
 libgpgmepp7:amd64	2.2.0-3
+libgphoto2-6t64:amd64	2.5.34-2
+libgphoto2-port12t64:amd64	2.5.34-2
 libgpm2:amd64	1.20.7-12+b2
 libgprofng0:amd64	2.47.50.20261212-1
 libgrantleetheme-data	26.12.0-0sysvoid1
@@ -548,6 +571,7 @@ libicu78:amd64	78.3-2
 libidn12:amd64	1.44-1
 libidn2-0:amd64	2.3.8-5
 libiec61883-0:amd64	1.2.0-8
+libieee1284-3t64:amd64	0.2.11-15
 libijs-0.35:amd64	0.35-16+b2
 libimagequant0:amd64	4.4.1-2
 libimath-3-2-30:amd64	3.2.3-6
@@ -654,6 +678,7 @@ libkf6itemviews-data	6.33.0-0sysvoid1
 libkf6itemviews6:amd64	6.33.0-0sysvoid1
 libkf6jobwidgets-data	6.33.0-0sysvoid1
 libkf6jobwidgets6:amd64	6.33.0-0sysvoid1
+libkf6kcmutils-bin	6.32.0-2
 libkf6kcmutils-data	6.33.0-0sysvoid1
 libkf6kcmutils6:amd64	6.33.0-0sysvoid1
 libkf6kcmutilscore6:amd64	6.33.0-0sysvoid1
@@ -843,8 +868,10 @@ libkpipewiredmabuf6:amd64	6.8.4-2
 libkpipewiremonitor6:amd64	6.8.4-2
 libkpipewirerecord6:amd64	6.8.4-2
 libkpmcore14	26.12.0-0sysvoid1
+libkquickimageeditor1:amd64	0.7.0.1-1
 libkrb5-3:amd64	1.22.3-1
 libkrb5support0:amd64	1.22.3-1
+libksanecore6-1	26.04.0-1
 libksba8:amd64	1.9.2-2
 libkscreen-bin	4:6.8.4-1
 libkscreen-data	4:6.8.4-1
@@ -872,9 +899,11 @@ libldacbt-abr2:amd64	2.0.2.3+git20200429+ed310a0-5+b2
 libldacbt-enc2:amd64	2.0.2.3+git20200429+ed310a0-5+b2
 libldap2:amd64	2.6.16+dfsg-1
 libldb2:amd64	2:2.11.0+samba4.25.4+dfsg-1
+libleptonica6:amd64	1.86.0-1+b1
 liblerc4:amd64	4.3.1+ds-1
 liblilv-0-0:amd64	0.28.0-2
 liblirc-client0t64:amd64	0.10.2-0.11
+libllhttp9.4:amd64	9.4.4+~cs12.11.9-2
 libllvm22:amd64	1:22.1.8-4+b1
 liblmdb0:amd64	0.9.38-0sysvoid1
 liblocale-gettext-perl	1.07-10+b2
@@ -1028,6 +1057,8 @@ libpng16-16t64:amd64	1.6.59-1
 libpolkit-agent-1-0:amd64	128-1
 libpolkit-gobject-1-0:amd64	128-1
 libpolkit-qt6-1-1:amd64	0.201.1-1
+libpoppler-cpp3:amd64	26.11.0-3
+libpoppler-glib8t64:amd64	26.11.0-3
 libpoppler-qt6-3t64:amd64	26.11.0-3
 libpoppler166:amd64	26.11.0-3
 libpopt0:amd64	1.19+dfsg-3
@@ -1058,6 +1089,7 @@ libqcoro6core0t64:amd64	0.13.0-4
 libqcoro6dbus0t64:amd64	0.13.0-4
 libqgpgmeqt6-15:amd64	2.2.0-2
 libqmobipocket6-3:amd64	4:26.12.0-0sysvoid1
+libqpdf30:amd64	12.4.4-1
 libqrencode4:amd64	4.1.1-2+b2
 libqt5core5t64:amd64	5.15.19+dfsg-12
 libqt5dbus5t64:amd64	5.15.19+dfsg-12
@@ -1079,6 +1111,7 @@ libqt6network6:amd64	6.11.2+dfsg-10
 libqt6networkauth6:amd64	6.11.2-2
 libqt6opengl6:amd64	6.11.2+dfsg-10
 libqt6openglwidgets6:amd64	6.11.2+dfsg-10
+libqt6pdf6:amd64	6.140.1+dfsg-2
 libqt6positioning6:amd64	6.11.2-2
 libqt6positioning6-plugins:amd64	6.11.2-2
 libqt6positioningquick6:amd64	6.11.2-2
@@ -1159,6 +1192,8 @@ librsvg2-2:amd64	2.63.5-1
 librsvg2-common:amd64	2.63.5-1
 librubberband3:amd64	4.0.0+dfsg-4
 libsamplerate0:amd64	0.2.2-4+b3
+libsane-common	1.4.0-1.1
+libsane1:amd64	1.4.0-1.1
 libsasl2-2:amd64	2.1.28+dfsg1-13
 libsasl2-modules:amd64	2.1.28+dfsg1-13
 libsasl2-modules-db:amd64	2.1.28+dfsg1-13
@@ -1193,6 +1228,8 @@ libsmartcols1:amd64	2.42.4-1
 libsmbclient0:amd64	2:4.25.4+dfsg-1
 libsnappy1v5:amd64	1.3.1-4
 libsndfile1:amd64	1.2.2-4+b1
+libsnmp-base	5.9.5.2+dfsg-5
+libsnmp45:amd64	5.9.5.2+dfsg-5
 libsodium26:amd64	1.0.23-1
 libsord-0-0:amd64	0.16.22-1
 libsoundtouch1:amd64	2.4.1+ds-1
@@ -1238,6 +1275,7 @@ libtbb12:amd64	2023.1.0-3
 libtbbbind-2-5:amd64	2023.1.0-3
 libtbbmalloc2:amd64	2023.1.0-3
 libtdb1:amd64	2:1.4.15+samba4.25.4+dfsg-1
+libtesseract5:amd64	5.5.4-1
 libtevent0t64:amd64	2:0.17.4+samba4.25.4+dfsg-1
 libtext-charwidth-perl:amd64	0.04-12+b2
 libtext-wrapi18n-perl	0.06-11
@@ -1530,10 +1568,13 @@ plasma-desktoptheme	6.8.4-1
 plasma-discover	6.8.4-1
 plasma-discover-backend-flatpak	6.8.4-1
 plasma-discover-common	6.8.4-1
+plasma-disks	6.8.4-2
+plasma-firewall	6.8.4-1
 plasma-integration	6.8.4-1
 plasma-nm	4:6.8.4-1
 plasma-pa	4:6.8.4-1
 plasma-systemmonitor	6.8.4-1
+plasma-thunderbolt	6.8.4-1
 plasma-version	6.8.0
 plasma-workspace	4:6.8.4-2
 plasma-workspace-data	4:6.8.4-2
@@ -1544,9 +1585,11 @@ pnp.ids	0.414-0sysvoid1
 polkit-kde-agent-1	4:6.8.4-1
 polkitd	128-1
 poppler-data	0.4.12-1.1
+poppler-utils	26.11.0-3
 power-profiles-daemon	0.30-2
 powerdevil	4:6.8.4-1
 powerdevil-data	4:6.8.4-1
+print-manager	6:6.8.4-1
 procps	2:4.0.8-2
 psmisc	23.7-2
 python3	3.14.8-1
@@ -1609,6 +1652,7 @@ qml6-module-org-kde-kirigamiaddons-treeview:amd64	1.16.2-1
 qml6-module-org-kde-kitemmodels:amd64	6.33.0-0sysvoid1
 qml6-module-org-kde-kquickcontrols:amd64	6.33.0-0sysvoid1
 qml6-module-org-kde-kquickcontrolsaddons:amd64	6.33.0-0sysvoid1
+qml6-module-org-kde-kquickimageeditor:amd64	0.7.0.1-1
 qml6-module-org-kde-ksvg	6.33.0-0sysvoid1
 qml6-module-org-kde-ksysguard:amd64	4:6.8.4-2
 qml6-module-org-kde-kwindowsystem:amd64	6.33.0-0sysvoid1
@@ -1681,10 +1725,13 @@ shim-helpers-amd64-signed	1+16.1+2
 shim-signed:amd64	1.51+16.1-2
 shim-signed-common	1.51+16.1-2
 shim-unsigned:amd64	16.1-2
+skanpage	26.04.0-1
+smartmontools	7.5-2
 sound-theme-freedesktop	0.8-7
 squashfs-tools	1:4.7.5-1
 sqv	1.5.0-1
 sse3-support	34
+ssl-cert	1.2.0
 steam-devices	1:1.0.0.87~ds-3
 sudo	1.9.17p2-14
 switcheroo-control	3.0-4
@@ -1702,6 +1749,7 @@ tzdata	2026f-1
 ucf	3.0056
 udev	263-1
 udisks2	2.12.1-1
+ufw	0.36.2-10
 uno-libs-private	4:26.8.4.1-1
 ure	4:26.8.4.1-1
 usb.ids	2026.12.25-1
