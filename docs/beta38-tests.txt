@@ -1,0 +1,147 @@
+sysVoid OS Beta 38 • staged components and media
+ced27c677574f09aa985a44ca7cc81d099684ad11c8f5521ea48d3122873776b  preview.iso
+4849410048 bytes
+Hit:1 http://deb.debian.org/debian experimental InRelease
+Hit:2 https://deb.debian.org/debian sid InRelease
+Hit:3 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  InRelease
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Test project /build/beta38/sdk/sysvoid
+    Start 1: scene-boundaries
+1/7 Test #1: scene-boundaries .................   Passed    0.02 sec
+    Start 2: storage-policy
+2/7 Test #2: storage-policy ...................   Passed    0.00 sec
+    Start 3: steam-options
+3/7 Test #3: steam-options ....................   Passed    0.02 sec
+    Start 4: quiet-hours
+4/7 Test #4: quiet-hours ......................   Passed    0.03 sec
+    Start 5: boost-and-display
+5/7 Test #5: boost-and-display ................   Passed    0.01 sec
+    Start 6: enrollment-dialog
+6/7 Test #6: enrollment-dialog ................   Passed    0.21 sec
+    Start 7: advanced-settings
+7/7 Test #7: advanced-settings ................   Passed    0.04 sec
+
+100% tests passed out of 7
+
+Total Test time (real) =   0.34 sec
+13 sections, 71 pages checked
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+1269/1269 Qt consumers passed
+"SysVoidDay" 136 distinct Settings icons
+"SysVoidNight" 136 distinct Settings icons
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+Checked 6275 ELF files for retired dependencies
+Verified offline graphics packages in preview.iso
+KDE module exit codes
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+Virtual machine disk verification
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 9a47217c529ae4988dd15f86be17ecdea42dcb31d2edd6276eef4c170d0a2ef2 unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows cfbee6e9da077eb37aea09a8bb443cd6f1f8a8b7ff362c453842f1382ea4371a unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel e19ff93091a174585f721f2eb740e9c5826bf406f9a7e5fd56750c7cadc3df5d unchanged
+/tailfile e19ff93091a174585f721f2eb740e9c5826bf406f9a7e5fd56750c7cadc3df5d unchanged
+/far e19ff93091a174585f721f2eb740e9c5826bf406f9a7e5fd56750c7cadc3df5d unchanged
+/high dda6b034217e212c589620f4cd1300d0044a7aede865c27bb952dce84d83191e unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Installed VM observations (manual)
+separate, shared, shrink: Windows Boot Manager listed, SDDM reached
+shared: Plasma, Qt 6.12.1, 0 failed units, no segfault/KCrash journal hits
+shared: hot corner and Ark notification persistence, wpctl mute/volume refresh, disconnected profile DNS readback
+separate after MOK reboot: SecureBoot enabled, /var/lib/dkms/mok.pub is already enrolled
+NVIDIA 620.85.02, DKMS module signing key, Qt 6.12.1, dpkg audit clean, 0 failed units

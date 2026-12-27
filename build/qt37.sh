@@ -63,7 +63,7 @@ for group in plugins qml; do
 done
 cat >"$pkg/DEBIAN/control" <<EOF
 Package: $name
-Version: 6.12.1-1sysvoid37
+Version: 6.12.1-1sysvoid38
 Architecture: amd64
 Maintainer: sysVoid OS <build@sysvoid.com>
 Depends: libc6, libicu78, liburing2, libqt6core6t64, kwin-wayland, plasma-workspace

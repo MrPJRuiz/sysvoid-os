@@ -1791,7 +1791,7 @@ systemd-sysv	263-1
 systemd-zram-generator	1.2.1-2+b2
 systemsettings	4:6.8.4-1
 sysvinit-utils	3.18-3
-sysvoid-qt-runtime	6.12.1-1sysvoid37
+sysvoid-qt-runtime	6.12.1-1sysvoid38
 tar	1.35+dfsg-7
 tzdata	2026f-1
 ucf	3.0056

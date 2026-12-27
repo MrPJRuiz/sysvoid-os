@@ -198,7 +198,8 @@ inline void personal(QVBoxLayout *rows,Action act) {
     rows->addLayout(wallpaper);
     auto current=new QLabel;
     auto refresh=[current] {
-        auto path=QSettings("sysvoid-os","sysvoid-os").value("customPhoto").toString();
+        QSettings prefs("sysvoid-os","sysvoid-os");
+        auto path=prefs.value("slideFolder",prefs.value("customPhoto")).toString();
         current->setTextFormat(Qt::PlainText);
         current->setText("Wallpaper\n"+(path.isEmpty()?QString("sysVoid OS"):QFontMetrics(current->font()).elidedText(QFileInfo(path).fileName(),Qt::ElideMiddle,200)));
     };
@@ -208,7 +209,46 @@ inline void personal(QVBoxLayout *rows,Action act) {
     auto reset=new QPushButton("Use lake");
     wallpaper->addWidget(browse);
     wallpaper->addWidget(reset);
-    QObject::connect(browse,&QPushButton::clicked,browse,[browse,refresh]{
+    auto cycle=new QHBoxLayout;
+    rows->addLayout(cycle);
+    cycle->addWidget(new QLabel("Change wallpaper automatically"),1);
+    auto interval=new QComboBox;
+    interval->setAccessibleName("Change wallpaper every");
+    interval->addItem("Off",0);
+    for(int m:{1,5,15,30,60,1440})interval->addItem(m==1440?"Daily":m==60?"Hourly":QString::number(m)+" minutes",m);
+    cycle->addWidget(interval);
+    auto folder=new QPushButton("Choose folder");
+    cycle->addWidget(folder);
+    auto sync=[=]{
+        QSettings prefs("sysvoid-os","sysvoid-os");
+        interval->setCurrentIndex(interval->findData(prefs.contains("slideFolder")?prefs.value("slideMinutes",15).toInt():0));
+        folder->setToolTip(prefs.value("slideFolder").toString());
+        refresh();
+    };
+    sync();
+    auto choose=[=]{
+        auto dir=QFileDialog::getExistingDirectory(folder,"Choose photos",QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
+        if(!dir.isEmpty()){
+            if(QDir(dir).entryList({"*.png","*.jpg","*.jpeg","*.webp"},QDir::Files|QDir::Readable|QDir::NoSymLinks).isEmpty())
+                QMessageBox::warning(folder,"Wallpaper","Choose a folder containing photos.");
+            else{
+                QSettings prefs("sysvoid-os","sysvoid-os");
+                prefs.setValue("slideMinutes",interval->currentIndex()?interval->currentData().toInt():15);
+                prefs.setValue("slideFolder",dir);
+            }
+        }
+        sync();
+    };
+    QObject::connect(folder,&QPushButton::clicked,folder,choose);
+    QObject::connect(interval,&QComboBox::activated,interval,[=](int i){
+        QSettings prefs("sysvoid-os","sysvoid-os");
+        if(!i)prefs.remove("slideFolder");
+        else if(!prefs.contains("slideFolder")){choose();return;}
+        else prefs.setValue("slideMinutes",interval->currentData().toInt());
+        prefs.sync();
+        sync();
+    });
+    QObject::connect(browse,&QPushButton::clicked,browse,[browse,sync]{
         auto file=QFileDialog::getOpenFileName(browse,"Choose a wallpaper",QStandardPaths::writableLocation(QStandardPaths::PicturesLocation),
                                               "Photos (*.png *.jpg *.jpeg *.webp)");
         if(file.isEmpty())return;
@@ -216,16 +256,18 @@ inline void personal(QVBoxLayout *rows,Action act) {
             QMessageBox::warning(browse,"Wallpaper","Unable to set this picture.");
             return;
         }
+        QSettings("sysvoid-os","sysvoid-os").remove("slideFolder");
         QSettings("sysvoid-os","sysvoid-os").setValue("customPhoto",file);
-        refresh();
+        sync();
     });
-    QObject::connect(reset,&QPushButton::clicked,reset,[refresh,reset]{
+    QObject::connect(reset,&QPushButton::clicked,reset,[sync,reset]{
         if(QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+lake::wallpaper(lake::currentScene())})!=0) {
             QMessageBox::warning(reset,"Wallpaper","Unable to restore the lake wallpaper.");
             return;
         }
+        QSettings("sysvoid-os","sysvoid-os").remove("slideFolder");
         QSettings("sysvoid-os","sysvoid-os").remove("customPhoto");
-        refresh();
+        sync();
     });
 }
 inline void intro(QString page,QVBoxLayout *rows,Action act) {

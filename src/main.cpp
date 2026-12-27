@@ -1,3 +1,4 @@
+#include <QImageReader>
 #include "responsiveness.h"
 #include "changes.h"
 #include "enrollment.h"
@@ -87,7 +88,14 @@ void applyScene() {
     syncBin();
     static int previous = lake::automatic;
     const int scene = lake::currentScene();
-    if (previous == scene) return;
+    QSettings prefs("sysvoid-os","sysvoid-os");
+    auto folder=prefs.value("slideFolder").toString();
+    int minutes=qBound(1,prefs.value("slideMinutes",15).toInt(),1440);
+    auto slot=QDateTime::currentSecsSinceEpoch()/(60*minutes);
+    static qint64 lastSlot=-1;
+    static QString lastFolder;
+    bool rotate=!folder.isEmpty() && QDir::isAbsolutePath(folder);
+    if(previous==scene && folder==lastFolder && (!rotate || lastSlot==slot))return;
     auto bus = QDBusConnection::sessionBus();
     if (!bus.interface() || !bus.interface()->isServiceRegistered("org.kde.plasmashell")) return;
     const bool dark = lake::darkScene(scene);
@@ -95,7 +103,21 @@ void applyScene() {
     const QString wallpaper = lake::wallpaper(scene);
     auto photo=QSettings("sysvoid-os","sysvoid-os").value("customPhoto").toString();
     if(!QDir::isAbsolutePath(photo)||!QFileInfo(photo).isFile()) photo="/usr/share/sysvoid-os/"+wallpaper;
-    for (const auto &key : {"Image","ImagePreview"})
+    if(rotate){
+        QDir dir(folder);
+        auto files=dir.entryList({"*.png","*.jpg","*.jpeg","*.webp"},QDir::Files|QDir::Readable|QDir::NoSymLinks,QDir::Name);
+        for(int i=0;i<files.size();++i){
+            auto path=dir.filePath(files.at((slot+i)%files.size()));
+            if(QImageReader(path).canRead()){photo=path;break;}
+        }
+    }
+    if(previous==scene){
+        if(!QProcess::execute("plasma-apply-wallpaperimage",{photo})){lastSlot=slot;lastFolder=folder;}
+        return;
+    }
+    lastSlot=slot;
+    lastFolder=folder;
+    if(!prefs.contains("lockPhoto"))for (const auto &key : {"Image","ImagePreview"})
         QProcess::execute("kwriteconfig6",{"--file","kscreenlockerrc","--group","Greeter","--group","Wallpaper",
             "--group","org.kde.image","--group","General","--key",key,"--notify","file:///usr/share/sysvoid-os/"+wallpaper});
     if (previous != lake::automatic && lake::darkScene(previous) == dark) {

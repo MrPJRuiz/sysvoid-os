@@ -144,6 +144,27 @@ inline QString resolution(QJsonObject m){
     auto s=m["size"].toObject();
     return QString("%1 × %2").arg(s["width"].toInt()).arg(s["height"].toInt());
 }
+class MonitorButton final : public QPushButton {
+    QPoint origin;
+public:
+    using QPushButton::QPushButton;
+    std::function<void(int)> place;
+    void mousePressEvent(QMouseEvent *e) override{
+        origin=e->globalPosition().toPoint();
+        QPushButton::mousePressEvent(e);
+    }
+    void mouseReleaseEvent(QMouseEvent *e) override{
+        auto delta=e->globalPosition().toPoint()-origin;
+        if(e->button()==Qt::LeftButton && delta.manhattanLength()>30 && place){
+            setDown(false);
+            click();
+            place(qAbs(delta.x())>qAbs(delta.y())?(delta.x()<0?1:2):(delta.y()<0?3:4));
+            e->accept();
+            return;
+        }
+        QPushButton::mouseReleaseEvent(e);
+    }
+};
 inline void screens(QVBoxLayout *rows,Action act){
     auto preview=new QFrame;
     preview->setObjectName("monitors");
@@ -170,7 +191,7 @@ inline void screens(QVBoxLayout *rows,Action act){
     auto scale=choice(left,"Scale",{});
     auto rotation=choice(left,"Orientation",{"Landscape","Portrait left","Landscape flipped","Portrait right"});
     auto rate=choice(right,"Refresh rate",{});
-    auto placement=choice(right,"Position",{"Keep current layout","Left of other display","Right of other display","Above other display","Below other display"});
+    auto placement=choice(right,"Position",{"Keep current layout","Left of other display","Right of other display","Above other display","Below other display","Mirror other display"});
     auto apply=new QPushButton("Preview changes");
     right->addWidget(apply);
     right->addStretch();
@@ -204,7 +225,7 @@ inline void screens(QVBoxLayout *rows,Action act){
         for(auto value:watcher->result()){
             auto o=value.toObject();
             if(!o["enabled"].toBool() || !o["connected"].toBool())continue;
-            auto b=new QPushButton(QString::number(++i)+"\n"+o["name"].toString());
+            auto b=new MonitorButton(QString::number(++i)+"\n"+o["name"].toString());
             b->setMinimumHeight(86);
             b->setMaximumWidth(210);
             b->setCheckable(true);
@@ -218,7 +239,7 @@ inline void screens(QVBoxLayout *rows,Action act){
                     auto second=entry.toObject();
                     if(second["enabled"].toBool() && second["connected"].toBool() && second["name"]!=o["name"])others<<second;
                 }
-                if(others.size()==1 && !others.first()["replicationSource"].toInt() && !o["replicationSource"].toInt()){
+                if(others.size()==1 && !others.first()["replicationSource"].toInt()){
                     placement->setProperty("second",others.first());
                     placement->setEnabled(true);
                 }
@@ -237,11 +258,18 @@ inline void screens(QVBoxLayout *rows,Action act){
                 if(scale->findData(s)<0)scale->addItem(QString::number(s*100)+"%",s);
                 scale->setCurrentIndex(scale->findData(s));
                 rotation->setCurrentIndex(QList<int>{1,2,4,8}.indexOf(o["rotation"].toInt(1)));
-                holder->setEnabled(!o["replicationSource"].toInt() && rotation->currentIndex()>=0);
+                holder->setEnabled((!o["replicationSource"].toInt() || placement->isEnabled()) && rotation->currentIndex()>=0);
             });
+            b->place=[=](int direction){
+                if(placement->isEnabled())placement->setCurrentIndex(direction);
+            };
             if(i==1)b->click();
         }
         holder->setVisible(i>0);
+        if(i==2)for(auto b:group->buttons()){
+            b->setToolTip("Drag left, right, up or down to set Position, then preview.");
+            b->setCursor(Qt::OpenHandCursor);
+        }
         state->setText(i?"Select a display. Changes revert after 15 seconds unless you keep them.":"No active display detected. Check advanced display settings.");
     });
     QObject::connect(apply,&QPushButton::clicked,apply,[=]{
@@ -276,10 +304,13 @@ inline void screens(QVBoxLayout *rows,Action act){
             if(firstSize.isEmpty() || secondSize.isEmpty() || !o["pos"].isObject() || !second["pos"].isObject()){
                 QMessageBox::warning(apply,"Position","Use Identify and arrange for this display configuration.");return;
             }
+            auto original=o["replicationSource"].toInt()?second["name"].toString():QString("none");
+            rollback<<prefix+"mirror."+original;
+            changes<<prefix+"mirror."+(position==5?second["name"].toString():QString("none"));
             bool first=position==1 || position==3;
             auto extent=first?firstSize:secondSize;
             auto offset=position<=2?QString::number(extent.width())+",0":"0,"+QString::number(extent.height());
-            changes<<prefix+"position."+(first?QString("0,0"):offset)<<otherPrefix+(first?offset:QString("0,0"));
+            if(position!=5)changes<<prefix+"position."+(first?QString("0,0"):offset)<<otherPrefix+(first?offset:QString("0,0"));
             rollback<<prefix+"position."+coords(o)<<otherPrefix+coords(second);
             if(watcher->result()!=outputs()){load();return;}
         }
@@ -529,6 +560,30 @@ inline void powerTimers(QVBoxLayout *rows){
     service->setTimeout(1200);
     int current=service->isValid()?ids.indexOf(service->call("currentProfile").arguments().value(0).toString()):-1;
     profile->setCurrentIndex(qMax(0,current));
+    for(bool lid:{false,true}){
+        auto key=QString(lid?"LidAction":"PowerButtonAction");
+        auto box=choice(rows,lid?"When I close the lid":"When I press the power button",{});
+        for(auto [id,name]:QList<QPair<int,QString>>{{-1,"System default"},{0,"Do nothing"},{1,"Sleep"},{8,"Shut down"},{16,"Show power menu"},{32,"Lock screen"},{64,"Turn off screen"}})
+            box->addItem(name,id);
+        auto read=[=]{
+            KConfig c("powerdevilrc",KConfig::SimpleConfig);
+            auto g=c.group(ids.at(profile->currentIndex())).group("SuspendAndShutdown");
+            box->setCurrentIndex(box->findData(g.readEntry(key,-1)));
+            box->setPlaceholderText("Custom action");
+        };
+        read();
+        QObject::connect(profile,&QComboBox::currentIndexChanged,box,read);
+        QObject::connect(box,&QComboBox::activated,box,[=]{
+            KConfig c("powerdevilrc",KConfig::SimpleConfig);
+            auto g=c.group(ids.at(profile->currentIndex())).group("SuspendAndShutdown");
+            int action=box->currentData().toInt();
+            if(action==8 && QMessageBox::question(box,"Shut down","Unsaved work could be lost. Use this action?",QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes){read();return;}
+            if(action<0)g.deleteEntry(key);else g.writeEntry(key,action);
+            if(c.syncNow())service->asyncCall("refreshStatus");
+            else QMessageBox::warning(box,"Power","Could not update the power profile.");
+            read();
+        });
+    }
     for(bool sleep:{false,true}){
         auto box=choice(rows,sleep?"Put my device to sleep after":"Turn off my screen after",{});
         auto group=QString(sleep?"SuspendAndShutdown":"Display");
@@ -569,8 +624,13 @@ inline void powerTimers(QVBoxLayout *rows){
         });
     }
 }
+}
+#include "advanced.h"
+namespace panels {
 inline void extras(QString page,QVBoxLayout *rows,Action act){
-    if(page=="Notifications")notifications(rows);
+    if(page=="Notifications"){notifications(rows);appAlerts(rows);}
+    else if(page=="Advanced network settings")network(rows,act);
+    else if(page=="Pen and tablet")inputs(rows,true);
     else if(page=="Screen lock")lock(rows,act);
     else if(page=="Lock screen"){
         auto image=new QLabel;
@@ -586,7 +646,34 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
             image->setPixmap(QPixmap::fromImage(reader.read()));
         }else image->setText("Lock screen picture");
         rows->addWidget(image,0,Qt::AlignHCenter);
-        link(rows,"Choose the picture behind the clock","photos","kcm_screenlocker",act);
+        auto photos=row(rows,"Lock screen wallpaper","A still photo replaces the animated screen saver.");
+        auto browse=new QPushButton("Browse photos");
+        auto reset=new QPushButton("Northern Watch");
+        photos->addWidget(browse);
+        photos->addWidget(reset);
+        auto set=[=](QString path){
+            KConfig c("kscreenlockerrc",KConfig::SimpleConfig);
+            auto g=c.group("Greeter");
+            g.writeEntry("WallpaperPlugin",path.isEmpty()?"com.sysvoid.northernwatch":"org.kde.image",KConfigBase::Notify);
+            if(!path.isEmpty()){
+                auto photo=g.group("Wallpaper").group("org.kde.image").group("General");
+                for(auto key:{"Image","ImagePreview"})photo.writeEntry(key,QUrl::fromLocalFile(path).toString(),KConfigBase::Notify);
+            }
+            if(!c.syncNow()){QMessageBox::warning(image,"Lock screen","Could not update the wallpaper.");return;}
+            QSettings prefs("sysvoid-os","sysvoid-os");
+            if(path.isEmpty())prefs.remove("lockPhoto");else prefs.setValue("lockPhoto",path);
+            QImageReader reader(path.isEmpty()?"/usr/share/sysvoid-os/previews/night.png":path);
+            reader.setScaledSize(reader.size().scaled(440,220,Qt::KeepAspectRatio));
+            image->setPixmap(QPixmap::fromImage(reader.read()));
+        };
+        QObject::connect(browse,&QPushButton::clicked,browse,[=]{
+            auto file=QFileDialog::getOpenFileName(image,"Lock screen picture",QStandardPaths::writableLocation(QStandardPaths::PicturesLocation),"Photos (*.png *.jpg *.jpeg *.webp)");
+            if(file.isEmpty())return;
+            if(QImageReader(file).canRead())set(file);
+            else QMessageBox::warning(image,"Lock screen","Unable to read this picture.");
+        });
+        QObject::connect(reset,&QPushButton::clicked,reset,[=]{set({});});
+        link(rows,"More lock screen options","photos","kcm_screenlocker",act);
         link(rows,"Screen lock","pref-lock","@Screen lock",act);
         link(rows,"Northern Watch","pref-sleep","@Screen saver",act);
     }else if(page=="Typing")typing(rows,act);
@@ -697,6 +784,8 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         }
         link(rows,"Devices and connections","pref-devices","kcm_bluetooth",act);
     }else if(page=="Multitasking"){
+        corners(rows);
+        windowRules(rows);
         Config w{"kwinrc","Windows"};
         auto command=choice(rows,"Double-clicking a title bar will",{"Maximize or restore","Minimize","Show on all desktops","Lower","Do nothing"});
         QStringList ops{"Maximize","Minimize","OnAllDesktops","Lower","Nothing"};
@@ -742,12 +831,10 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
     }else if(page=="On-screen keyboard"){
         link(rows,"Typing and spelling","pref-spell","@Typing",act);
     }else if(page=="Touchpad"){
+        inputs(rows,false);
         link(rows,"Mouse and pointer options","pref-mouse","@Mouse",act);
     }else if(page=="App permissions"){
-        dashboard::asyncLabel(rows,[]{
-            auto apps=sysvoid::probe("/usr/bin/flatpak",{"list","--app","--columns=name"});
-            return apps.isEmpty()?QString("No Flatpak applications reported."):QString("Applications with sandbox permissions\\n")+apps;
-        });
+        permissions(rows);
     }else if(page=="Colors"){
         dashboard::personal(rows,act);
         link(rows,"Color schemes and contrast","pref-colors","kcm_colors",act);
@@ -756,7 +843,10 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         for(auto file:folder.entryList({"*.desktop"},QDir::Files)){
             QSettings entry(folder.filePath(file),QSettings::IniFormat);
             entry.beginGroup("Desktop Entry");
-            row(rows,entry.value("Name",file).toString(),entry.value("Hidden",false).toBool()?"Disabled":"Starts at sign-in","pref-startup");
+            auto enabled=toggle(rows,entry.value("Name",file).toString(),!entry.value("Hidden",false).toBool(),"Start at sign-in","pref-startup");
+            QObject::connect(enabled,&QCheckBox::clicked,enabled,[=](bool on){
+                if(!Config{folder.filePath(file),"Desktop Entry"}.put("Hidden",!on,enabled))enabled->setChecked(!on);
+            });
         }
         link(rows,"Add, remove or change startup applications","pref-startup","kcm_autostart",act);
     }else if(page=="Printers and scanners"){
@@ -766,6 +856,7 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         });
     }else if(page=="Default apps"){
         defaultApps(rows);
+        fileTypes(rows);
     }
 }
 }

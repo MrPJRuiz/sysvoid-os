@@ -154,6 +154,7 @@ icons.update({
     "log": tile("green") + line("M11 7h13v18H9V7zM13 12h7m-7 4h7m-7 4h4"),
     "touch": tile("purple") + line("M10 14a6 6 0 1 1 12 0M16 12v8l-5-3 4 8h7l2-8-8-2"),
     "pen": tile("steel") + line("M8 24l3-8L20 7l5 5-9 9zM17 10l5 5"),
+    "calibrate": tile("teal") + line("M16 9a7 7 0 1 0 .1 0M16 6v6m0 8v6M6 16h6m8 0h6"),
     "print": tile("pink") + line("M11 13V7h10v6M11 20H7v-7h18v7h-4M11 18h10v7H11z"),
     "bolt": tile("gold") + line("M19 6 9 18h7l-2 8 10-13h-7z"),
     "wifi": tile("blue") + line("M6 13Q16 4 26 13M10 17q6-6 12 0M14 21q2-2 4 0M16 24h.1"),

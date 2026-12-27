@@ -42,7 +42,7 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"Mouse", "Pointer speed and buttons", "@Mouse", "pref-mouse"},
             {"Touchpad", "Gestures, tapping and scrolling", "@Touchpad", "pref-touchpad"},
             {"Touchscreen", "Map touch input to a display", "kcm_touchscreen", "pref-touch"},
-            {"Pen and tablet", "Stylus buttons and drawing area", "kcm_tablet", "pref-pen"},
+            {"Pen and tablet", "Stylus buttons and drawing area", "@Pen and tablet", "pref-pen"},
             {"Keyboard", "Shortcuts and input options", "@Keyboard", "pref-keyboard"},
             {"Printers and scanners", "Print queues, scanners and printer setup", "@Printers and scanners", "pref-print"},
             {"Game controllers", "View connected controllers and test input", "kcm_gamecontroller", "pref-controller"},
@@ -203,6 +203,7 @@ inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot
             {"More printer settings", "Add printers and manage print queues", "kcm_printer_manager", "pref-queue"},
             {"Scan documents", "Open Skanpage", "skanpage", "pref-scan"}
         }, "Bluetooth and devices"},
+        {"Pen and tablet", "", {{"Pen buttons and calibration","Customize stylus actions","kcm_tablet","pref-calibrate"}}, "Bluetooth and devices"},
         {"Advanced network settings", "", {
             {"All connection settings", "Wi-Fi, Ethernet and VPN", "kcm_networkmanagement", "pref-connections"},
             {"Proxy", "Configure network proxy", "kcm_proxy", "pref-proxy"},

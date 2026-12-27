@@ -438,6 +438,10 @@ int main(int argc,char **argv) {
                         keyboard.option(section,"Sound when a modifier key is pressed","StickyKeysBeep",false);
                         keyboard.option(section,"Bounce keys","BounceKeys",false);
                         keyboard.option(section,"Slow keys","SlowKeys",false);
+                        keyboard.duration(section,"Slow key delay","SlowKeysDelay",500,1000,{100,250,500,750,1000});
+                        keyboard.duration(section,"Ignore repeated keys for","BounceKeysDelay",500,1000,{100,250,500,750,1000});
+                        keyboard.option(section,"Sound for rejected repeats","BounceKeysRejectBeep",false);
+                        keyboard.option(section,"Sound when a slow key is accepted","SlowKeysAcceptBeep",false);
                     }
                     if(page=="Privacy and security" && r.icon=="pref-perm")heading("App permissions");
                     if(page=="Privacy and security" && r.icon=="pref-search")heading("Search and history");

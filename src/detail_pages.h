@@ -366,6 +366,7 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
                 refresh();
             });
         }
+        panels::audioApps(rows);
         link(rows,"Devices, volume mixer and speaker test","pref-sound","kcm_pulseaudio",act);
         link(rows,"Sound scheme","pref-bell","kcm_soundtheme",act);
         rows->addWidget(performance::toggle("startupSound","Play a sound at sign-in",false));
