@@ -32,8 +32,28 @@ for row in manifest.read_text().splitlines():
         if header[:4] == b"\x7fELF" and header[16:] in [b"\x02\0",b"\x03\0"]:
             targets.add(path)
 
+# Xorg and QEMU publish symbols to modules through the executable and
+# its loaded libraries. Verify each missing relocation against that set.
+def exports(host):
+    libraries = subprocess.check_output(["chroot", "root", "ldd", host], text=True)
+    paths = [host] + [line.split("=> ")[1].split()[0] for line in libraries.splitlines()
+                      if "=> /" in line]
+    symbols = subprocess.check_output(["nm", "-D", "--defined-only",
+                                       *["root" + p for p in paths]], text=True)
+    return {line.split()[-1].split("@")[0] for line in symbols.splitlines() if line.strip()}
+
+
+providers = {"/usr/lib/xorg/modules/": "/usr/lib/xorg/Xorg",
+             "/usr/lib/x86_64-linux-gnu/qemu/": "/usr/bin/qemu-system-x86_64"}
+host_exports = {prefix: exports(host) for prefix, host in providers.items()
+                if any(path.startswith(prefix) for path in targets)}
+
+
 def check(path):
+    # LibreOffice sets up its private UNO library directory at launch.
     command = ["ldd", "-r", path]
+    if path.startswith("/usr/lib/libreoffice/program/"):
+        command = ["env", "LD_LIBRARY_PATH=/usr/lib/libreoffice/program", *command]
     # Discover loads backends with its private support library already loaded.
     if "/qt6/plugins/discover/" in path:
         command = ["env", "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/plasma-discover", *command]
@@ -47,6 +67,12 @@ def check(path):
     result = subprocess.run(["chroot","root",*command],capture_output=True,text=True)
     issues = [line for line in (result.stdout + result.stderr).splitlines()
               if "not found" in line or "undefined symbol" in line]
+    for prefix, symbols in host_exports.items():
+        if path == "/usr/lib/xorg/modules/drivers/modesetting_drv.so" and path.startswith(prefix):
+            symbols = symbols | exports("/usr/lib/xorg/modules/libglamoregl.so")
+        if path.startswith(prefix):
+            issues = [line for line in issues if "undefined symbol: " not in line or
+                      line.split("undefined symbol: ")[1].split()[0] not in symbols]
     if issues or result.returncode:
         print(path, result.returncode, *issues[:3])
         return False

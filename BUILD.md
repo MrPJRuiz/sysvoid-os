@@ -1,10 +1,16 @@
-# Build and test sysVoid OS Beta 41
+# Build and test sysVoid OS Beta 42
 
-The Beta 41 ISO was staged from the verified Beta 40 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
+The Beta 42 ISO was staged from the verified Beta 41 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
 
 The Qt stage requires the pinned SDK and source archives, the Debian development packages listed in `build/all.sh` and the experimental source index. It builds Qt Base with relocation reduction disabled and skips early theme changes until a platform theme exists. Plasma Shell, KWin and the application menu are built with the matching SDK. The local runtime package registers the system library path, diverts the selected binaries and retains the distribution files. Regenerate the package after Qt, Plasma or Haruna updates. Run `build/test-qt37.sh` and `python3 /work/build/test-qt-loader37.py` from the builder's staging directory with proc mounted in the root. Boot the ISO through SDDM and verify the Plasma session even when all command-line checks pass.
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
+
+## Beta 42 inputs
+
+Keep all previous input pools. Copy the 29 files listed in [the Beta 42 manifest](build/beta42.sha256) to `out/Beta42-packages/`. The update stage verifies the hashes, simulates the package changes without networking, checks removals against an explicit list and refreshes the Mesa and Steam bundles. The i386 packages stay in the offline bundles until requested.
+
+Use the test order in `build/all.sh`. Pass the Beta 41 and 42 manifests to `test-updates40.sh` and the Beta 42 manifest to `test-updates41.sh`. The [release notes](docs/beta42.md) describe the ICU dependency and test coverage. The local Beta42-inputs.tar.zst contains additional build scripts and logs, not a standalone source distribution.
 
 ## Beta 41 inputs
 
@@ -36,10 +42,10 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.41-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.42-amd64.iso.sha256
 ```
 
-Beta 41 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 42 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
 
 The performance stage runs after store integration. It installs the user indexing slice, the deferred startup target, the Software Store notifier launcher and the ZRAM sizing rule. The new desktop layout lives in build/theme.sh. To test it, use a new profile with no saved Plasma positions. See [Beta 33](docs/beta33.md) for the runtime checks.
 

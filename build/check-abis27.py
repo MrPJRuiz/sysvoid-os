@@ -7,6 +7,9 @@ import subprocess
 import tempfile
 
 retired = {"libcfitsio.so.10", "libkpmcore.so.13", "libsimdutf.so.39", "libjbig.so.0"}
+retired.update({"libnettle.so.8", "libhogweed.so.6", "libboost_locale.so.1.92.0", "libboost_thread.so.1.92.0",
+                "libxmlsec1.so.10312", "libxmlsec1-nss.so.10312", "libxmlsec1-openssl.so.10312"})
+retired.update({"libbox2d.so.2", "libdisplay-info.so.3", "libpoppler.so.166"})
 retired.update({"libcbor.so.0.10", "libgit2.so.1.9", "libllhttp.so.9.4", "libxapian.so.30",
                 "libdc1394.so.25", "libcdio.so.19", "libOpenEXR-3_4.so.33",
                 "libOpenEXRCore-3_4.so.33", "libOpenEXRUtil-3_4.so.33"})

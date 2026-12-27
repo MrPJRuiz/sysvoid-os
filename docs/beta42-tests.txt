@@ -1,0 +1,154 @@
+sysVoid OS Beta 42
+eb30510bfd58b9a6858b2dd269a091b7451891eea174fab353254b4d3bc432b1  sysvoid-os-0.5.0-beta.42-amd64.iso
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+updates41 PASS
+updates42 PASS
+1239/1239 Qt consumers passed
+Checked 6294 ELF files for retired dependencies
+240/240 updated ELF objects passed dependency and relocation checks
+532/532 updated ELF objects passed dependency and relocation checks
+939/939 updated ELF objects passed dependency and relocation checks
+462/462 updated ELF objects passed dependency and relocation checks
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+PASS
+Fresh Beta 41 upgrade matched ISO package list
+- Handshake was completed
+PASS
+TESTDONE: 2167 tests were considered during 49 seconds.
+TESTDONE: 1826 tests out of 1826 reported OK: 100%
+PASS: bsdcat_test
+PASS: bsdunzip_test
+PASS: bsdcpio_test
+PASS: bsdtar_test
+PASS: libarchive_test
+Ok:                110
+Expected Fail:     11
+Fail:              0
+Skipped:           4
+PMDK simulated persistent memory
+55
+24
+pmem_deep_persist/TEST5: PASS
+pmem_deep_persist/TEST5: PASS
+pmem_deep_persist/TEST6: PASS
+pmem_deep_persist/TEST6: PASS
+pmem_deep_persist/TEST7: PASS
+pmem_deep_persist/TEST7: PASS
+NFS isolated loopback
+nfs_mount
+nfs_mkdir
+nfs_rmdir
+nfs_umount
+PASS
+Settings routes and exit status
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 88b82ee39404a181d05418ab8645a58b74976daf76a386b372cb8b17cb68fcb6 unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 0256bc436adcff239648aafa008e8cd034e68346c3c265e4743fcc81afb1848a unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
+/tailfile 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
+/far 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
+/high 70206767b9aa4270d36e93117064d1af4b4c714ee4314c9b5b87eb75f3c2ae83 unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+All three guests reached the installed boot selector and login screen
+Shared drive: Qt 6.12.1, Settings opened, no failed services, no segfault or KCrash entries
+Steam launcher installed offline, i386 GnuTLS resolved libnettle.so.9, apt-get check passed
+Separate drive: Secure Boot enabled after MOK enrollment, mokutil --test-key confirmed
+NVIDIA 620.85.02 test module signed by DKMS, no failed services

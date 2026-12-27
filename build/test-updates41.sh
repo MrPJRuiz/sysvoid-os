@@ -2,7 +2,7 @@
 set -euo pipefail
 test -f /.dockerenv
 cd /build
-unshare -n python3 /work/build/test-pool39.py /work/build/beta41.sha256
+unshare -n python3 /work/build/test-pool39.py /work/build/beta41.sha256 "$@"
 unshare -n chroot root bash -euo pipefail <<'TEST'
 export LC_ALL=C LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/plasma-discover
 test -z "$(dpkg --audit)"
