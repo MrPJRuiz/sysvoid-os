@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess as sp
 import tempfile
 import sys
+from plain_root import check_plain_root
 
 base = Path("/build/shrinktest/disk.raw")
 overlay = Path(sys.argv[1])
@@ -36,6 +37,7 @@ with tempfile.TemporaryDirectory(dir="/build") as tmp:
     before, after = table(base), table(raw)
     old, new = before.pop("partitions"), after.pop("partitions")
     assert before == after and len(new) == 6
+    check_plain_root(raw, new[-1], after["sectorsize"])
     for i in (0, 1, 3):
         assert old[i] == new[i]
         assert digest(base, old[i]) == digest(raw, new[i])

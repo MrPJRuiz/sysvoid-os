@@ -2,6 +2,8 @@
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
+**Disk encryption is off by default.** Beta 27 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
+
 ## Prepare Windows first
 
 Back up your files and make a recovery drive. Verify that Windows starts in UEFI mode and uses basic GPT storage. Save the [BitLocker recovery key](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview) offline before boot changes. Test on spare hardware. Partitioning carries risk, including power loss. If you cannot recover Windows from backup, do not continue.

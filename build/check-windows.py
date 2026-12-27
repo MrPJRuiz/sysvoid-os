@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from plain_root import check_plain_root
 
 base = Path("/build/test-layout/disk.raw")
 assert base.is_file() and Path(sys.argv[1]).is_file()
@@ -43,6 +44,7 @@ with tempfile.TemporaryDirectory(dir="/build") as tmp:
         print(p["name"], checksum, "unchanged")
     if sys.argv[2] == "shared":
         assert len(new) == len(old)+2
+        check_plain_root(raw, new[-1], after["sectorsize"])
         assert new[-2]["start"] >= old[2]["start"]+old[2]["size"]
         assert new[-1]["start"]+new[-1]["size"] <= old[3]["start"]
         subprocess.run(["sgdisk", "--verify", raw], check=True)

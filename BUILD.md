@@ -51,6 +51,17 @@ With the build container still running and /dev/kvm available, use `bash /work/b
 
 For an interactive test, use a desktop hypervisor with UEFI, Microsoft third-party UEFI trust, 8 GiB RAM, a blank SATA or VirtIO disk and the image as removable media. Test the live desktop first. Follow the [installation guide](INSTALL.md).
 
+### Verify the default storage format
+
+After shutting down a blank-disk installation, run these commands in the builder from /build with a fresh output filename.
+
+```sh
+qemu-img convert -f qcow2 -O raw trial.qcow2 trial-check.raw
+python3 /work/build/plain_root.py trial-check.raw
+```
+
+The check reads the new root partition directly and requires an ext4 filesystem labeled sysVoid. The shared-drive and shrink verifiers run the same check.
+
 ### OS selector test
 
 After completing the installation, shut down the VM. Place a disposable raw GPT disk image with a Windows EFI partition in /build/windows-test.img. Use only a test image you are authorized to run. Never pass a host device. Run `bash /work/build/vm.sh trial selector` to attach the second disk read-only. Verify that Windows Boot Manager appears, starts when selected and vanishes when the VM is restarted in `installed` mode. Check that the default still starts sysVoid OS after ten seconds. Compare hashes of the test image before and after the run. A loader with a dummy BCD can only verify handoff. Test Windows sign-in separately on real hardware.
