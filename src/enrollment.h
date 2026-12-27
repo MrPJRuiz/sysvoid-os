@@ -46,7 +46,7 @@ inline bool instructions(QWidget *owner,QString pin,bool request=false) {
         v->addWidget(l);
     };
     text("Keep these eight digits private. You’ll need them once to approve this PC’s NVIDIA signing key after restarting.");
-    text("<b>1 &nbsp; Press any key</b> as soon as the blue MOK screen appears. The countdown can be short.");
+    text("<b>1 &nbsp; Press any key</b> on the blue MOK screen. sysVoid OS requests 30 seconds. Press right away if the countdown is shorter.");
     text("<b>2 &nbsp; Use the arrow keys and Enter</b> to select <b>Enroll MOK → Continue → Yes</b>.");
     text("<b>3 &nbsp; At Password</b>, enter all eight digits, including any leading zeros. Nothing appears while you type. Press <b>Enter</b>.");
     text("<b>4 &nbsp; Choose Reboot.</b> If you miss the prompt, check Settings → Gaming → Graphics and devices for enrollment status and another code.");
@@ -86,8 +86,11 @@ inline void controls(QVBoxLayout *page,QWidget *owner) {
         p.closeWriteChannel();
         while (p.state()!=QProcess::NotRunning) {p.waitForFinished(100);QCoreApplication::processEvents();}
         wait.close();
-        if (p.exitStatus()==QProcess::NormalExit && !p.exitCode() && p.readAllStandardOutput().contains("SYSVOID_QUEUED"))
-            QMessageBox::information(owner,"Secure Boot","Enrollment requested. Restart and enter your saved code at the blue MOK screen.");
+        auto output=p.readAllStandardOutput();
+        if (p.exitStatus()==QProcess::NormalExit && !p.exitCode() && output.contains("SYSVOID_QUEUED"))
+            QMessageBox::information(owner,"Secure Boot",output.contains("SYSVOID_SHORT_MOK")?
+                "Enrollment queued. The 30-second timeout was not accepted. Press a key immediately on the blue screen and enter your saved code.":
+                "Enrollment queued. Restart and press any key within 30 seconds on the blue screen. Enter your saved code when asked.");
         else if (p.exitCode()==31)
             QMessageBox::warning(owner,"Secure Boot","Another request is pending. Use its original code or resolve it in MOK Manager first. This new code is inactive.");
         else QMessageBox::warning(owner,"Secure Boot","Enrollment could not be confirmed. Do not use this new code. Check administrator access and firmware settings.");

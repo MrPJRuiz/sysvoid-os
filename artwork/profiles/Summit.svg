@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<defs><linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#098594"/><stop offset="1" stop-color="#b4f2c7"/></linearGradient>
+<clipPath id="rim"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+<g clip-path="url(#rim)"><circle cx="50" cy="50" r="50" fill="url(#sky)"/>
+<circle cx="68" cy="33" r="15" fill="#fff2c9"/>
+<path fill="#356790" d="M0 61L23 33 34 47 49 20 69 51 77 39 100 66V100H0Z"/>
+<path fill="#f6ffff" d="M49 20L31 52 47 39 53 46 54 36 65 45Z M23 33L12 47 22 42 32 48Z"/>
+<path fill="#12375b" d="M0 53L44 70 100 50V100H0Z"/>
+<path fill="#41bdc3" d="M0 70H100L34 79 96 91 10 100Z"/>
+</g></svg>

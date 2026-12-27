@@ -98,11 +98,8 @@ inline void restore(QWidget *parent) {
     });
     check->start("/usr/bin/pkexec",{"/usr/local/sbin/sysvoid-restore-graphics","--check"});
 }
-inline void hub(QWidget *owner,int selected=0) {
-    auto w=new QDialog(owner);
-    w->setAttribute(Qt::WA_DeleteOnClose);
-    w->setWindowTitle("Graphics and devices");
-    lake::style(*w);
+inline QWidget *panel(int selected=0) {
+    auto w=new QWidget;
     auto frame=new QVBoxLayout(w);
     frame->setContentsMargins(20,18,20,20);
     auto tabs=new QTabWidget;
@@ -220,7 +217,6 @@ inline void hub(QWidget *owner,int selected=0) {
     row(system,{action("Run local benchmark","konsole",{"-e","/usr/bin/sysvoid-benchmark"}),action("Task Manager","sysvoid-tasks")});
     system->addStretch();
     tabs->setCurrentIndex(selected);
-    w->resize(qMin(770,owner->width()-32),qMin(570,owner->height()-40));
-    w->show();
+    return w;
 }
 }

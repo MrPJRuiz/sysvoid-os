@@ -92,11 +92,13 @@ void applyScene() {
     const bool dark = lake::darkScene(scene);
     const QString theme = dark ? "SysVoidNight" : "SysVoidDay";
     const QString wallpaper = lake::wallpaper(scene);
+    auto photo=QSettings("sysvoid-os","sysvoid-os").value("customPhoto").toString();
+    if(!QDir::isAbsolutePath(photo)||!QFileInfo(photo).isFile()) photo="/usr/share/sysvoid-os/"+wallpaper;
     for (const auto &key : {"Image","ImagePreview"})
         QProcess::execute("kwriteconfig6",{"--file","kscreenlockerrc","--group","Greeter","--group","Wallpaper",
             "--group","org.kde.image","--group","General","--key",key,"--notify","file:///usr/share/sysvoid-os/"+wallpaper});
     if (previous != lake::automatic && lake::darkScene(previous) == dark) {
-        if (!QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+wallpaper}))
+        if (!QProcess::execute("plasma-apply-wallpaperimage",{photo}))
             previous = scene;
         return;
     }
@@ -111,8 +113,11 @@ void applyScene() {
         signal << 4 << group; // IconChanged
         bus.send(signal);
     }
-    if (QProcess::execute("plasma-apply-colorscheme",{theme})) return;
-    if (QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+wallpaper})) return;
+    auto accent=QSettings("sysvoid-os","sysvoid-os").value("accent").toString();
+    QStringList scheme{theme};
+    if(QRegularExpression("^#[a-fA-F0-9]{6}$").match(accent).hasMatch()) scheme<<"--accent-color"<<accent;
+    if (QProcess::execute("plasma-apply-colorscheme",scheme)) return;
+    if (QProcess::execute("plasma-apply-wallpaperimage",{photo})) return;
     if (!QStandardPaths::findExecutable("gsettings").isEmpty()) {
         for (auto pair : {QStringList{"color-scheme",dark?"prefer-dark":"default"},
                           QStringList{"icon-theme",theme},

@@ -7,7 +7,7 @@ while read -r module; do
         echo "Missing Settings module $module" >&2
         exit 1
     fi
-done < <(grep -oE 'kcm_[A-Za-z0-9_-]+' /work/src/settings_pages.h | sort -u)
+done < <(grep -hoE 'kcm_[A-Za-z0-9_-]+' /work/src/{settings_pages.h,detail_pages.h,dashboard.h,settings.cpp} | sort -u)
 for app in kcmshell6 systemsettings kinfocenter skanpage filelight kup-filedigger efibootmgr lsblk lscpu lspci lsusb nmcli; do
     test -x "root/usr/bin/$app"
 done

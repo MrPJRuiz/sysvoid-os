@@ -1,4 +1,5 @@
 #include "storage.h"
+#include "profile.h"
 #include "hardware.h"
 #include <unistd.h>
 #include <sched.h>
@@ -70,7 +71,12 @@ int start(bool gpu) {
         if (!save(plan+"/driver","nvidia")) return fail("Cannot save the driver choice.");
     }
     if (!save(plan+"/disk",disk["path"].toString().toUtf8()) || !save(plan+"/token",token.toUtf8())) return fail("Cannot record the target.");
-    return run("/usr/bin/calamares",{}) ? 0 : 1;
+    auto picture=input.readLine();
+    if(!picture.isEmpty() && (profile::path(picture).isEmpty() || !save(plan+"/picture",picture.toLatin1())))
+        return fail("Invalid profile picture.");
+    if(!run("/usr/bin/calamares",{})) return 1;
+    if(QFile::exists(plan+"/short-timeout")) QTextStream(stdout)<<"SYSVOID_SHORT_MOK"<<Qt::endl;
+    return 0;
 }
 int driver() {
     if (::unshare(CLONE_NEWNET)) return fail("Cannot isolate the driver installation.");
@@ -103,10 +109,13 @@ int boot(QStringList args) {
     if (!number.toInt() || !run("/usr/bin/efibootmgr",{"--create","--disk",read(plan+"/disk"),
           "--part",number,"--label","sysVoid OS","--loader","\\EFI\\BOOT\\BOOTX64.EFI"}))
         return fail("Cannot register the new sysVoid OS UEFI entry.");
+    if(!profile::install(read(plan+"/picture")))
+        QTextStream(stderr)<<"Account picture unavailable. Choose one in Settings."<<Qt::endl;
     if (gpu && QFile::exists(plan+"/hash")) {
         if (!run("/usr/bin/mokutil",{"--import","/var/lib/dkms/mok.pub","--hash-file",plan+"/hash"}))
             return fail("Firmware key request failed.");
-        run("/usr/bin/mokutil",{"--timeout","30"});
+        if(!run("/usr/bin/mokutil",{"--timeout","30"}))
+            save(plan+"/short-timeout","1");
     }
     return 0;
 }

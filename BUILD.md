@@ -1,4 +1,4 @@
-# Build and test sysVoid OS Beta 33
+# Build and test sysVoid OS Beta 34
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
@@ -8,12 +8,12 @@ From the repository root in Bash, run the following commands.
 docker run --name sysvoid-builder --privileged \
   -v "$PWD":/work -w /work debian:sid bash /work/build/all.sh
 cd out
-sha256sum -c sysvoid-os-0.5.0-beta.33-amd64.iso.sha256
+sha256sum -c sysvoid-os-0.5.0-beta.34-amd64.iso.sha256
 ```
 
-Beta 33 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
+Beta 34 builds the desktop and base updates inside the disposable container. The KDE stage installs its own development files in the builder. Keep these steps isolated from any workstation. The source digests in build/ pin the archives used by this build. If the Debian packaging templates or upstream inputs change, review them and rerun all tests. The version tests expect Chromium 159.0.8154.112 from Flathub. The system copy includes its offline runtime. Verify the [Flatpak manifest](docs/flatpak-packages.tsv) before using newer refs.
 
-The performance stage runs after store integration. It installs the user indexing slice, the deferred startup target, the Software Store notifier launcher and the ZRAM sizing rule. The new desktop layout lives in build/theme.sh. To test it, use a new profile with no saved Plasma positions. See [Beta 33](docs/beta33.md) for the runtime checks.
+The performance stage runs after store integration. It installs the user indexing slice, the deferred startup target, the Software Store notifier launcher and the ZRAM sizing rule. The new desktop layout lives in build/theme.sh. To test it, use a new profile with no saved Plasma positions. See [Beta 34](docs/beta33.md) for the runtime checks.
 
 The responsiveness stage changes new users’ Plasma animation speed and keeps the CUPS socket, pending-job trigger and printer target enabled. The corresponding offline test checks those triggers and exercises the Steam helper with a temporary user profile, including two atomic settings replacements.
 
@@ -107,6 +107,19 @@ bash /work/build/vm.sh shrink usb
 ```
 
 Select Shrink Windows, choose 40 GiB and finish the install. Power off. Run `python3 /work/build/check-resize.py shrink.qcow2 40`. The verifier extracts a disposable NTFS copy. It reads files with ntfscat's read-only force option on the copy because ntfsresize schedules a Windows consistency check. That option is never used to change the filesystem. Compare all six files, the three other partitions, original GPT properties and new ranges. Start the installed system with `bash /work/build/vm.sh shrink installed`. A real Windows startup and disk check are separate release tests.
+
+## Settings checks
+
+Run `build/test-settings30.sh` in the builder to check the module catalog and `build/test-watch.sh` to exercise Settings links, Back, search, pictures and the screensaver. For an additional launch check on a disposable desktop with a test user, put the module list on the test machine. Generate it from the repository with the first command and run the loop inside the test session.
+
+```bash
+grep -hoE 'kcm_[A-Za-z0-9_-]+' src/{settings_pages.h,detail_pages.h,dashboard.h,settings.cpp} | sort -u > modules.txt
+while read -r module; do
+  timeout 15 sysvoid-settings --probe-module "$module" || exit 1
+done < modules.txt
+```
+
+Verify a change by opening the page again. In Mouse, change a button assignment, use Back and check Cancel, Discard and Apply separately. In Personalization, toggle the floating taskbar and change it back. In Accounts, select a different picture, return to Accounts, then sign out to check the greeter. A successful module launch alone cannot verify device behavior.
 
 ## Remote access checks
 

@@ -35,8 +35,12 @@ cat >>etc/skel/.config/kdeglobals <<'END'
 Theme=sysvoid
 END
 cat >etc/skel/.config/kscreenlockerrc <<'END'
+[Daemon]
+Autolock=true
+Timeout=5
+
 [Greeter]
-WallpaperPlugin=org.kde.image
+WallpaperPlugin=com.sysvoid.northernwatch
 
 [Greeter][Wallpaper][org.kde.image][General]
 Image=file:///usr/share/sysvoid-os/night.png

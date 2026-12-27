@@ -84,6 +84,11 @@ Context=Applications
                 section[key] = accent
             if group == "Colors:Selection":
                 section.update(BackgroundNormal=accent, ForegroundNormal="15,34,50" if dark else "255,255,255")
+            elif group == "Colors:Complementary":
+                # Plasma draws the lock clock over Northern Watch even during daylight.
+                section.update(BackgroundNormal="44,58,73", BackgroundAlternate="50,66,82",
+                               ForegroundNormal="241,247,252", ForegroundActive="125,197,234",
+                               ForegroundLink="125,197,234")
             elif group != "Colors:Tooltip":
                 section.update(BackgroundNormal=window if group in ("Colors:Window", "Colors:Header") else card,
                                BackgroundAlternate="50,66,82" if dark else "221,236,244", ForegroundNormal=ink)

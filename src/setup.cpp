@@ -3,6 +3,38 @@
 #include "hardware.h"
 
 #include "storage.h"
+#include "profile.h"
+static QString choosePicture(QWidget *parent) {
+    QDialog d(parent);
+    d.setWindowTitle("Account picture");
+    lake::style(d);
+    auto box=new QVBoxLayout(&d);
+    box->addWidget(new QLabel("<h2>Choose your account picture</h2>For the account you create in the next wizard. You can change it later in Settings."));
+    auto grid=new QGridLayout;
+    box->addLayout(grid);
+    auto group=new QButtonGroup(&d);
+    for(int i=0;i<profile::names.size();++i) {
+        auto name=profile::names[i];
+        auto b=new QToolButton;
+        b->setText(name);
+        b->setIcon(QIcon(profile::path(name)));
+        b->setIconSize({108,108});
+        b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+        b->setCheckable(true);
+        b->setStyleSheet("QToolButton {padding:10px;border-radius:14px;border:2px solid transparent} QToolButton:checked,QToolButton:focus{border-color:"+lake::accent()+"}");
+        group->addButton(b,i);
+        grid->addWidget(b,i/4,i%4);
+    }
+    group->button(0)->setChecked(true);
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Cancel|QDialogButtonBox::Ok);
+    buttons->button(QDialogButtonBox::Ok)->setText("Continue");
+    buttons->button(QDialogButtonBox::Ok)->setObjectName("go");
+    QObject::connect(buttons,&QDialogButtonBox::accepted,&d,&QDialog::accept);
+    QObject::connect(buttons,&QDialogButtonBox::rejected,&d,&QDialog::reject);
+    box->addWidget(buttons);
+    if(!d.exec())return {};
+    return profile::names.at(group->checkedId());
+}
 static int tests() {
     using namespace storage;
     if(resizeLimit(112*GiB,80*MiB,0)!=48 || resizeLimit(64*GiB,1,0) ||
@@ -31,6 +63,7 @@ static int tests() {
 int main(int argc,char **argv) {
     if (argc==2 && QString(argv[1])=="--test") return tests();
     QApplication app(argc,argv);
+    if(app.arguments().contains("--preview-picture"))return choosePicture(nullptr).isEmpty()?1:0;
     QWidget window;
     window.setWindowTitle("Install sysVoid OS");
     window.setWindowIcon(lake::icon("start"));
@@ -199,6 +232,8 @@ int main(int argc,char **argv) {
             pin=enrollment::generate();
             if (!enrollment::instructions(&window,pin)) return;
         }
+        auto picture=choosePicture(&window);
+        if(picture.isEmpty())return;
         helper.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision",gpu->isChecked()?"--nvidia":"--standard"});
         if (!helper.waitForStarted()) {
             QMessageBox::critical(&window,"Setup",helper.errorString());
@@ -206,12 +241,15 @@ int main(int argc,char **argv) {
         }
         helper.write(disk["token"].toString().toUtf8()+":"+QByteArray::number(amount->value())+(resize?":shrink\n":":free\n"));
         if (gpu->isChecked() && sb=="Enabled") helper.write(pin.toLatin1()+"\n");
+        helper.write(picture.toLatin1()+"\n");
         helper.closeWriteChannel();
         window.hide();
     });
     QObject::connect(&helper,&QProcess::finished,[&](int status,QProcess::ExitStatus exit){
         if (status || exit!=QProcess::NormalExit)
             QMessageBox::warning(nullptr,"Setup",QString::fromUtf8(helper.readAllStandardError().right(900)));
+        else if(helper.readAllStandardOutput().contains("SYSVOID_SHORT_MOK"))
+            QMessageBox::warning(nullptr,"Secure Boot","Enrollment was queued, but the 30-second timeout was not accepted. Press a key immediately on the blue screen.");
         app.quit();
     });
     window.show();

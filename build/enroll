@@ -19,5 +19,5 @@ trap 'rm -f -- "$hash"' EXIT
 printf '%s\n' "$code" | openssl passwd -6 -stdin >"$hash"
 unset code
 mokutil --import "$cert" --hash-file "$hash"
-mokutil --timeout 30 || :
+mokutil --timeout 30 || echo SYSVOID_SHORT_MOK
 echo SYSVOID_QUEUED

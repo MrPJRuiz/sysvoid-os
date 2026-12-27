@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "com.sysvoid.northernwatch",
+        "Name": "Northern Watch",
+        "Description": "A wolf beneath the northern lights on sysVoid Lake",
+        "Icon": "preferences-desktop-wallpaper"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

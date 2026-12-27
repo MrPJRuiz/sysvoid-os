@@ -6,8 +6,11 @@
 
 #include "inventory.h"
 #include "settings_pages.h"
+#include "dashboard.h"
+#include "module_view.h"
+#include "detail_pages.h"
 
-static void addGamingControls(QVBoxLayout *rows) {
+static void addGamingControls(QVBoxLayout *rows,bool showBoost) {
     auto card=[&](QString icon,QString title) {
         auto frame=new QFrame;
         frame->setStyleSheet(QString("QFrame#gamingPanel {background:%1;border:1px solid %2;border-radius:12px}")
@@ -124,6 +127,7 @@ static void addGamingControls(QVBoxLayout *rows) {
         if (state==Qt::ApplicationActive && watch->property("loaded").toBool()) refresh();
     });
 
+    if(!showBoost) return;
     auto performance=card("pref-trophy","sysVoid GameBoost");
     auto mode=new QCheckBox("Enable GameBoost for Steam games");
     auto hud=new QCheckBox("Show FPS and system stats with MangoHud");
@@ -165,10 +169,10 @@ static void addGamingControls(QVBoxLayout *rows) {
 
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
-    QWidget window;
+    SettingsWindow window;
     window.setWindowTitle("Settings");
     window.setWindowIcon(lake::icon("settings"));
-    window.resize(1160,740);
+    window.resize(1180,760);
     window.setObjectName("base");
     lake::style(window);
 
@@ -178,10 +182,11 @@ int main(int argc,char **argv) {
     auto side=new QVBoxLayout;
     layout->addLayout(side);
     auto profile=new QHBoxLayout;
-    auto avatar=new lake::IconLabel(lake::icon("start"),48);
+    auto avatar=new lake::IconLabel(dashboard::face(),60);
+    avatar->setObjectName("profilePhoto");
     profile->addWidget(avatar);
     auto user=qEnvironmentVariable("USER").toHtmlEscaped();
-    profile->addWidget(new QLabel("<b>"+user+"</b><br><small>Local account</small>"),1);
+    profile->addWidget(new QLabel("<b>"+user+"</b>"),1);
     side->addLayout(profile);
     side->addSpacing(4);
     auto search=new QLineEdit;
@@ -190,8 +195,8 @@ int main(int argc,char **argv) {
     side->addWidget(search);
     auto nav=new QListWidget;
     nav->setFixedWidth(272);
-    nav->setStyleSheet("QListWidget::item {padding:2px 8px}");
-    nav->setIconSize({24,24});
+    nav->setStyleSheet("QListWidget::item {padding:7px 8px}");
+    nav->setIconSize({18,18});
     nav->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     side->addWidget(nav,1);
     auto pane=new QVBoxLayout;
@@ -209,7 +214,12 @@ int main(int argc,char **argv) {
     pane->addLayout(header);
     auto scroll=new QScrollArea;
     scroll->setWidgetResizable(true);
-    pane->addWidget(scroll);
+    auto stack=new QStackedWidget;
+    stack->addWidget(scroll);
+    auto modules=new ModuleView(stack);
+    window.details=modules;
+    stack->addWidget(modules);
+    pane->addWidget(stack);
     QString gpu="Detecting graphics…";
     QString sb="Checking…";
     using Hardware=QPair<QString,QString>;
@@ -247,7 +257,6 @@ int main(int argc,char **argv) {
             if(page.parent.isEmpty()) check(page.icon,"section:"+page.name);
             for (const auto &row:page.rows) check(row.icon,"row:"+row.title+":"+row.action);
         }
-        check("pref-steam","Gaming Center: Steam");
         check("pref-game-setup","Gaming Center: Gaming Setup");
         for (QString theme:{"SysVoidDay","SysVoidNight"}) {
             QSet<QByteArray> rendered;
@@ -267,7 +276,21 @@ int main(int argc,char **argv) {
     int currentPage=0;
     std::function<void()> render;
     QList<int> history;
+    auto leave=[&]{
+        if(!modules->active()) return true;
+        if(!modules->canLeave())return false;
+        stack->setCurrentWidget(scroll);
+        modules->clear();
+        return true;
+    };
     auto open=[&](int i,bool remember=true){
+        if(!leave()) {
+            int top=currentPage;
+            while(parent(top)>=0)top=parent(top);
+            QSignalBlocker block(nav);
+            nav->setCurrentRow(top);
+            return;
+        }
         if(remember && i!=currentPage) history.append(currentPage);
         currentPage=i;
         while(parent(i)>=0) i=parent(i);
@@ -277,61 +300,76 @@ int main(int argc,char **argv) {
         render();
     };
     auto back=[&]{
-        if(!search->text().isEmpty()) search->clear();
+        if(modules->active()){if(leave())render();}
+        else if(!search->text().isEmpty()) search->clear();
         else if(!history.isEmpty()) open(history.takeLast(),false);
         else if(parent(currentPage)>=0) open(parent(currentPage),false);
     };
     QObject::connect(previous,&QPushButton::clicked,&window,back);
     QObject::connect(new QShortcut(QKeySequence("Alt+Left"),&window),&QShortcut::activated,&window,back);
-    QObject::connect(title,&QLabel::linkActivated,&window,[&](QString link){history.clear();open(link.toInt(),false);});
+    QObject::connect(title,&QLabel::linkActivated,&window,[&](QString link){if(leave()){history.clear();open(link.toInt(),false);}});
+    auto showModule=[&](QString id,QString name){
+        if(!leave())return;
+        if(!modules->enter(id)){
+            QMessageBox::warning(&window,"Settings","Could not load "+name+".");
+            return;
+        }
+        QString parentTitle=title->text();
+        if(parentTitle.isEmpty())parentTitle=pages[currentPage].name.toHtmlEscaped();
+        title->setText(name==pages[currentPage].name && search->text().isEmpty()
+                       ? parentTitle : parentTitle+"  ›  "+name.toHtmlEscaped());
+        previous->show();
+        stack->setCurrentWidget(modules);
+    };
     auto act=[&](QString a){
         auto info=[&](QString msg){QMessageBox::information(&window,"sysVoid OS",msg);};
         if(a.startsWith('@')) open(ids.value(a.mid(1)));
-        else if(a=="performance") performance::hub(&window,4);
-        else if(a=="panel") info("Right-click the taskbar and choose Enter Edit Mode to change its position, size or visibility. Right-click a running app to pin it.");
-        else if(a=="top") info("Right-click the desktop and enter Edit Mode. Choose Add Panel, then drag the new panel to the top of your screen.");
-        else if(a=="widgets") info("Right-click a blank area of the desktop, enter Edit Mode and choose Add Widgets. Drag a widget onto the desktop or a panel.");
-        else if(a=="flight") info("Open Networks in the system tray and select Airplane Mode. Check the Bluetooth icon if you also want to disconnect wireless accessories.");
-        else if(a=="log" || a=="updates" || a=="boot") {
-            QDialog dialog(&window);
-            auto layout=new QVBoxLayout(&dialog);
+        else if(a.startsWith("kcm_") || a.startsWith("kcmshell6 kcm_")){
+            QString name;
+            for(auto &p:pages)for(auto &r:p.rows)
+                if(r.action==a && (name.isEmpty() || p.name==pages[currentPage].name))name=r.title;
+            showModule(a.section(' ',-1),name.isEmpty()?ModuleView::metadata(a.section(' ',-1)).name():name);
+        }
+        else if(a=="panel" || a=="top" || a=="widgets") {
+            if(a=="top") info("In desktop edit mode, choose Add Panel and drag the new panel to the top edge.");
+            QDBusInterface shell("org.kde.plasmashell","/PlasmaShell","org.kde.PlasmaShell");
+            shell.setTimeout(1800);
+            if(!shell.isValid() || !shell.setProperty("editMode",true))
+                info("Right-click the desktop and choose Enter Edit Mode to configure panels and widgets.");
+            else if(a=="widgets" && shell.call("toggleWidgetExplorer").type()==QDBusMessage::ErrorMessage)
+                info("Choose Add Widgets in the desktop toolbar.");
+            else window.showMinimized();
+        }
+        else if(a=="flight") {
+            QMessageBox d(&window);
+            d.setWindowTitle("Flight mode");
+            d.setText("Wi-Fi and mobile broadband");
+            d.setInformativeText("Turning off network radios disconnects wireless networks. Bluetooth is controlled separately in Bluetooth and devices.");
+            auto off=d.addButton("Turn off",QMessageBox::ActionRole);
+            auto on=d.addButton("Turn on",QMessageBox::ActionRole);
+            d.addButton(QMessageBox::Cancel);
+            d.exec();
+            if(d.clickedButton()!=on && d.clickedButton()!=off)return;
+            QProcess radio;
+            radio.start("/usr/bin/nmcli",{"radio","all",d.clickedButton()==off?"off":"on"});
+            if(!radio.waitForFinished(3500) || radio.exitCode() || radio.exitStatus()!=QProcess::NormalExit)
+                info("NetworkManager could not change the radio state. Check your hardware switch and permissions.");
+            else render();
+        }
+        else if(a=="boot") {
+            auto dialog=new QDialog(&window);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            dialog->setWindowTitle("Startup disk");
+            auto layout=new QVBoxLayout(dialog);
             auto text=new QPlainTextEdit;
             text->setReadOnly(true);
             layout->addWidget(text);
-            QString report;
-            if(a=="log"){
-                dialog.setWindowTitle("History  ·  Current boot");
-                report=sysvoid::probe("/usr/bin/journalctl",{"-b","-p","warning","-n","100","--no-pager"});
-            }else if(a=="boot"){
-                dialog.setWindowTitle("Startup disk");
-                layout->insertWidget(0,new QLabel("Use your PC’s firmware boot menu to select a different startup disk."));
-                report=sysvoid::probe("/usr/bin/efibootmgr",{});
-            }else{
-                dialog.setWindowTitle("Update history");
-                report=sysvoid::read("/var/log/apt/history.log").right(16000);
-                auto flatpak=sysvoid::probe("/usr/bin/flatpak",{"history"}).left(16000);
-                if(!flatpak.isEmpty()) report+="\n\nFlatpak\n"+flatpak;
-            }
-            text->setPlainText(report.trimmed().isEmpty()?"No information available for this account.":report);
-            dialog.resize(740,440);
-            dialog.exec();
+            text->setPlainText(sysvoid::probe("/usr/bin/efibootmgr",{}));
+            dialog->resize(680,430);
+            dialog->show();
         }
-        else if (a=="graphics") performance::hub(&window);
-        else if (a=="secure"){
-            QString key="/var/lib/dkms/mok.pub";
-            auto result=sysvoid::probe("/usr/bin/mokutil",{"--test-key",key});
-            info(gpu+"\nSecure Boot: "+sb+"\n"+(result.isEmpty()?"No confirmed DKMS key enrollment.":result));
-        } else if (a=="scene"){
-            QStringList options{"Automatic","Sunrise","Day","Sunset","Night"};
-            const QList<int> modes{lake::automatic,lake::sunrise,lake::day,lake::sunset,lake::night};
-            auto choice=QInputDialog::getItem(&window,"Appearance","Wallpaper, icons and colors",
-                options,modes.indexOf(lake::choice()),false);
-            if (!choice.isEmpty()) lake::select(modes.at(options.indexOf(choice)));
-        } else if (a=="kvm") info("Windows Mode uses Virtual Machine Manager. Enable Intel VT-x or AMD-V, then choose Create a new virtual machine and select your Windows installation media.");
-        else if (a=="anti") info("Check the publisher’s Linux or Proton support for each game. Some anti-cheat systems require a native Windows installation.");
         else if (a=="repo") QDesktopServices::openUrl(QUrl("https://github.com/MrPJRuiz/sysvoid-os/tree/"+channel));
         else {
-            if (a.startsWith("kcm_")) a.prepend("systemsettings ");
             auto args=a.split(' ');
             auto cmd=args.takeFirst();
             if (!QProcess::startDetached(cmd,args)) info("Unable to launch "+cmd);
@@ -350,19 +388,42 @@ int main(int argc,char **argv) {
         content->setObjectName("content");
         auto rows=new QVBoxLayout(content);
         rows->setContentsMargins(0,0,6,0);
-        rows->setSpacing(7);
+        rows->setSpacing(1);
+        const auto page=pages[index].name;
+        QVBoxLayout *left=nullptr,*right=nullptr;
+        if(query.isEmpty()) {
+            dashboard::intro(page,rows,act);
+            details::populate(page,rows,act);
+            if(page=="Gaming Center" || page=="Steam and games") addGamingControls(rows,page=="Steam and games");
+            if(page=="Accessibility") {
+                auto columns=new QGridLayout;
+                rows->addLayout(columns);
+                left=dashboard::panel(columns,0,0);
+                right=dashboard::panel(columns,0,1);
+                left->addWidget(new QLabel("<b>Seeing</b>"));
+                right->addWidget(new QLabel("<b>Hearing</b>"));
+            }
+        }
         if (query.isEmpty() && pages[index].name=="Hardware Center") inventory::show(rows);
         QSet<QString> seen;
         for (int i=0;i<pages.size();i++){
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
                 QString keywords=pages[i].name+" "+r.title+" "+r.detail;
-                if (r.action=="gaming") keywords+=" GameBoost profiles graphics refresh HDR GPU devices audio mouse cooling benchmark FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
+                if (r.action=="@Gaming Center") keywords+=" GameBoost profiles graphics refresh HDR GPU devices audio mouse cooling benchmark FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
                 if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
                 seen.insert(r.icon);
-                if (r.action=="gaming") {
-                    addGamingControls(rows);
-                    continue;
+                QVBoxLayout *section=rows;
+                if(query.isEmpty()) {
+                    if(page=="Home" || (page=="Privacy and security" && QStringList{"pref-protect","pref-wall","pref-ssh"}.contains(r.icon))
+                        || (page=="Updates" && r.icon=="pref-upgrade")) continue;
+                    if(left) section=QStringList{"pref-text","pref-pointer","pref-assist","pref-contrast"}.contains(r.icon)?left:right;
+                    auto heading=[&](QString label){section->addSpacing(13);section->addWidget(new QLabel("<b>"+label+"</b>"));};
+                    if(r.icon=="pref-osk") heading("Keyboard and touch");
+                    if(page=="Privacy and security" && r.icon=="pref-perm")heading("App permissions");
+                    if(page=="Privacy and security" && r.icon=="pref-search")heading("Search and history");
+                    if(page=="Updates" && r.icon=="pref-changes")heading("Recently installed");
+                    if(page=="Apps" && r.icon=="store")heading("Get more apps");
                 }
                 if (r.action=="kcm_kwin_effects") {
                     auto effects=new QHBoxLayout;
@@ -373,19 +434,20 @@ int main(int argc,char **argv) {
                         QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--notify",on?"0":"0.5"});
                     });
                     effects->addWidget(reduced);
-                    effects->addWidget(performance::action("System sounds","systemsettings",{"kcm_soundtheme"}));
+                    dashboard::link(effects,"System sounds","pref-sound","kcm_soundtheme",act);
                     rows->addLayout(effects);
                 }
                 auto button=new QPushButton;
+                if(query.isEmpty()) button->setStyleSheet("QPushButton {border:none;border-radius:3px;padding:0} QPushButton:focus{border:2px solid "+lake::accent()+"}");
                 button->setAccessibleName(r.title);
                 button->setMinimumHeight(62);
                 auto line=new QHBoxLayout(button);
                 line->setContentsMargins(18,8,21,8);
                 line->setSpacing(15);
-                auto image=new lake::IconLabel(lake::icon(r.icon),32);
+                auto image=new lake::IconLabel(lake::icon(r.icon),22);
                 line->addWidget(image);
                 auto desc=new QLabel(formatRow(r.title,r.detail));
-                if(r.action=="graphics" || r.action=="secure") desc->setObjectName(r.icon);
+                if(r.action=="@Graphics driver" || r.action=="@Secure Boot") desc->setObjectName(r.icon);
                 desc->setWordWrap(true);
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
@@ -419,11 +481,15 @@ int main(int argc,char **argv) {
                 }
                 line->addWidget(arrow);
                 for (auto l:{static_cast<QLabel *>(image),desc,arrow}) l->setAttribute(Qt::WA_TransparentForMouseEvents);
-                rows->addWidget(button);
-                QObject::connect(button,&QPushButton::clicked,[&,a=r.action]{act(a);});
+                section->addWidget(button);
+                QObject::connect(button,&QPushButton::clicked,[&,a=r.action,label=r.title]{
+                    if(a.startsWith("kcm_") || a.startsWith("kcmshell6 kcm_"))showModule(a.section(' ',-1),label);
+                    else act(a);
+                });
             }
         }
-        if (seen.isEmpty()) rows->addWidget(new QLabel("No matching settings"));
+        if(left){left->addStretch();right->addStretch();}
+        if (!query.isEmpty() && seen.isEmpty()) rows->addWidget(new QLabel("No matching settings"));
         rows->addStretch();
         if(auto old=scroll->takeWidget()) old->deleteLater();
         scroll->setWidget(content);
@@ -431,11 +497,34 @@ int main(int argc,char **argv) {
     };
     QObject::connect(nav,&QListWidget::currentRowChanged,&window,[&](int i){if(i>=0)open(i);});
     QObject::connect(nav,&QListWidget::itemClicked,&window,[&]{
-        if(!search->text().isEmpty() || currentPage!=nav->currentRow()) open(nav->currentRow());
+        if(modules->active() || !search->text().isEmpty() || currentPage!=nav->currentRow()) open(nav->currentRow());
     });
-    QObject::connect(search,&QLineEdit::textChanged,&window,render);
+    QObject::connect(search,&QLineEdit::textChanged,&window,[&,last=QString()](QString text) mutable {
+        if(!leave()){QSignalBlocker block(search);search->setText(last);return;}
+        last=text;
+        render();
+    });
+    if (app.arguments().contains("--test-pages")) {
+        for(int i=0;i<pages.size();++i) {
+            open(i,false);
+            QCoreApplication::processEvents();
+            if(!scroll->widget() || !title->text().contains(pages[i].name))return 4;
+            for(auto &r:pages[i].rows) {
+                if(!r.action.startsWith('@'))continue;
+                act(r.action);
+                if(currentPage!=ids.value(r.action.mid(1)))return 5;
+                back();
+                if(currentPage!=i)return 6;
+            }
+            QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+        }
+        search->setText("screen saver");
+        if(!title->text().contains("Search results"))return 7;
+        qInfo()<<nav->count()<<"sections,"<<pages.size()<<"pages checked";
+        return 0;
+    }
     int initial=app.arguments().contains("--hardware")?ids.value("Hardware Center"):
-        app.arguments().contains("--gaming")?ids.value("Gaming"):0;
+        app.arguments().contains("--gaming")?ids.value("Steam and games"):0;
     open(initial,false);
     QString current=lake::name();
     int mode=lake::choice();
@@ -446,22 +535,24 @@ int main(int argc,char **argv) {
         lake::style(window);
         window.setWindowIcon(lake::icon("settings"));
         for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::icon(pages[i].icon));
-        avatar->setIcon(lake::icon("start"));
-        render();
+        avatar->setIcon(dashboard::face());
+        if(!modules->active())render();
     });
     QObject::connect(&hardware,&QFutureWatcher<Hardware>::finished,&window,[&]{
         const auto result=hardware.result();
         gpu=result.first;
         sb=result.second;
         for(auto &page:pages) for(auto &row:page.rows){
-            if(row.action=="graphics") row.detail=gpu;
-            else if(row.action=="secure") row.detail="Firmware status: "+sb+"  ·  View machine owner key status";
+            if(row.action=="@Graphics driver") row.detail=gpu;
+            else if(row.action=="@Secure Boot") row.detail="Firmware status: "+sb+"  ·  View machine owner key status";
             else continue;
             if(auto label=scroll->widget()->findChild<QLabel *>(row.icon))
                 label->setText(formatRow(row.title,row.detail));
         }
     });
-    window.showMaximized();
+    if(window.screen()->availableGeometry().width()<1220 || window.screen()->availableGeometry().height()<790)
+        window.showMaximized();
+    else window.show();
     QTimer::singleShot(0,&window,[&]{
         hardware.setFuture(QtConcurrent::run([]{
             QStringList names;
@@ -469,5 +560,12 @@ int main(int argc,char **argv) {
             return Hardware{names.isEmpty()?QString("Check graphics adapters"):names.join("  ·  "),sysvoid::secureBoot()};
         }));
     });
+    if(app.arguments().contains("--probe-module")) {
+        auto id=app.arguments().last();
+        if(!ModuleView::metadata(id).isValid())return 9;
+        showModule(id,id);
+        if(!modules->active())return 10;
+        QTimer::singleShot(950,&app,[&]{modules->clear();QTimer::singleShot(100,&app,&QCoreApplication::quit);});
+    }
     return app.exec();
 }

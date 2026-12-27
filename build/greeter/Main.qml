@@ -16,6 +16,7 @@ Item {
     property bool large: false
     property bool waiting: false
     property int selected: Math.max(0, userModel.lastIndex)
+    property string selectedName: ""
     readonly property int session: Math.max(0, sessionModel.lastIndex)
     function submit() {
         if (waiting || !account.text.trim()) return
@@ -159,17 +160,33 @@ Item {
                 x: 20; y: 19; width: 40; height: 40
                 sourceSize: Qt.size(Math.ceil(width * controls.scale), Math.ceil(height * controls.scale))
                 source: "file:///usr/share/icons/" + (root.night ? "SysVoidNight" : "SysVoidDay") + "/scalable/apps/sysvoid-start.svg"
+                visible: portrait.status !== Image.Ready
+            }
+            Image {
+                id: portrait
+                x: 20; y: 19; width: 40; height: 40
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                source: account.text === root.selectedName && /^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(root.selectedName)
+                    ? "file:///var/lib/AccountsService/icons/" + root.selectedName : ""
             }
             Repeater {
                 model: userModel
                 delegate: Item {
+                    id: localUser
                     required property string name
                     required property int index
                     visible: false
-                    Component.onCompleted: if (index === root.selected && !account.text) account.text = name
+                    function choose() {
+                        if (index === root.selected) {
+                            root.selectedName = name
+                            account.text = name
+                        }
+                    }
+                    Component.onCompleted: choose()
                     Connections {
                         target: root
-                        function onSelectedChanged() { if (index === root.selected) account.text = name }
+                        function onSelectedChanged() { localUser.choose() }
                     }
                 }
             }
