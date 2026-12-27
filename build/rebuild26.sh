@@ -24,7 +24,7 @@ case "$name" in
     harfbuzz) sed -i 's/CHECK_LEVEL = 4/CHECK_LEVEL = 1/' debian/rules ;;
     libjpeg-turbo)
         # The image only needs the libjpeg62 ABI, not the optional TurboJPEG JNI package.
-        printf '\noverride_dh_makeshlibs:\n\tdh_makeshlibs -plibjpeg62-turbo -- -c1\n' >>debian/rules
+        printf '\noverride_dh_makeshlibs:\n\tdh_makeshlibs -plibjpeg62-turbo -- -c1\n\noverride_dh_shlibdeps:\n\tdh_shlibdeps -plibjpeg62-turbo\n' >>debian/rules
         dpkg-buildpackage -us -uc -B
         touch ../done
         exit 0 ;;
@@ -35,6 +35,8 @@ case "$name" in
     lmdb) sed -i '/0002-Make-the-build-reproducible/d' debian/patches/series ;;
     gtk-vnc|libnice) sed -i 's/CHECK_LEVEL = 4/CHECK_LEVEL = 1/' debian/rules ;;
 
+    # Both generated font targets write the same xbmfont-tmp executable.
+    zvbi) export DEB_BUILD_OPTIONS=parallel=1 ;;
     fribidi) export DEB_BUILD_OPTIONS=parallel=1; sed -i 's/@($(LN_S) \$\^ . || cp \$\^ .)/@$(LN_S) -f $^ ./' doc/Makefile.am ;;
 esac
 dpkg-buildpackage -us -uc -b

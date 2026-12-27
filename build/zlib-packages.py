@@ -22,4 +22,4 @@ for arch, bits, folder in [('amd64',64,cache), ('i386',32,pool)]:
             pack(tree,root/'tmp/zlib1g.deb')
         else:
             pack(tree,pool/'zlib1g_1%3a1.4-0sysvoid1_i386.deb')
-            deb.rename(Path('base')/deb.name)
+            shutil.move(deb, Path('base')/deb.name)

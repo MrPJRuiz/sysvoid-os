@@ -4,6 +4,7 @@ import re
 import subprocess as sp
 import sys
 from pathlib import Path
+import shutil
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
 root = Path('/build/up25')
@@ -53,7 +54,7 @@ def build(n):
             if old.is_file():
                 backup=root/'oldcmake'/old.relative_to('/')
                 backup.parent.mkdir(parents=True,exist_ok=True)
-                old.rename(backup)
+                shutil.move(old, backup)
         run('cp','-a',str(dest/'usr')+'/.','/usr/')
         (b/'done').touch()
 

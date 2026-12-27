@@ -73,6 +73,9 @@ for group in ("nvidia", "nv32"):
     out = Path(group)
     out.mkdir()
     for deb in sorted((Path("/build/root/opt/sysvoid") / group).glob("*.deb")):
+        # graphics.sh builds and installs this library from nvidia-settings.
+        if deb.name.startswith("libxnvctrl0_"):
+            continue
         if old not in deb.name:
             shutil.copyfile(deb, out / deb.name)
             continue

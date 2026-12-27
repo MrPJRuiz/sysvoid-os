@@ -1,0 +1,68 @@
+Source	Beta 26 source	Reported upstream	Beta 27 source	Decision	Review	Candidate reference
+apache-arrow	26.0.1-1	27.0.0	26.0.1-1	Held	Arrow and Parquet must transition with Orcus and simdjson. The installed LibreOffice stack uses libarrow2600 and libparquet2600.	https://udd.debian.org/dmd/?packages=apache-arrow
+aribb24	1.0.3-3	1.0.4	1.0.3-3	Held	Canonical Git tags still end at v1.0.3. Could not verify the reported 1.0.4 tarball.	https://repology.org/project/aribb24/versions
+boost1.92	1.92.0-4	1.93.0	1.92.0-4	Held	LibreOffice uses the 1.92 runtime. Build-only 1.93 headers cannot replace it.	https://udd.debian.org/dmd/?packages=boost1.92
+box2d	2.4.1-4	3.2.0	2.4.1-4	Held	LibreOffice Impress uses the 2.x ABI. Major API rewrite in 3.x requires application changes.	https://udd.debian.org/dmd/?packages=box2d
+cfitsio	4.7.0-2	4.8.0	4.8.0-0sysvoid1	Updated	Changed to libcfitsio11 and rebuilt Gwenview with its development library.	https://udd.debian.org/dmd/?packages=cfitsio
+chardet	5.2.0+dfsg-2	7.8.0	5.2.0+dfsg-2	Held	Major version transition affects the Python requests integration. Compatibility with all supported response encodings unverified.	https://udd.debian.org/dmd/?packages=chardet
+clp	1.17.10+ds-1	1.17.11	1.17.11-0sysvoid1	Updated	Coordinated the solver libraries with rebuilds of Cgl, Cbc and CoinMP. Exercised an integer optimization problem.	https://udd.debian.org/dmd/?packages=clp
+codec2	1.2.0-5	1.3.0	1.2.0-5	Held	FFmpeg libavcodec63 needs libcodec2-1.2. Packaging changes alone cannot resolve the new ABI.	https://udd.debian.org/dmd/?packages=codec2
+coinor-osi	0.108.11+ds-1	0.108.12	0.108.12-0sysvoid1	Updated	Coordinated the solver libraries with rebuilds of Cgl, Cbc and CoinMP. Exercised an integer optimization problem.	https://udd.debian.org/dmd/?packages=coinor-osi
+coinutils	2.11.12+ds-1	2.11.13	2.11.13-0sysvoid1	Updated	Coordinated the solver libraries with rebuilds of Cgl, Cbc and CoinMP. Exercised an integer optimization problem.	https://udd.debian.org/dmd/?packages=coinutils
+cracklib2	2.10.2-0.1	2.10.4	2.10.2-0.1	Held	Preserve Debian password-checking fixes. The safer error-handling patch no longer applies.	https://udd.debian.org/dmd/?packages=cracklib2
+discount	2.2.7-2.1	3.0.2.0	2.2.7-2.1	Held	Markdown 3.x requires coordinated changes to Discover and KDE PIM plugins.	https://udd.debian.org/dmd/?packages=discount
+fontconfig	2.17.1-5	2.18.4	2.17.1-5	Held	Lost default_langs export. Many desktop consumers depend on this font library.	https://udd.debian.org/dmd/?packages=fontconfig
+gtk4	4.24.1+ds-1	4.24.2	4.24.2-0sysvoid1	Updated	Matched the native icon cache utility and the two offline Steam packages. Used an independent build root.	https://udd.debian.org/dmd/?packages=gtk4
+highway	1.3.1~git20251202.ee36c83-3	1.4.0	1.4.0-0sysvoid1	Updated	Completed SIMD compilation and native tests with reduced optimization and no LTO.	https://udd.debian.org/dmd/?packages=highway
+icu	78.3-2	79.1	78.3-2	Held	New SONAME affects Qt, text processing, LibreOffice and the PIM stack. Requires a complete consumer rebuild.	https://udd.debian.org/dmd/?packages=icu
+jbigkit	2.1-6.1	2.2	2.2-0sysvoid1	Updated	Private versioned library and matching TIFF rebuild prevent a larger decoder state from reaching old callers.	https://udd.debian.org/dmd/?packages=jbigkit
+kpmcore	26.04.0-1	26.12.0	26.12.0-0sysvoid1	Updated	Moved to ABI 14 and rebuilt Calamares using explicit untranslated filesystem names.	https://download.kde.org/stable/release-service/
+krb5	1.22.3-1	1.22.5	1.22.3-1	Held	Debian certificate hostname verification patch still needs a reviewed port and KDC integration tests.	https://udd.debian.org/dmd/?packages=krb5
+libcbor	0.10.2-2.2	0.15.2	0.10.2-2.2	Held	Transition requires rebuilding and exercising libfido2 with security keys.	https://udd.debian.org/dmd/?packages=libcbor
+libcdio	2.2.0-4.1	2.4.0	2.2.0-4.1	Held	ABI 21 requires rebuilding CDDA, paranoia and mpv consumers of ABI 19.	https://udd.debian.org/dmd/?packages=libcdio
+libdc1394	2.2.6-6	2.2.7	2.2.6-6	Held	ABI 26 requires coordinated FFmpeg and VLC changes plus camera tests.	https://udd.debian.org/dmd/?packages=libdc1394
+libdisplay-info	0.3.0-1	0.4.0	0.3.0-1	Held	ABI 4 requires coordinated KWin, mpv and Mesa builds for amd64 and i386.	https://udd.debian.org/dmd/?packages=libdisplay-info
+libical3	3.0.20-3	4.0.9	3.0.20-3	Held	CalendarCore requires the older calendar ABI. Recurrence and timezone migration unverified.	https://github.com/libical/libical/releases/latest
+libnfs	5.0.2-2	8.1.0	5.0.2-2	Held	The upstream integration tests need an NFS export. The earlier mount test failed. VLC is a consumer.	https://udd.debian.org/dmd/?packages=libnfs
+libphonenumber	8.13.51+ds-6	9.0.46	8.13.51+ds-6	Held	Upstream changed the C++ SONAME from 8 to 9. Packaging patches and PIM integration need a coordinated port.	https://udd.debian.org/dmd/?packages=libphonenumber
+libtirpc	1.3.7+ds-1	1.3.8	1.3.8-0sysvoid1	Updated	Retained Debian symbol versioning while removing the obsolete configure version edit.	https://udd.debian.org/dmd/?packages=libtirpc
+libwacom	2.20.0-1	2.20.1	2.20.0-1	Held	Device fixtures could not detect the expected input nodes. Keep the tested version for libinput and Plasma.	https://udd.debian.org/dmd/?packages=libwacom
+lvm2	2.03.31-2	2.03.44	2.03.31-2	Held	Device mapper underlies cryptsetup, GRUB and disk management. No LVM recovery test on real storage.	https://udd.debian.org/dmd/?packages=lvm2
+malcontent	0.13.1-5	0.14.0	0.14.0-0sysvoid1	Updated	Built the Flatpak client library and its tests independently of optional web and timer services. Checked old exports and account service dependency.	https://udd.debian.org/dmd/?packages=malcontent
+ndctl	85-1	86	85-1	Held	CXL tests need kernel test devices unavailable in this environment.	https://udd.debian.org/dmd/?packages=ndctl
+nettle	3.10.2-1	4.0	3.10.2-1	Held	Major crypto ABI migration needs paired libraries and GnuTLS consumer testing.	https://udd.debian.org/dmd/?packages=nettle
+nss	2:3.134-1	3.135	2:3.134-1	Held	Trust database and certificate interoperability require profile migration testing.	https://udd.debian.org/dmd/?packages=nss
+openexr	3.4.16+ds-1	3.5.5	3.4.16+ds-1	Held	Image plugin ABI transition. Direct links and runtime-loaded codecs require a coordinated image stack.	https://udd.debian.org/dmd/?packages=openexr
+openldap	2.6.16+dfsg-1	2.7.2	2.6.16+dfsg-1	Held	Major LDAP client change requires directory login and TLS interoperability tests.	https://udd.debian.org/dmd/?packages=openldap
+pam	1.7.0-8	1.7.4	1.7.0-8	Held	Preserve distribution authentication stack until login, lockout and recovery are tested together.	https://udd.debian.org/dmd/?packages=pam
+pmdk	1.13.1-2	2.1.4	1.13.1-2	Held	libpmem major ABI change requires QEMU rebuild and persistent memory tests.	https://udd.debian.org/dmd/?packages=pmdk
+poppler	26.11.0-3	26.12.0	26.11.0-3	Held	ABI 167 requires matching Qt bindings, LibreOffice and itinerary rebuilds.	https://download.kde.org/stable/release-service/
+qt6-5compat	6.11.2-7	6.12.1	6.11.2-7	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-base	6.11.2+dfsg-10	6.12.1	6.11.2+dfsg-10	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-declarative	6.11.2+dfsg-5	6.12.1	6.11.2+dfsg-5	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-location	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-multimedia	6.11.2-4	6.12.1	6.11.2-4	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-networkauth	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-positioning	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-serialport	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-shadertools	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-speech	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-svg	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-tools	6.11.2-3	6.12.1	6.11.2-3	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-virtualkeyboard	6.11.2+dfsg-2	6.12.1	6.11.2+dfsg-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-wayland	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-webchannel	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+qt6-webview	6.11.2-2	6.12.1	6.11.2-2	Held	Qt base and declarative private interfaces are pinned to 6.11.2. Move the Qt modules and dependent Plasma and KDE packages together.	https://download.qt.io/official_releases/qt/6.12/
+rdma-core	65.0-1.1	66.0	65.0-1.1	Held	Verbs and RDMA integration with QEMU needs supported adapter testing.	https://udd.debian.org/dmd/?packages=rdma-core
+rust-sequoia-sqv	1.5.0-1	1.6.0	1.5.0-1	Held	Keep the distribution package verifier with the tested APT trust stack.	https://udd.debian.org/dmd/?packages=rust-sequoia-sqv
+rust-threecpio	0.14.0-1	0.14.1	0.14.0-1	Held	Initramfs generation dependency. Recovery and encrypted-root boots remain unverified.	https://udd.debian.org/dmd/?packages=rust-threecpio
+shadow	1:4.20.5-1	4.21.1	1:4.20.5-1	Held	Login, account defaults and password tools need coordinated PAM migration testing.	https://repology.org/project/shadow/versions
+shared-mime-info	2.4-5	2.5.1	2.5.1-0sysvoid1	Updated	Pinned the xdgmime test dependency to an exact revision and hash.	https://udd.debian.org/dmd/?packages=shared-mime-info
+simdjson	5.1.1-3	5.5.0	5.1.1-3	Held	ABI 36 is required by Arrow and Parquet. Coordinate this with the Arrow migration.	https://udd.debian.org/dmd/?packages=simdjson
+simdutf	9.5.0-2	9.6.0	9.6.0-0sysvoid1	Updated	Built ABI 40 and recompiled VTE and its introspection package.	https://udd.debian.org/dmd/?packages=simdutf
+webrtc-audio-processing	1.3-3	2.1	1.3-3	Held	PipeWire SPA uses the 1.x processing ABI. Audio input and echo cancellation need hardware validation.	https://udd.debian.org/dmd/?packages=webrtc-audio-processing
+xapian-core	1.4.33-1	2.2.1	1.4.33-1	Held	Major search API transition affects Akonadi and PIM indexes. Prior build did not finish.	https://udd.debian.org/dmd/?packages=xapian-core
+xmlsec1	1.3.12-2	1.3.13	1.3.12-2	Held	Library suffix 10312 is required by LibreOffice and libpskc. New library cannot be substituted.	https://udd.debian.org/dmd/?packages=xmlsec1
+xserver-xorg-video-fbdev	1:0.5.0-2	0.5.1	1:0.5.1-0sysvoid1	Updated	Ported the Debian Xv build patch to the upstream preprocessor guard.	https://udd.debian.org/dmd/?packages=xserver-xorg-video-fbdev
+z3	4.13.3-1.1	5.5.0	4.13.3-1.1	Held	LLVM 22 uses the existing libz3 ABI across both architectures.	https://udd.debian.org/dmd/?packages=z3
+zlib	1:1.3.dfsg+really1.3.2-4	1.4	1:1.3.dfsg+really1.3.2-4	Held	Core already at 1.4. The older minizip companion remains because exports are missing in the replacement.	https://zlib.net/

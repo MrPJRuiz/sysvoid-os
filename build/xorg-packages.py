@@ -29,4 +29,4 @@ for line in Path('xorg/list').read_text().splitlines():
             pack(tree,out/(name+'.deb'))
         else:
             pack(tree,deb.with_name(deb.name.replace(version.split(':')[-1],target)))
-            deb.rename(Path('xorg')/deb.name)
+            shutil.move(deb, Path('xorg')/deb.name)

@@ -3,7 +3,7 @@
 set -euo pipefail
 test -f /.dockerenv
 cd /build
-mkdir u26
+mkdir -p u26
 cd u26
 export DEBIAN_FRONTEND=noninteractive
 echo 'deb-src http://deb.debian.org/debian experimental main' >/etc/apt/sources.list.d/expsrc.list

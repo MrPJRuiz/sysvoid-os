@@ -1,10 +1,10 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 26 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 27 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 26 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 27 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.26-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.27-amd64.iso.sha256)
 
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
 
@@ -120,6 +120,8 @@ The lake wallpaper, wolf Start icon, pinned apps, Settings, and Plasma colors ch
 [View Personalization and the automatic theme switch](docs/personalization.png)
 
 ## Verification on December 26, 2026
+
+[Beta 27 test results](docs/beta27.md) cover the [remaining 67 source projects](docs/beta27-review.tsv), coordinated library changes and installer tests.
 
 [Beta 26 test results](docs/beta26.md) cover the 46 source updates and the [review of all 113 candidates](docs/beta26-review.tsv).
 

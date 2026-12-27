@@ -1,0 +1,45 @@
+"""Reject ELF consumers of removed libraries, including plugins and offline packages."""
+from pathlib import Path
+import mmap
+import os
+import shutil
+import subprocess
+import tempfile
+
+retired = {"libcfitsio.so.10", "libkpmcore.so.13", "libsimdutf.so.39", "libjbig.so.0"}
+count = 0
+errors = []
+
+
+def inspect(tree, origin):
+    global count
+    for parent, _, names in os.walk(tree):
+        for name in names:
+            path = Path(parent) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            with path.open("rb") as f:
+                header = f.read(18)
+                if header[:4] != b"\x7fELF" or header[16:18] not in (b"\x02\0", b"\x03\0"):
+                    continue
+                count += 1
+                # Only ask readelf to parse candidates. Debug strings alone are harmless.
+                with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+                    if all(data.find(lib.encode() + b"\0") == -1 for lib in retired):
+                        continue
+                for line in subprocess.check_output(["readelf", "-dW", path], text=True).splitlines():
+                    if "(NEEDED)" in line and any(f"[{lib}]" in line for lib in retired):
+                        errors.append((origin, path, line))
+
+
+root = Path("/build/root")
+inspect(root / "usr", "system")
+with tempfile.TemporaryDirectory(dir="/build") as tmp:
+    dest = Path(tmp) / "contents"
+    for deb in sorted((root / "opt/sysvoid").glob("*/*.deb")):
+        subprocess.run(["dpkg-deb", "-x", deb, dest], check=True)
+        inspect(dest, deb.name)
+        shutil.rmtree(dest)
+print(f"Checked {count} ELF files for retired dependencies")
+if errors or not count:
+    raise SystemExit(str(errors))

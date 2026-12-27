@@ -7,14 +7,15 @@ lba=$(xorriso -indev preview.iso -find /live/filesystem.squashfs -exec report_lb
 [[ $lba =~ ^[1-9][0-9]*$ ]]
 offset=$((lba * 2048))
 for path in etc/dkms/framework.conf.d/sysvoid-signing.conf usr/sbin/dkms usr/bin/mokutil usr/sbin/sysvoid-provision usr/lib/x86_64-linux-gnu/libvulkan.so.1.4.372 \
-            opt/sysvoid/{nvidia,nv32,compat32}/SHA256SUMS; do
+            opt/sysvoid/{nvidia,nv32,compat32,steam}/SHA256SUMS; do
     unsquashfs -offset "$offset" -cat preview.iso "$path" | cmp - "root/$path"
 done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 unsquashfs -offset "$offset" -d "$tmp/image" -no-progress preview.iso \
-    opt/sysvoid/nvidia opt/sysvoid/nv32 opt/sysvoid/compat32
-for group in nvidia nv32 compat32; do
+    opt/sysvoid var/lib/dpkg/status
+cmp "$tmp/image/var/lib/dpkg/status" root/var/lib/dpkg/status
+for group in nvidia nv32 compat32 steam; do
     (cd "$tmp/image/opt/sysvoid/$group" && sha256sum --strict --quiet -c SHA256SUMS)
 done
 echo "Verified offline graphics packages in preview.iso"

@@ -7,7 +7,7 @@ tools=runpy.run_path('/work/build/refresh-packages.py')
 pack,run,cache,root=(tools[x] for x in ('pack','run','cache','root'))
 kind=sys.argv[1]
 wanted={line.split()[1].rsplit('-',1)[0] for line in Path('/work/build',kind+'.sha256').read_text().splitlines()}
-# Calamares requires libkpmcore.so.13. Gear 26.12 ships incompatible ABI 14.
+# Package KPMcore 14 separately with its rebuilt Calamares consumer.
 wanted.discard("kpmcore")
 if len(sys.argv)>2:wanted &= set(sys.argv[2:])
 stage=Path('kde-stage')
@@ -49,6 +49,8 @@ for k in sorted(groups):
                     # Gear retired KCalUtils. Its old plugins depend on the 26.08 PIM ABI.
                     if p.name=='control':
                         data=re.sub(r', libkpim6calendarutils6( \(>= 4:26\.08\.2\)|-26\.12)(?=,|\n)','',data)
+                    if k=='gwenview' and p.name=='control':
+                        data=data.replace('libcfitsio10t64','libcfitsio11')
                     if k=='okular':
                         data=data.replace('libokular6core4','libokular6core5').replace('libOkular6Core 4 ','libOkular6Core 5 ')
                     if p.name=='symbols':

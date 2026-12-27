@@ -120,7 +120,7 @@ def candidate(n):
         if path.parent == out:
             shutil.copyfile(deb, path)
         elif "--apply" in sys.argv:
-            old.rename(d / old.name)
+            shutil.move(old, d / old.name)
             shutil.copyfile(deb, path)
 
 

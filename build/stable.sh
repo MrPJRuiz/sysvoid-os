@@ -4,7 +4,7 @@ set -euo pipefail
 test -f /.dockerenv
 export DEBIAN_FRONTEND=noninteractive
 cd /build
-mkdir up25
+mkdir -p up25
 cd up25
 fetch() {
     curl -fsSL --retry 3 "$1" -o "$2"

@@ -21,7 +21,7 @@ sed -E 's/^.*  (.*)-6\.33\.0.tar.xz$/kf6-\1/; /extra-cmake-modules/d' /work/buil
 sed -E 's/^.*  (.*)-26\.12\.0.tar.xz$/\1/; s/^elisa$/elisa-player/' /work/build/gear.sha256 >gear-deps
 xargs apt-get build-dep --no-remove --no-install-recommends -y <kf-deps
 xargs apt-get build-dep --no-remove --no-install-recommends -y <gear-deps
-apt-get install -y --no-install-recommends libfl-dev qt6-base-private-dev qt6-declarative-private-dev qt6-wayland-private-dev libkissfft-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev libcdio-dev
+apt-get install -y --no-install-recommends libfl-dev qt6-base-private-dev qt6-declarative-private-dev qt6-wayland-private-dev libkissfft-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev libcdio-dev libsdl3-dev
 # Some optional features become available as sibling projects finish.
 # Retry failed configuration only while the set of built projects grows.
 build_series() {
@@ -41,15 +41,18 @@ cmake -GNinja -S dragon-media-backend-v0.90.0 -B dragon -DCMAKE_BUILD_TYPE=Relea
 ninja -C dragon -j4
 DESTDIR=/build/up25/dstage cmake --install dragon --strip
 cp -a dstage/usr/. /usr/
+# Build Gwenview against the same CFITSIO ABI that will ship in the image.
+apt-get install -y --no-remove --no-install-recommends /build/packages27/cfitsio/libcfitsio{11,-dev}_*.deb
 build_series gear-src
 python3 /work/build/kde-packages.py kf
 chroot /build/root bash -ec 'apt-get install -y --no-install-recommends --no-remove /tmp/update-kf/*.deb'
+cp /build/packages27/cfitsio/libcfitsio11_*.deb /build/root/tmp/
 python3 /work/build/kde-packages.py gear
 cd /build
 export DEBIAN_FRONTEND=noninteractive
 chroot root bash -eu <<'GEAR'
 set -o pipefail
-opts=(--no-install-recommends install libepub0 libdjvulibre21 /tmp/update-gear/*.deb libkpim6calendarutils6- libkcalendarutils-data- libokular6core4- libntfs-3g92-)
+opts=(--no-install-recommends install libepub0 libdjvulibre21 /tmp/libcfitsio11_*.deb /tmp/update-gear/*.deb libkpim6calendarutils6- libkcalendarutils-data- libokular6core4- libntfs-3g92-)
 apt-get -s "${opts[@]}" >/tmp/gear-plan
 diff -u <(printf '%s\n' libkcalendarutils-data libkpim6calendarutils6 libntfs-3g92 libokular6core4) <(awk '/^Remv /{print $2}' /tmp/gear-plan | LC_ALL=C sort)
 apt-get -y "${opts[@]}"
