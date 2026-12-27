@@ -19,6 +19,7 @@ taskbar.writeConfig("launchers", ["applications:sysvoid-files.desktop", "applica
                                   "applications:org.kde.kmail2.desktop", "applications:sysvoid-settings.desktop"]);
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
+bar.addWidget("org.sysvoid.notifications");
 const clock = bar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("autoFontAndSize", false);

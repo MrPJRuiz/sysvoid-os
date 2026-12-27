@@ -6,6 +6,8 @@
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
     Result counts;
+    CHECK(options(marker+"a "+legacy+hud+"%command%",mode+hud,counts)==marker+"a "+mode+hud+"%command%");
+    counts={};
     for (auto tools:{mode,hud,mode+hud}) {
         for (QByteArray input:{"","-novid -high","%command% -v","FOO=1 %command% -windowed"}) {
             auto value=options(input,tools,counts);

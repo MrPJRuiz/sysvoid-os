@@ -1,3 +1,4 @@
+#include "performance.h"
 #include "gaming.h"
 #include "theme.h"
 #include "hardware.h"
@@ -98,21 +99,22 @@ static void addGamingControls(QVBoxLayout *rows) {
         if (state==Qt::ApplicationActive) refresh();
     });
 
-    auto performance=card("pref-trophy","Game performance");
-    auto mode=new QCheckBox("Prioritize games with GameMode");
+    auto performance=card("pref-trophy","sysVoid GameBoost");
+    auto mode=new QCheckBox("Enable GameBoost for Steam games");
     auto hud=new QCheckBox("Show FPS and system stats with MangoHud");
     auto status=sysvoid::probe("/usr/bin/gamemoded",{"-s"});
     if (!status.isEmpty()) mode->setToolTip(status);
-    performance->addWidget(mode,1,1,1,2);
-    performance->addWidget(hud,2,1,1,2);
+    performance->addWidget(mode,2,1,1,2);
+    performance->addWidget(hud,3,1,1,2);
     auto hint=new QLabel;
     hint->setWordWrap(true);
     hint->setStyleSheet("font-size:13px");
-    performance->addWidget(hint,3,1,1,2);
+    performance->addWidget(hint,6,1,1,2);
     QSettings prefs("sysvoid-os","gaming");
     const GamingOptions options(prefs);
     mode->setChecked(options.mode);
     hud->setChecked(options.hud);
+    performance::controls(performance,mode);
     auto showStatus=[hint]{
         QSettings settings("sysvoid-os","gaming");
         hint->setText(settings.value("status","Applies to the last Steam account used on this PC. Exit Steam to apply changes.").toString());
@@ -184,17 +186,17 @@ int main(int argc,char **argv) {
     auto disk=QStorageInfo::root();
     auto system=QSysInfo::machineHostName()+"  ·  Linux "+QSysInfo::kernelVersion();
     auto channel=sysvoid::read("/etc/sysvoid-os/channel");
-    Row graphics{"Graphics driver",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics","pref-gpu"};
+    Row graphics{"Graphics and devices",gpu.trimmed().isEmpty()?"Check graphics adapters":gpu.trimmed(),"graphics","pref-gpu"};
     Row power{"Power and battery","Power profiles, screen timeout and sleep","kcm_powerdevilprofilesconfig","pref-power"};
-    Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","graphics","pref-secure"};
+    Row security{"Secure Boot","Firmware status: "+sb+"  ·  View machine owner key status","secure","pref-secure"};
     Row wallpaper{"Appearance","Choose a lake scene or follow the time of day","scene","photos"};
     Row automatic{"Automatic theme","Sunrise at 5 AM, day at 7 AM, sunset at 5 PM and night at 7 PM","automatic","pref-auto"};
     Row remote{"SSH and SFTP","Set up remote access, trusted networks and file transfers","sysvoid-remote","pref-ssh"};
     Row updates{"Software updates","Review available Debian and Flatpak updates","/usr/local/bin/plasma-discover --mode update","pref-upgrade"};
     QList<Page> pages{
         {"Home","home",{{"sysVoid OS  ·  "+channel,system,"systemsettings","pref-about"},wallpaper,graphics,security,updates}},
-        {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen","pref-display"},{"Sound","Output, input and volume","kcm_pulseaudio","pref-sound"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications","pref-bell"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /","pref-storage"},{"System monitor","Processes and resource use","plasma-systemmonitor","monitor"}}},
-        {"Bluetooth and devices","pref-devices",{{"Bluetooth","Pair and manage devices","kcm_bluetooth","pref-bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse","pref-mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad","pref-touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter","pref-usb"}}},
+        {"System","computer",{{"Display","Resolution, scaling and multiple displays","kcm_kscreen","pref-display"},{"Sound","Output, input and volume","kcm_pulseaudio","pref-sound"},{"Notifications","Application alerts and Do Not Disturb","kcm_notifications","pref-bell"},power,{"Storage",QString("%1 GiB available on the system volume").arg(disk.bytesAvailable()>>30),"sysvoid-files /","pref-storage"},{"Task Manager","Processes and resource use","sysvoid-tasks","monitor"}}},
+        {"Bluetooth and devices","pref-devices",{graphics,{"Bluetooth","Pair and manage devices","kcm_bluetooth","pref-bluetooth"},{"Mouse","Pointer speed and buttons","kcm_mouse","pref-mouse"},{"Touchpad","Gestures and scrolling","kcm_touchpad","pref-touchpad"},{"Removable storage","Automatic mounting","kcm_device_automounter","pref-usb"}}},
         {"Network and internet","pref-network",{remote,{"Connections","Wi-Fi, Ethernet and VPN","kcm_networkmanagement","pref-connections"},{"Proxy","Configure network proxy","kcm_proxy","pref-proxy"}}},
         {"Personalization","pref-personal",{automatic,wallpaper,{"Colors","Light, dark and accent colors","kcm_colors","pref-colors"},{"Themes","Desktop appearance","kcm_lookandfeel","pref-themes"},{"Fonts","Size and rendering","kcm_fonts","pref-fonts"},{"Night light","Warm display colors after dark","kcm_nightlight","pref-night"}}},
         {"Apps","pref-apps",{{"Software Store","Search Debian and Flathub for apps","/usr/local/bin/plasma-discover","store"},{"Installed apps","Browse or remove Debian packages and Flatpaks","/usr/local/bin/plasma-discover --mode installed","report"},{"AppImages","Add portable apps to Start or remove them","sysvoid-appimage","archive"},{"Default apps","Browser, email and file manager","kcm_componentchooser","pref-defaults"},{"Startup apps","Choose what starts at sign-in","kcm_autostart","pref-startup"}}},
@@ -237,7 +239,8 @@ int main(int argc,char **argv) {
     for (auto &p:pages) new QListWidgetItem(lake::icon(p.icon),p.name,nav);
     auto act=[&](QString a){
         auto info=[&](QString msg){QMessageBox::information(&window,"sysVoid OS",msg);};
-        if (a=="graphics"){
+        if (a=="graphics") performance::hub(&window);
+        else if (a=="secure"){
             QString key="/var/lib/dkms/mok.pub";
             auto result=sysvoid::probe("/usr/bin/mokutil",{"--test-key",key});
             info(gpu+"\nSecure Boot: "+sb+"\n"+(result.isEmpty()?"No confirmed DKMS key enrollment.":result));
@@ -271,12 +274,24 @@ int main(int argc,char **argv) {
             if (query.isEmpty() && i!=index) continue;
             for (auto &r:pages[i].rows){
                 QString keywords=pages[i].name+" "+r.title+" "+r.detail;
-                if (r.action=="gaming") keywords+=" Game performance FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
+                if (r.action=="gaming") keywords+=" GameBoost profiles graphics refresh HDR GPU devices audio mouse cooling benchmark FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
                 if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
                 seen.insert(r.icon);
                 if (r.action=="gaming") {
                     addGamingControls(rows);
                     continue;
+                }
+                if (r.action=="kcm_kwin_effects") {
+                    auto effects=new QHBoxLayout;
+                    effects->addWidget(performance::toggle("startupSound","Play a sound at sign-in",false));
+                    auto reduced=new QCheckBox("Reduce motion");
+                    reduced->setChecked(sysvoid::probe("/usr/bin/kreadconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--default","1"}).toDouble()==0);
+                    QObject::connect(reduced,&QCheckBox::toggled,reduced,[](bool on){
+                        QProcess::execute("kwriteconfig6",{"--file","kdeglobals","--group","KDE","--key","AnimationDurationFactor","--notify",on?"0":"1"});
+                    });
+                    effects->addWidget(reduced);
+                    effects->addWidget(performance::action("System sounds","systemsettings",{"kcm_soundtheme"}));
+                    rows->addLayout(effects);
                 }
                 auto button=new QPushButton;
                 button->setAccessibleName(r.title);

@@ -154,12 +154,13 @@ QSet<QByteArray> installed(QString root) {
 
 struct Result { int applied=0, skipped=0; };
 const QByteArray marker="/usr/bin/env SYSVOID_GAME=";
-const QByteArray mode="/usr/games/gamemoderun ";
+const QByteArray legacy="/usr/games/gamemoderun ";
+const QByteArray mode="/usr/bin/sysvoid-boost ";
 const QByteArray hud="/usr/bin/mangohud ";
 QByteArray options(QByteArray old, QByteArray tools, Result &counts) {
     // 'a' includes a generated placeholder. 'c' keeps the user's command intact.
     bool owned=false;
-    for (auto previous:{mode,hud,mode+hud}) {
+    for (auto previous:{mode,hud,mode+hud,legacy,legacy+hud}) {
         auto generated=marker+"a "+previous+"%command%";
         auto custom=marker+"c "+previous;
         if (old==generated || old.startsWith(generated+" ")) {
@@ -178,7 +179,7 @@ QByteArray options(QByteArray old, QByteArray tools, Result &counts) {
         return old;
     }
     auto lower=old.toLower();
-    if (lower.contains("gamemoderun") || lower.contains("mangohud") || lower.contains("sysvoid_game=")
+    if (lower.contains("sysvoid-boost") || lower.contains("gamemoderun") || lower.contains("mangohud") || lower.contains("sysvoid_game=")
         || old.count("%command%")>1 || old.contains('\n') || old.contains('\r')) throw Invalid{};
     for (auto c:QByteArray(";&|`$<>")) if (old.contains(c)) throw Invalid{};
     auto at=old.indexOf("%command%");

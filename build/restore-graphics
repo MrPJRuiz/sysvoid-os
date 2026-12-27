@@ -1,0 +1,42 @@
+#!/bin/bash
+# Only restore installed driver packages to the matching offline release.
+set -euo pipefail
+export LC_ALL=C DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[[ $EUID == 0 && $# == 1 && ( $1 == --check || $1 == --restore ) ]]
+cd /opt/sysvoid
+declare -a files=()
+declare -A selected=()
+for group in mesa compat32 nvidia nv32; do
+    (cd "$group"; sha256sum --quiet --strict -c SHA256SUMS)
+    while read -r hash deb; do
+        [[ $deb =~ ^[a-z0-9.+_-]+[0-9a-zA-Z.+_~%:-]*\.deb$ ]] || exit 2
+        path="$PWD/$group/$deb"
+        case "$deb" in
+            libgbm1_*|firmware-nvidia-gsp_*|libcudadebugger1_*|libgles-nvidia*|libnvcuvid1_*|libnvoptix1_*|libegl-mesa0_*|libgl1-mesa-dri_*|libglx-mesa0_*|mesa-libgallium_*|mesa-vulkan-drivers_*|libnvidia-*|nvidia-*|libcuda1_*|libglx-nvidia*|libegl-nvidia*|xserver-xorg-video-nvidia_*|libgl1-nvidia*) ;;
+            *) continue ;;
+        esac
+        pkg=$(dpkg-deb -f "$path" Package)
+        arch=$(dpkg-deb -f "$path" Architecture)
+        id=$pkg
+        if [ "$arch" != all ]; then id=$pkg:$arch; fi
+        status=$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$id" 2>/dev/null) || continue
+        [[ $status == installed\ * ]] || continue
+        target=$(dpkg-deb -f "$path" Version)
+        dpkg --compare-versions "${status#installed }" gt "$target" || continue
+        files+=("$path")
+        selected[$pkg]=1
+        echo "$id  ${status#installed } -> $target"
+    done <"$group/SHA256SUMS"
+done
+if (( ! ${#files[@]} )); then echo "No newer supported packages to roll back."; exit 0; fi
+opts=(--no-download --no-remove --allow-downgrades --no-install-recommends -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- install "${files[@]}")
+plan=$(apt-get -s "${opts[@]}")
+while read -r op name rest; do
+    if [[ $op == Inst && -z ${selected[${name%%:*}]+yes} ]]; then echo "Unexpected change to $name"; exit 3; fi
+done <<< "$plan"
+if [[ $1 == --restore ]]; then
+    apt-get -y "${opts[@]}"
+    apt-get check
+    update-initramfs -u
+    echo "Restart to load the restored drivers."
+fi

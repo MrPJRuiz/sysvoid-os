@@ -32,6 +32,9 @@ void applyScene() {
     const bool dark = lake::darkScene(scene);
     const QString theme = dark ? "SysVoidNight" : "SysVoidDay";
     const QString wallpaper = lake::wallpaper(scene);
+    for (const auto &key : {"Image","ImagePreview"})
+        QProcess::execute("kwriteconfig6",{"--file","kscreenlockerrc","--group","Greeter","--group","Wallpaper",
+            "--group","org.kde.image","--group","General","--key",key,"--notify","file:///usr/share/sysvoid-os/"+wallpaper});
     if (previous != lake::automatic && lake::darkScene(previous) == dark) {
         if (!QProcess::execute("plasma-apply-wallpaperimage",{"/usr/share/sysvoid-os/"+wallpaper}))
             previous = scene;
@@ -85,6 +88,12 @@ int main(int argc, char **argv) {
     if (app.arguments().contains("--session")) {
         if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Session")) return 0;
         app.setQuitOnLastWindowClosed(false);
+        QTimer::singleShot(6000,&app,[]{
+            const QSettings prefs("sysvoid-os","gaming");
+            if (prefs.value("fastDisplay",false).toBool()) QProcess::startDetached("sysvoid-refresh",{"--auto"});
+            if (prefs.value("startupSound",false).toBool())
+                QProcess::startDetached("pw-play",{"/usr/share/sounds/sysvoid/stereo/desktop-login.wav"});
+        });
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });
         QProcess::startDetached("/usr/libexec/sysvoid-steam",{});

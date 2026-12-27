@@ -58,6 +58,11 @@ inline void style(QWidget &window) {
     window.setStyleSheet(QString(R"(
         QWidget {color:%1;font:14px "Noto Sans";selection-background-color:%5;selection-color:%7}
         QWidget#base,QDialog,QMessageBox {background:%2}
+        QTabWidget::pane {background:%2;border:1px solid %4;border-radius:10px}
+        QTabBar::tab {background:%3;color:%1;padding:9px 14px;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px}
+        QTabBar::tab:selected {background:%5;color:%7}
+        QTableWidget,QComboBox QAbstractItemView {background:%3;color:%1;border:1px solid %4}
+        QHeaderView::section {background:%2;color:%1;border:none;padding:7px}
         #card {background:%6;border:1px solid %4;border-radius:20px}
         #foot {border-top:1px solid %4}
         QLabel {background:transparent}

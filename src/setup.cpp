@@ -38,8 +38,22 @@ int main(int argc,char **argv) {
     lake::style(window);
     auto row=new QHBoxLayout(&window);
     row->setContentsMargins(0,0,0,0);
-    auto rail=new QLabel("Install sysVoid OS\n\n\nStorage & graphics\n\nLanguage & region\n\nKeyboard\n\nAccount\n\nReview & install");
+    struct Rail : QLabel {
+        using QLabel::QLabel;
+        QPixmap picture{"/usr/share/sysvoid-os/night.png"};
+        void paintEvent(QPaintEvent *event) override {
+            QPainter painter(this);
+            QSize size=picture.size().scaled(this->size(),Qt::KeepAspectRatioByExpanding);
+            painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            painter.drawPixmap(QRect((width()-size.width())/2,(height()-size.height())/2,size.width(),size.height()),picture);
+            painter.fillRect(rect(),QColor(12,28,45,140));
+            painter.end();
+            QLabel::paintEvent(event);
+        }
+    };
+    auto rail=new Rail("Install sysVoid OS\n\n\nStorage & graphics\n\nLanguage & region\n\nKeyboard\n\nAccount\n\nReview & install");
     rail->setObjectName("rail");
+    rail->setStyleSheet("QLabel#rail {background:transparent;color:white; padding:24px;}");
     rail->setAlignment(Qt::AlignTop);
     row->addWidget(rail);
     auto body=new QVBoxLayout;

@@ -1,8 +1,8 @@
-# Software comparison for Beta 27
+# Software comparison for Beta 28
 
 Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) with the [sysVoid OS package manifest](debian-packages.tsv) on December 26, 2026. Version numbers below omit distribution revisions. The NVIDIA packages and gaming setup downloads are separate from the live package manifest.
 
-| Component | Prism OS | sysVoid OS Beta 27 |
+| Component | Prism OS | sysVoid OS Beta 28 |
 | --- | --- | --- |
 | Plasma, KDE Frameworks, Qt, Wayland | 6.8.4, 6.32.0, 6.11.2, 1.26.0 | 6.8.4, 6.33.0, 6.11.2, 1.26.0 |
 | Chromium | 156.0.8078.159 | 159.0.8154.112 via Flatpak |
@@ -21,11 +21,11 @@ Compared the [Prism OS Flow 3 list](https://www.sysvoid.com/prism-os/#versions) 
 | Python | 3.14.11 and 3.15.3 | Same interpreter versions |
 | MokManager and mokutil | 16.1 and 0.7.3 | 16.1 and 0.7.3 |
 | GRUB | UEFI 2.14, USB BIOS 2.16 | 2.14 for both |
-| Plymouth | 26.134.222 | Not included |
+| Plymouth | 26.134.222 | 26.134.222 with the sysVoid wolf theme |
 | dracut | 113 | initramfs-tools 0.151 with dracut-install 113 as a helper |
 
 ## Recommendations
 
 Use [GE-Proton 11-20](https://github.com/GloriousEggroll/proton-ge-custom/releases/tag/GE-Proton11-20) as an optional compatibility tool for Windows games that have trouble with Valve Proton. Leave working games on their existing settings. The release archive declares Steam application 4183110 as a requirement, so [Steam Linux Runtime 4](https://github.com/ValveSoftware/steam-runtime) is handled by Steam. The Easy Anti-Cheat runtime is a separate component.
 
-Keep the current boot chain for this release. Plymouth is a graphical splash, and replacing the initramfs generator changes early boot and recovery. Neither is required for the gaming tools. Keep the tested NVIDIA bundle and paired 32-bit graphics packages together until a driver change passes kernel module, Secure Boot and offline installation tests. A comparison with Prism alone does not establish that a newer boot component or driver is compatible.
+Beta 28 uses Plymouth with the existing initramfs generator. Keep the tested NVIDIA bundle and paired 32-bit graphics packages together until a driver change passes kernel module, Secure Boot and offline installation tests. A comparison with Prism alone does not establish that a newer boot component or driver is compatible.

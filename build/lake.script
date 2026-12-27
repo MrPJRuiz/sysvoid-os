@@ -1,0 +1,41 @@
+Window.SetBackgroundTopColor(0.06,0.11,0.17);
+Window.SetBackgroundBottomColor(0.03,0.05,0.10);
+cx=Window.GetX()+Window.GetWidth()/2;
+cy=Window.GetY()+Window.GetHeight()/2;
+bg=Image("lake.png").Scale(Window.GetWidth(),Window.GetHeight());
+lake=Sprite(bg);
+lake.SetPosition(Window.GetX(),Window.GetY(),-10);
+lake.SetOpacity(0.40);
+wolf=Sprite(Image("wolf.png"));
+wolf.SetPosition(cx-74,cy-105,1);
+label="sysVoid OS";
+if (Plymouth.GetMode()=="shutdown") label="Shutting down";
+if (Plymouth.GetMode()=="reboot") label="Restarting";
+titleImage=Image.Text(label,0.89,0.97,1,1,"Sans Bold 18");
+title=Sprite(titleImage);
+title.SetPosition(cx-titleImage.GetWidth()/2,cy+58,2);
+angle=0;
+fun tick() {
+    global.angle+=0.048;
+    wolf.SetOpacity(0.84+0.16*Math.Cos(global.angle));
+}
+Plymouth.SetRefreshFunction(tick);
+prompt=Sprite();
+fun show_prompt(text) {
+    msg=Image.Text(text,1,1,1,1,"Sans 13");
+    prompt.SetImage(msg);
+    prompt.SetPosition(cx-msg.GetWidth()/2,cy+108,4);
+    prompt.SetOpacity(1);
+}
+fun password(text,count) {
+    stars="";
+    for(i=0;i<count;i++) stars+="*";
+    show_prompt(text+"  "+stars);
+}
+fun question(text,input) {show_prompt(text+"  "+input);}
+fun normal() {prompt.SetOpacity(0);}
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetDisplayMessageFunction(show_prompt);
+Plymouth.SetHideMessageFunction(normal);

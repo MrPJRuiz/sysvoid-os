@@ -181,3 +181,14 @@ change(qml/"InstallApplicationButton.qml", 'return i18nc("State being fetched", 
        'return applicationWindow().noNetwork ? "Offline" : i18nc("State being fetched", "Loading…")')
 change(qml/"ApplicationsListPage.qml", 'i18np("Search: %2 - %3 item", "Search: %2 - %3 items", count.number, stripHtml(search), count.string)',
        'i18n("Results for “%1” (%2)", stripHtml(search), count.string)')
+
+# Keep a pending update eligible if the idle timeout expires during a game.
+change("notifier/UnattendedUpdates.cpp", "#include <KIdleTime>",
+       "#include <KIdleTime>\n#include <QDBusConnectionInterface>\n#include <QTimer>")
+change("notifier/UnattendedUpdates.cpp", "    m_notifier->startUnattendedUpdates();", """
+    auto bus = QDBusConnection::sessionBus();
+    if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.sysvoid.DeferUpdates"))) {
+        QTimer::singleShot(60000, this, &UnattendedUpdates::checkNewState);
+        return;
+    }
+    m_notifier->startUnattendedUpdates();""")

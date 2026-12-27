@@ -1,10 +1,12 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 27 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual references and artwork only. Beta 28 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 27 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 28 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.27-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.28-amd64.iso.sha256)
+
+[Beta 28 features and test results](docs/beta28.md) cover GameBoost, graphics recovery, performance tuning, devices and desktop changes.
 
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
 
@@ -28,7 +30,7 @@ GE-Proton is optional. Setup verifies the 572 MiB archive before adding it to yo
 
 Select **Remind me later** to ask again at the next login, or **Skip setup** to dismiss it. Reopen it from **Settings → Gaming → Gaming Setup**.
 
-Under **Settings → Gaming**, select GameMode or MangoHud. GameMode starts on and MangoHud starts off. Saved choices take precedence. If Steam is open, choose **Steam → Exit**. The changes apply automatically, even after you close Settings. They take effect the next time you launch a game. Clear both boxes to remove the options added by sysVoid OS.
+Under **Settings → Gaming**, select a GameBoost profile or enable MangoHud. GameBoost starts on in Automatic mode and MangoHud starts off. Saved choices take precedence. If Steam is open, choose **Steam → Exit**. The changes apply automatically, even after you close Settings. They take effect the next time you launch a game. Clear both boxes to remove the options added by sysVoid OS.
 
 This feature targets the last signed-in account in the bundled Linux Steam client. It scans installed game manifests across Steam libraries after Steam exits and at sign-in. Custom launchers and conflicting manual settings are skipped. Before each change, the helper saves the previous localconfig.vdf as localconfig.vdf.sysvoid-backup in the same directory. Keep Steam closed if restoring a backup. Separate Flatpak installations are outside its scope.
 
@@ -109,7 +111,7 @@ The wolf Start icon, pinned apps, Settings and Plasma colors switch to Day at 7 
 - The boot selector offers Try, Install, Diagnostics and Restart. Setup checks UEFI, the live medium, storage and display adapters. Calamares installs a local account, an EFI system partition and an ext4 root.
 - Setup offers an offline NVIDIA 620.85.02 open kernel module build on NVIDIA hardware. With Secure Boot enabled it presents a one-time code for local key enrollment. The standard graphics path uses the signed distribution kernel without requesting a user key.
 - The desktop has a centered taskbar, Start search and two coordinated themes that follow local time. Settings includes thirteen categories, search, display and sound controls, Bluetooth, network connections, wallpaper selection, graphics and Secure Boot status, gaming tools and software updates. Many detailed controls open their KDE modules.
-- The [Gaming page](docs/gaming.png) opens Gaming Setup or launches Steam when installed. It reads the default Steam library and automatically applies selected performance options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
+- The [Gaming page](docs/gaming28.png) opens Gaming Setup or launches Steam when installed. It reads the default Steam library and automatically applies selected performance options. Windows Mode opens Virtual Machine Manager. Supply your own Windows installation media and license.
 - Applications include Dolphin, KMail, KOrganizer, Chromium, Konsole, Kate, LibreOffice, Elisa and Haruna. These are upstream apps. Custom equivalents, integrated Windows app installation, performance history and automated game compatibility checks remain open work.
 - The build uses Debian sid and experimental, Linux 7.4-1~exp1, Plasma 6.8.4, Calamares 3.4.3, Qt 6.11.2 and Python 3.15.3. Debian's system Python is separate. The kernel and NVIDIA compatibility changes are experimental.
 
@@ -117,7 +119,7 @@ The wolf Start icon, pinned apps, Settings and Plasma colors switch to Day at 7 
 | --- | --- |
 | ![Boot selector](docs/boot.png) | ![Setup](docs/target.png) |
 | Settings | Gaming |
-| ![Settings home](docs/settings.png) | ![Gaming](docs/gaming.png) |
+| ![Settings home](docs/settings.png) | ![Gaming](docs/gaming28.png) |
 | Installer | Completed installation |
 | ![Calamares](docs/installer.png) | ![All done](docs/install-result.png) |
 
