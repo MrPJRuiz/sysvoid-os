@@ -1,5 +1,6 @@
 #pragma once
 #include "dashboard.h"
+#include "quiet_hours.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <QDBusInterface>
@@ -168,6 +169,7 @@ inline void screens(QVBoxLayout *rows,Action act){
     auto scale=choice(left,"Scale",{});
     auto rotation=choice(left,"Orientation",{"Landscape","Portrait left","Landscape flipped","Portrait right"});
     auto rate=choice(right,"Refresh rate",{});
+    auto placement=choice(right,"Position",{"Keep current layout","Left of other display","Right of other display","Above other display","Below other display"});
     auto apply=new QPushButton("Preview changes");
     right->addWidget(apply);
     right->addStretch();
@@ -208,6 +210,17 @@ inline void screens(QVBoxLayout *rows,Action act){
             group->addButton(b);
             strip->addWidget(b);
             QObject::connect(b,&QPushButton::clicked,b,[=]{
+                placement->setCurrentIndex(0);
+                placement->setEnabled(false);
+                QList<QJsonObject> others;
+                for(auto entry:watcher->result()){
+                    auto second=entry.toObject();
+                    if(second["enabled"].toBool() && second["connected"].toBool() && second["name"]!=o["name"])others<<second;
+                }
+                if(others.size()==1 && !others.first()["replicationSource"].toInt() && !o["replicationSource"].toInt()){
+                    placement->setProperty("second",others.first());
+                    placement->setEnabled(true);
+                }
                 res->clear();
                 res->setProperty("output",o);
                 for(auto v:o["modes"].toArray()){
@@ -239,6 +252,36 @@ inline void screens(QVBoxLayout *rows,Action act){
         };
         auto rollback=args(o["currentModeId"].toVariant().toString(),o["scale"].toDouble(1),QList<int>{1,2,4,8}.indexOf(o["rotation"].toInt(1)));
         auto changes=args(rate->currentData().toString(),scale->currentData().toDouble(),rotation->currentIndex());
+        const auto position=placement->currentIndex();
+        if(position && placement->isEnabled()){
+            auto second=placement->property("second").toJsonObject();
+            auto otherPrefix="output."+second["name"].toString()+".position.";
+            auto coords=[](QJsonObject d){
+                auto pos=d["pos"].toObject();
+                return QString::number(pos["x"].toInt())+","+QString::number(pos["y"].toInt());
+            };
+            auto size=[](QJsonObject d,QString mode,int turn,double factor){
+                for(auto value:d["modes"].toArray()){
+                    auto item=value.toObject();
+                    if(item["id"].toVariant().toString()!=mode || factor<=0)continue;
+                    auto s=item["size"].toObject();
+                    QSize extent(qRound(s["width"].toInt()/factor),qRound(s["height"].toInt()/factor));
+                    return turn==2 || turn==8 ? extent.transposed() : extent;
+                }
+                return QSize();
+            };
+            auto firstSize=size(o,rate->currentData().toString(),1<<rotation->currentIndex(),scale->currentData().toDouble());
+            auto secondSize=size(second,second["currentModeId"].toVariant().toString(),second["rotation"].toInt(),second["scale"].toDouble(1));
+            if(firstSize.isEmpty() || secondSize.isEmpty() || !o["pos"].isObject() || !second["pos"].isObject()){
+                QMessageBox::warning(apply,"Position","Use Identify and arrange for this display configuration.");return;
+            }
+            bool first=position==1 || position==3;
+            auto extent=first?firstSize:secondSize;
+            auto offset=position<=2?QString::number(extent.width())+",0":"0,"+QString::number(extent.height());
+            changes<<prefix+"position."+(first?QString("0,0"):offset)<<otherPrefix+(first?offset:QString("0,0"));
+            rollback<<prefix+"position."+coords(o)<<otherPrefix+coords(second);
+            if(watcher->result()!=outputs()){load();return;}
+        }
         if(changes==rollback)return;
         bool current=false;
         for(auto item:outputs()){
@@ -249,7 +292,7 @@ inline void screens(QVBoxLayout *rows,Action act){
         }
         if(!current){load();return;}
         auto run=[](QStringList args){return QProcess::execute("/usr/bin/kscreen-doctor",args)==0;};
-        if(!run(changes)){QMessageBox::warning(apply,"Display","The selected settings could not be applied.");load();return;}
+        if(!run(changes)){run(rollback);QMessageBox::warning(apply,"Display","The selected settings could not be applied.");load();return;}
         QMessageBox confirm(QMessageBox::Question,"Display","Keep these display settings?",QMessageBox::Yes|QMessageBox::No,apply);
         confirm.setDefaultButton(QMessageBox::No);
         QTimer::singleShot(15000,&confirm,&QDialog::reject);
@@ -297,6 +340,34 @@ struct Config {
     }
 };
 inline void notifications(QVBoxLayout *area){
+    QSettings prefs("sysvoid-os","quiet");
+    auto daily=toggle(area,"Quiet hours",prefs.value("enabled",false).toBool(),"Pause alerts every day, including overnight.","pref-bell");
+    auto hours=row(area,"Schedule");
+    auto start=new QTimeEdit(prefs.value("start",QTime(22,0)).toTime());
+    auto end=new QTimeEdit(prefs.value("end",QTime(7,0)).toTime());
+    for(auto edit:{start,end}){
+        edit->setDisplayFormat("h:mm AP");
+        edit->setAccessibleName(edit==start?"Quiet hours start":"Quiet hours end");
+        hours->addWidget(edit);
+        if(edit==start)hours->addWidget(new QLabel("to"));
+    }
+    auto save=new QPushButton("Save schedule");
+    hours->addWidget(save);
+    auto commit=[=]{
+        QSettings p("sysvoid-os","quiet");
+        if(daily->isChecked() && start->time()==end->time()){
+            daily->setChecked(p.value("enabled",false).toBool());
+            QMessageBox::warning(save,"Quiet hours","Choose different start and end times.");return;
+        }
+        p.setValue("enabled",daily->isChecked());
+        p.setValue("start",start->time());
+        p.setValue("end",end->time());
+        p.remove("skip");
+        p.sync();
+        quiet::update();
+    };
+    QObject::connect(save,&QPushButton::clicked,save,commit);
+    QObject::connect(daily,&QCheckBox::clicked,daily,commit);
     Config d{"plasmanotifyrc","DoNotDisturb"},n{"plasmanotifyrc","Notifications"};
     auto until=d.get("Until",QDateTime());
     auto quiet=toggle(area,"Do not disturb",until>QDateTime::currentDateTime(),"Pause noncritical alerts for one hour","pref-bell");

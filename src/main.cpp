@@ -7,6 +7,7 @@
 #include <LayerShellQt/Window>
 #include <KApplicationTrader>
 #include <KService>
+#include "quiet_hours.h"
 
 namespace {
 QString readText(QString file) {
@@ -134,6 +135,11 @@ void launch(QString program, QStringList args = {}) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && QString(argv[1]) == "--test") {
+        auto at=[](int h){ return QDateTime(QDate(2026,1,1),QTime(h,0)); };
+        if(quiet::endOfWindow(at(23),QTime(22,0),QTime(7,0))!=at(7).addDays(1)
+           || quiet::endOfWindow(at(7),QTime(22,0),QTime(7,0)).isValid()
+           || quiet::endOfWindow(at(1),QTime(22,0),QTime(7,0))!=at(7)
+           || quiet::endOfWindow(at(12),QTime(9,0),QTime(15,0))!=at(15))return 3;
         const QStringList images{"night.png","dawn.png","day.png","sunset.png"};
         for (int h = 0; h < 24; ++h) {
             const auto mode = lake::scene(h);
@@ -149,6 +155,11 @@ int main(int argc, char **argv) {
         app.setOrganizationName("sysvoid-os");
         app.setApplicationName("sysvoid-os");
         if (!QDBusConnection::sessionBus().registerService("org.sysvoid.Session")) return 0;
+        QTimer quietTimer;
+        quietTimer.setTimerType(Qt::VeryCoarseTimer);
+        QObject::connect(&quietTimer,&QTimer::timeout,&app,quiet::update);
+        quietTimer.start(30000);
+        quiet::update();
         QTimer::singleShot(6000,&app,[]{
             const QSettings prefs("sysvoid-os","gaming");
             if (prefs.value("fastDisplay",false).toBool()) QProcess::startDetached("sysvoid-refresh",{"--auto"});

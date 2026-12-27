@@ -4,6 +4,8 @@
 #include <KAbstractConfigModule>
 #include <KPluginMetaData>
 #include "theme.h"
+#include "inspect36.h"
+#include <QQuickWidget>
 
 // Only IDs from the installed settings catalog are routed here.
 class ModuleView final : public QWidget {
@@ -37,6 +39,8 @@ public:
         if(!page)return;
         column->removeWidget(page);
         page->hide();
+        // Release the view while its configuration model is still available.
+        if(auto view=page->findChild<QQuickWidget*>())view->setSource(QUrl());
         page->deleteLater();
         page=nullptr;
         module=nullptr;
@@ -77,6 +81,7 @@ public:
         body->setObjectName("moduleBody");
         box->addWidget(body,1);
         appearance();
+        if(inspect36::enter(id,body))return true;
         auto cfg=KCModuleLoader::loadModule(data,body);
         if(!cfg || !cfg->widget()) { clear(); return false; }
         if(!cfg->parent())cfg->setParent(page);

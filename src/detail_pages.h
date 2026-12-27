@@ -130,7 +130,7 @@ inline void saver(QVBoxLayout *rows,Action act) {
     link(rows,"Display timeout and sleep","pref-power","kcm_powerdevilprofilesconfig",act);
 }
 inline void about(QVBoxLayout *rows,Action act) {
-    auto details=QString("Device specifications\n%1\n%2\n%3 RAM   ·   %4\n\nsysVoid OS specifications\nBeta 35   ·   Linux %5")
+    auto details=QString("Device specifications\n%1\n%2\n%3 RAM   ·   %4\n\nsysVoid OS specifications\nBeta 36   ·   Linux %5")
         .arg(QSysInfo::machineHostName(),inventory::field(sysvoid::read("/proc/cpuinfo"),"model name"),
              inventory::memory(),QSysInfo::currentCpuArchitecture(),QSysInfo::kernelVersion());
     note(rows,details);

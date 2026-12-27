@@ -32,7 +32,7 @@ def inspect(tree, origin):
                         errors.append((origin, path, line))
 
 
-root = Path("/build/root")
+root = Path.cwd() / "root"
 inspect(root / "usr", "system")
 with tempfile.TemporaryDirectory(dir="/build") as tmp:
     dest = Path(tmp) / "contents"

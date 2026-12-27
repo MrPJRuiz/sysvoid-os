@@ -133,6 +133,7 @@ fonts-opensymbol	4:102.13+LibO26.8.4.1-1
 fonts-urw-base35	20200910-9
 frameworkintegration6	6.33.0-0sysvoid1
 fuse3	3.18.3-1
+fwupd	2.1.10-1
 g++	4:17-20261203-1
 g++-17	17-20261212-2
 g++-17-x86-64-linux-gnu	17-20261212-2
@@ -479,6 +480,7 @@ libfreetype6:amd64	2.15.0+dfsg-1
 libfribidi0:amd64	1.0.18-0sysvoid1
 libfuse2t64:amd64	2.9.9-9+b2
 libfuse3-4:amd64	3.18.3-1
+libfwupd3:amd64	2.1.10-1
 libfyaml0:amd64	0.9.4-1
 libgamemode0:amd64	1.8.2-2+b2
 libgamemodeauto0:amd64	1.8.2-2+b2
@@ -931,6 +933,8 @@ libmatroska7:amd64	1.7.2-1
 libmbedcrypto16:amd64	3.6.7-3
 libmbedtls21:amd64	3.6.7-3
 libmbedx509-7:amd64	3.6.7-3
+libmbim-glib4:amd64	1.34.0-1+b1
+libmbim-proxy	1.34.0-1+b1
 libmd0:amd64	1.3.0-1
 libmd4c-html0:amd64	0.6.0-0sysvoid1
 libmd4c0:amd64	0.6.0-0sysvoid1
@@ -1093,9 +1097,12 @@ libqca-qt6-plugins:amd64	2.3.12-1
 libqcoro6core0t64:amd64	0.13.0-4
 libqcoro6dbus0t64:amd64	0.13.0-4
 libqgpgmeqt6-15:amd64	2.2.0-2
+libqmi-glib5:amd64	1.38.0-1+b1
+libqmi-proxy	1.38.0-1+b1
 libqmobipocket6-3:amd64	4:26.12.0-0sysvoid1
 libqpdf30:amd64	12.4.4-1
 libqrencode4:amd64	4.1.1-2+b2
+libqrtr-glib0:amd64	1.4.0-1+b1
 libqt5core5t64:amd64	5.15.19+dfsg-12
 libqt5dbus5t64:amd64	5.15.19+dfsg-12
 libqt5gui5t64:amd64	5.15.19+dfsg-12

@@ -9,7 +9,9 @@ offset=$((lba * 2048))
 for path in usr/bin/sysvoid-{welcome,settings,remote,setup,os,saver} etc/skel/.config/kscreenlockerrc usr/share/plasma/wallpapers/com.sysvoid.northernwatch/contents/ui/{main.qml,NorthernWatch.qml,aurora.frag.qsb} usr/share/plasma/avatars/sysVoid-{Luna,Summit,Scout,Grove,Tide,Nova,Orbit,Ember}.png usr/local/sbin/sysvoid-enroll usr/libexec/sysvoid-{install-games,prepare-steam,prepare-proton} etc/dkms/framework.conf.d/sysvoid-signing.conf usr/sbin/dkms usr/bin/mokutil usr/sbin/sysvoid-provision usr/lib/x86_64-linux-gnu/libvulkan.so.1.4.372 \
             usr/share/sysvoid-os/{dawn,day,sunset,night}.png usr/share/sddm/themes/sysvoid/Main.qml usr/share/plymouth/themes/sysvoid/{lake.png,wolf.png,sysvoid.script} boot/grub/themes/sysvoid-os/{selector.png,theme.txt,wolf.png,icons/sysvoid.png,icons/windows.png} \
             opt/sysvoid/{nvidia,nv32,compat32,steam,mesa}/SHA256SUMS; do
-    unsquashfs -offset "$offset" -cat preview.iso "$path" | cmp - "root/$path"
+    member=$(realpath --relative-to=root "root/$path")
+    [[ "$member" != ../* ]]
+    unsquashfs -offset "$offset" -cat preview.iso "$member" | cmp - "root/$path"
 done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

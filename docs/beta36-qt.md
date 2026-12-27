@@ -1,5 +1,7 @@
 # Qt migration lab for Beta 36
 
+See the [Beta 36 release report](beta36.md) for the subsequent ISO and validation results. This document describes the earlier baseline.
+
 This is a test build, not installation media. The starting point was the local [Beta 35 ISO](beta35.md). Its system libraries and SHA-256 remain unchanged. The experimental archive is in `out/sysvoid-qt-6.12.1-lab-amd64.tar.zst`. It contains an isolated /opt/qt36 tree and no bootloader. Do not install it over a desktop or export its library paths system-wide.
 
 ## What changed

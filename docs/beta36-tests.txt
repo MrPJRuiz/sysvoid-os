@@ -1,0 +1,156 @@
+Test project /build/release36/sdkbuild/sysvoid
+    Start 1: scene-boundaries
+1/6 Test #1: scene-boundaries .................   Passed    0.01 sec
+    Start 2: storage-policy
+2/6 Test #2: storage-policy ...................   Passed    0.00 sec
+    Start 3: steam-options
+3/6 Test #3: steam-options ....................   Passed    0.02 sec
+    Start 4: quiet-hours
+4/6 Test #4: quiet-hours ......................   Passed    0.03 sec
+    Start 5: boost-and-display
+5/6 Test #5: boost-and-display ................   Passed    0.00 sec
+    Start 6: enrollment-dialog
+6/6 Test #6: enrollment-dialog ................   Passed    0.21 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   0.27 sec
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+Checked 6233 ELF files for retired dependencies
+13 sections, 70 pages checked
+Verified offline graphics packages in preview.iso
+Qt module route probes (exit codes)
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+VM disk and partition checks
+No errors were found on the image.
+171218/1310720 = 13.06% allocated, 3.99% fragmented, 0.00% compressed clusters
+Image end offset: 11225595904
+No errors were found on the image.
+171069/786432 = 21.75% allocated, 4.26% fragmented, 0.00% compressed clusters
+Image end offset: 11215044608
+No errors were found on the image.
+175752/1867776 = 9.41% allocated, 4.30% fragmented, 0.00% compressed clusters
+Image end offset: 11521753088
+No errors were found on the image.
+No errors were found on the image.
+No errors were found on the image.
+EFI c4c96ba4176ddb4cf34ca677ca6834e8c3516d85dfacdbcc56d32eb5e6af058c unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 4793da8fcee7b0810744c769a07b696a78d8cc526da1d6a979774e2182efec03 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Entire disk unchanged
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI c4c96ba4176ddb4cf34ca677ca6834e8c3516d85dfacdbcc56d32eb5e6af058c unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 4793da8fcee7b0810744c769a07b696a78d8cc526da1d6a979774e2182efec03 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel 85dff24cc78befef28c181516e4681622aca2f8601ccad74065bf40ac6a0063e unchanged
+/tailfile 85dff24cc78befef28c181516e4681622aca2f8601ccad74065bf40ac6a0063e unchanged
+/far 85dff24cc78befef28c181516e4681622aca2f8601ccad74065bf40ac6a0063e unchanged
+/high 3185b9f6900b660d56195ef5786332ee02846d56d7424c692c2a7f061c2cabda unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Release verification in isolated guests
+Separate, shared and resize fixtures reached installer completion and booted to login without media.
+All three boot menus listed Windows Boot Manager (synthetic EFI fixture).
+Installed shared desktop confirmed quiet hours persistence on reopen, app notification editor and PCI data.
+Separate installation, offline driver-test mode, after MokManager enrollment and reboot
+mokutil --sb-state
+SecureBoot enabled
+mokutil --test-key /var/lib/dkms/mok.pub
+/var/lib/dkms/mok.pub is already enrolled
+modinfo -F version nvidia
+620.85.02
+modinfo -F signer nvidia
+DKMS module signing key
+All 10 staged sysVoid applications matched a repeat build. ldd -r resolved private QtCore without missing symbols.
+Freshly unpacked KDE sources with editors36.py matched all three patched QML inputs.

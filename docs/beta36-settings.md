@@ -1,5 +1,7 @@
 # Beta 36 settings comparison and acceptance plan
 
+See the [Beta 36 release report](beta36.md) for the subsequent ISO and validation results. This document describes the earlier baseline.
+
 Baseline is sysVoid Beta 35 and Prism build 1695 (revision 63639927be078731ee3bec47e26c4258e93f7285). The scope is visual and behavioral comparison only. Use original sysVoid C++ and the existing day and night theme. Leave the OS selector alone and retain the [feature exclusions](beta34.md#differences).
 
 **Known differences.** The sysVoid header and navigation wrap native KDE editors. The clearest remaining gaps are monitor placement and mirroring, per-app alerts, recurring quiet hours, wallpaper and lock-screen editing, advanced input devices, DNS, power actions, file associations, window rules, locale and manual time, accessibility and app privacy. Beta 35 already has a timed display rollback, inline Night light strength and schedule, timed Do Not Disturb and basic lock controls. Preserve those working paths.
