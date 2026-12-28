@@ -1,0 +1,38 @@
+--- a/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
++++ b/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
+@@ -63,6 +63,8 @@
+     }
+     current.set(i, i);
+     current.closeOver(USET_CASE_INSENSITIVE);
++    // Legacy RegExp canonicalization operates on one UTF-16 code unit.
++    current.retain(0, kNonBmpStart - 1);
+
+     // Check to see if all characters in the case-folding equivalence
+     // class as defined by UnicodeSet::closeOver all map to the same
+@@ -112,6 +114,7 @@
+       UChar32 canonical = RegExpCaseFolding::Canonicalize(c);
+       current.set(c, c);
+       current.closeOver(USET_CASE_INSENSITIVE);
++      current.retain(0, kNonBmpStart - 1);
+       current.removeAll(ignore);
+       for (int32_t j = 0; j < current.getRangeCount(); j++) {
+         for (UChar32 c2 = current.getRangeStart(j);
+--- a/src/3rdparty/chromium/v8/src/regexp/regexp-compiler.cc
++++ b/src/3rdparty/chromium/v8/src/regexp/regexp-compiler.cc
+@@ -794,6 +794,7 @@
+   set.add(character);
+   set = set.closeOver(unicode ? USET_SIMPLE_CASE_INSENSITIVE
+                               : USET_CASE_INSENSITIVE);
++  if (!unicode) set.retain(0, 0xffff);
+
+   UChar32 canon = 0;
+   if (in_special_add_set && !unicode) {
+--- a/src/3rdparty/chromium/v8/src/regexp/regexp-compiler-tonode.cc
++++ b/src/3rdparty/chromium/v8/src/regexp/regexp-compiler-tonode.cc
+@@ -1528,5 +1528,6 @@
+   icu::UnicodeSet already_added(others);
+   others.removeAll(RegExpCaseFolding::IgnoreSet());
+   others.closeOver(USET_CASE_INSENSITIVE);
++  others.retain(0, 0xffff);  // ICU can add supplementary characters.
+   others.removeAll(RegExpCaseFolding::IgnoreSet());
+   others.removeAll(already_added);

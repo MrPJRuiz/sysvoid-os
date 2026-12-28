@@ -32,7 +32,7 @@ for file in *.deb;do
     fi
 done
 opts=(--no-install-recommends -o Dir::Etc::sourcelist=/opt/sysvoid/offline/sources.list -o Dir::Etc::sourceparts=/opt/sysvoid/offline/sources.list.d)
-retired=(libnettle8t64 libhogweed6t64 libboost-locale1.92.0 libboost-thread1.92.0 libxmlsec1-10312 libxmlsec1-nss10312 libxmlsec1-openssl10312 libpoppler166 libbox2d2 libdisplay-info3)
+retired=(libicu78 libnettle8t64 libhogweed6t64 libboost-locale1.92.0 libboost-thread1.92.0 libxmlsec1-10312 libxmlsec1-nss10312 libxmlsec1-openssl10312 libpoppler166 libbox2d2 libdisplay-info3)
 plan=(./*_amd64.deb)
 for name in "${retired[@]}";do
     if dpkg-query -W -f='${db:Status-Status}' "$name" 2>/dev/null | grep -qx installed;then

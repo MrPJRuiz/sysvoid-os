@@ -1,5 +1,5 @@
 sysVoid OS Beta 42
-eb30510bfd58b9a6858b2dd269a091b7451891eea174fab353254b4d3bc432b1  sysvoid-os-0.5.0-beta.42-amd64.iso
+dabbf9022210c6327828fd7e65dd5aaaabac9d03cdf7dc03a80c906248411217  sysvoid-os-0.5.0-beta.42-amd64.iso
 qt37 PASS
 settings30 PASS
 watch PASS
@@ -20,43 +20,73 @@ updates40 PASS
 updates41 PASS
 updates42 PASS
 1239/1239 Qt consumers passed
-Checked 6294 ELF files for retired dependencies
+Checked 6599 ELF files for retired dependencies
 240/240 updated ELF objects passed dependency and relocation checks
 532/532 updated ELF objects passed dependency and relocation checks
 939/939 updated ELF objects passed dependency and relocation checks
-462/462 updated ELF objects passed dependency and relocation checks
+715/715 updated ELF objects passed dependency and relocation checks
 64-bit Vulkan loader 1.4.372, 1 devices
 32-bit Vulkan loader 1.4.372, 1 devices
-PASS
-Fresh Beta 41 upgrade matched ISO package list
+WebEngine Unicode and legacy case folding QVariant(bool, true)
+Beta,42
+sysVoid PDF import 42
 - Handshake was completed
+Verified offline graphics packages in preview.iso
 PASS
-TESTDONE: 2167 tests were considered during 49 seconds.
-TESTDONE: 1826 tests out of 1826 reported OK: 100%
-PASS: bsdcat_test
-PASS: bsdunzip_test
-PASS: bsdcpio_test
-PASS: bsdtar_test
-PASS: libarchive_test
-Ok:                110
-Expected Fail:     11
-Fail:              0
-Skipped:           4
-PMDK simulated persistent memory
-55
-24
-pmem_deep_persist/TEST5: PASS
-pmem_deep_persist/TEST5: PASS
-pmem_deep_persist/TEST6: PASS
-pmem_deep_persist/TEST6: PASS
-pmem_deep_persist/TEST7: PASS
-pmem_deep_persist/TEST7: PASS
-NFS isolated loopback
-nfs_mount
-nfs_mkdir
-nfs_rmdir
-nfs_umount
-PASS
+51 upgraded, 0 newly installed, 11 to remove and 0 not upgraded.
+libboost-locale1.92.0:amd64
+libboost-thread1.92.0:amd64
+libbox2d2:amd64
+libdisplay-info3:amd64
+libhogweed6t64:amd64
+libicu78:amd64
+libnettle8t64:amd64
+libpoppler166:amd64
+libxmlsec1-nss10312:amd64
+libxmlsec1-openssl10312:amd64
+libxmlsec1-10312:amd64
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI fd484302eb82fb7dffcaa2dfb7d41a9cf964c1aba20963df293125c44a7ff84e unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 543453d738b41674155b5b6467327d8b157b4f20e3fdd08adc8ecc70e004a6c2 unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel 53bda130cd6066b51b5a2db2448836d7477ff1dcffe5767c25f79bd6ed0096a0 unchanged
+/tailfile 53bda130cd6066b51b5a2db2448836d7477ff1dcffe5767c25f79bd6ed0096a0 unchanged
+/far 53bda130cd6066b51b5a2db2448836d7477ff1dcffe5767c25f79bd6ed0096a0 unchanged
+/high 184c472c8d61b07986546a6cc0596ad29dcd0376ed32fd226e28eb758d9d074d unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+Native tests
+1/7 Test #1: scene-boundaries .................   Passed    0.08 sec
+2/7 Test #2: storage-policy ...................   Passed    0.01 sec
+3/7 Test #3: steam-options ....................   Passed    0.03 sec
+4/7 Test #4: quiet-hours ......................   Passed    0.03 sec
+5/7 Test #5: boost-and-display ................   Passed    0.01 sec
+6/7 Test #6: enrollment-dialog ................   Passed    0.21 sec
+7/7 Test #7: advanced-settings ................   Passed    0.05 sec
+100% tests passed out of 7
+Calamares test-only VM
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 319ms
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 5ms
 Settings routes and exit status
 kcm_access 0
 kcm_app-permissions 0
@@ -117,38 +147,39 @@ kcm_usb 0
 kcm_users 0
 kcm_virtualkeyboard 0
 kcm_wallpaper 0
-Separate drive matched byte for byte
-Verified unencrypted sysVoid ext4 root
+Component tests run during the Beta 42 rebuild
+TESTDONE: 2167 tests were considered during 49 seconds.
+TESTDONE: 1826 tests out of 1826 reported OK: 100%
+PASS: bsdcat_test
+PASS: bsdunzip_test
+PASS: bsdcpio_test
+PASS: bsdtar_test
+PASS: libarchive_test
+Ok:                110
+Expected Fail:     11
+Fail:              0
+Skipped:           4
+PMDK simulated persistent memory
+55
+24
+pmem_deep_persist/TEST5: PASS
+pmem_deep_persist/TEST5: PASS
+pmem_deep_persist/TEST6: PASS
+pmem_deep_persist/TEST6: PASS
+pmem_deep_persist/TEST7: PASS
+pmem_deep_persist/TEST7: PASS
+NFS isolated loopback
+nfs_mount
+nfs_mkdir
+nfs_rmdir
+nfs_umount
+PASS
 
-No problems found. 1802173 free sectors (880.0 MiB) available in 3
-segments, the largest of which is 1048543 (512.0 MiB) in size.
-EFI 88b82ee39404a181d05418ab8645a58b74976daf76a386b372cb8b17cb68fcb6 unchanged
-MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
-Windows 0256bc436adcff239648aafa008e8cd034e68346c3c265e4743fcc81afb1848a unchanged
-Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
-Verified unencrypted sysVoid ext4 root
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-WARNING: Dirty volume mount was forced by the 'force' mount option.
-
-No problems found. 2850749 free sectors (1.4 GiB) available in 2
-segments, the largest of which is 2848735 (1.4 GiB) in size.
-Verified unencrypted sysVoid ext4 root
-EFI unchanged
-MSR unchanged
-Recovery unchanged
-Windows partition properties preserved except requested size change
-/sentinel 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
-/tailfile 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
-/far 9a7e7ba393cb38f0835e87abb590b06ae560214a43024315afe2a2e857e2ae79 unchanged
-/high 70206767b9aa4270d36e93117064d1af4b4c714ee4314c9b5b87eb75f3c2ae83 unchanged
-/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
-/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
-All three guests reached the installed boot selector and login screen
-Shared drive: Qt 6.12.1, Settings opened, no failed services, no segfault or KCrash entries
-Steam launcher installed offline, i386 GnuTLS resolved libnettle.so.9, apt-get check passed
-Separate drive: Secure Boot enabled after MOK enrollment, mokutil --test-key confirmed
-NVIDIA 620.85.02 test module signed by DKMS, no failed services
+Installed VM observations (offline QEMU, Secure Boot enabled)
+Separate, shared and resized disks reached Windows Boot Manager menu entry and sysVoid login.
+Shared drive: Settings opened, Qt 6.12.1, zero failed services. No segfault or kcrash journal hits.
+Steam launcher and 32-bit Vulkan installed offline. i386 GnuTLS resolved libnettle.so.9.
+QtCore and Qt WebEngine resolved ICU 79.1. No libicu78 package installed.
+Separate drive: NVIDIA 620.85.02 built in driver test mode. MOK prompt and enrollment completed.
+Post-reboot: Secure Boot enabled, DKMS public key enrolled, nvidia module signed, zero failed services.
+Physical GPU acceleration, Windows boot, NTFS filesystem health and game launches remain unverified.

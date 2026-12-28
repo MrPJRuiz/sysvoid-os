@@ -1,8 +1,8 @@
 # sysVoid OS Beta 42
 
-The [UEFI test image](sysvoid-os-0.5.0-beta.42-amd64.iso.sha256) is 4,877,635,584 bytes. Follow the [PC test guide](../INSTALL.md) on a spare machine. The [package list](debian-packages.tsv) shows what is installed.
+The [UEFI test image](sysvoid-os-0.5.0-beta.42-amd64.iso.sha256) is 4,866,404,352 bytes. Follow the [PC test guide](../INSTALL.md) on a spare machine. The [package list](debian-packages.tsv) shows what is installed.
 
-## Six library migrations
+## Seven library migrations
 
 | Removed | What changed |
 | --- | --- |
@@ -12,12 +12,13 @@ The [UEFI test image](sysvoid-os-0.5.0-beta.42-amd64.iso.sha256) is 4,877,635,58
 | XML Security 10312 | LibreOffice core uses XML Security 10313 with NSS. The obsolete core, NSS and OpenSSL packages are gone. |
 | libdisplay-info 3 | Rebuilt KWin and the Mesa Vulkan drivers for libdisplay-info 4, including the i386 drivers in the offline bundle. |
 | Nettle 8 and Hogweed 6 | Rebuilt GnuTLS for both architectures, plus libarchive, curl, OpenConnect, dnsmasq, SRT and Xorg. The package verifier uses Sequoia's OpenSSL backend. The old Rust Nettle bindings failed to compile with Nettle 4. Updated QEMU dependency metadata after checking its binaries for direct references. |
+| ICU 78 | Rebuilt [35 direct consumers in 30 packages](beta42-icu.tsv) for ICU 79, including Qt 5 and 6, Qt WebEngine, Calamares, Konsole, Plasma, Samba and LibreOffice. |
 
-The image retains ICU 78 alongside 79. The [consumer inventory](beta42-icu.tsv) identifies 35 binaries in 30 packages still using ICU 78, including the Qt runtime, Qt WebEngine, installer modules and office filters. Removing it would break startup for dependent programs.
+The offline package set contains 51 amd64 upgrades and six i386 packages. A fresh upgrade from the Beta 41 filesystem removed only the 11 retired packages. The [V8 patch](../build/icu79-regexp.patch) keeps legacy regular expressions within a single UTF-16 code unit when ICU case folding adds supplementary characters. WebEngine ships with its matching V8 startup snapshot. The [JavaScript regression test](../build/test-webengine42.cpp) runs in a real headless renderer.
 
 ## Tests
 
-The [test report](beta42-tests.txt) covers the staged image and virtual installations. The PDF test writes a document, imports the PDF with both Draw and Impress, exports the slides and checks the resulting text. The TLS check uses a temporary certificate in a network namespace with loopback only. The package verifier accepted a signed Debian release file and rejected the same file after a change to its Origin field.
+The [test report](beta42-tests.txt) covers the staged image and virtual installations. Writer converts text through DOCX to PDF. Calc round-trips CSV through XLSX. The PDF test reads the Writer output, imports the PDF with both Draw and Impress, exports the slides and checks the resulting text. The TLS check uses a temporary certificate in a network namespace with loopback only. The package verifier accepted a signed Debian release file and rejected the same file after a change to its Origin field.
 
 The libRIST network tests recorded 110 passes, 11 expected failures, four skips and zero unexpected failures. The five libarchive suites passed after making Nettle 4 available to the unprivileged test helpers. The GnuTLS curl build reported 1,826 successful tests. The NFS client mounted an isolated memory-backed NFSv4 share, created and removed a directory, and unmounted it.
 

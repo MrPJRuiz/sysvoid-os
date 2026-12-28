@@ -64,7 +64,19 @@ def check(path):
         command = ["python3." + version[1:], "-IB", "-c",
                    "import importlib,sys;assert importlib.import_module(sys.argv[1]).__file__==sys.argv[2]",
                    module, path]
+    # These private Samba objects import symbols from their parent libraries.
+    # Relocate each parent and require that it actually loaded the target.
+    libdir = "/usr/lib/x86_64-linux-gnu/"
+    parent = {
+        libdir + "samba/libsamba-cluster-support-private-samba.so.0": "libsmbconf.so.0",
+        libdir + "samba/libsmbldaphelper-private-samba.so.0": "libsamba-passdb.so.0",
+    }.get(path)
+    if parent:
+        command = ["ldd", "-r", libdir + parent]
     result = subprocess.run(["chroot","root",*command],capture_output=True,text=True)
+    if parent and f"=> {path} " not in result.stdout:
+        print(parent, "failed to load", path)
+        return False
     issues = [line for line in (result.stdout + result.stderr).splitlines()
               if "not found" in line or "undefined symbol" in line]
     for prefix, symbols in host_exports.items():

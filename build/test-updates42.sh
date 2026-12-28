@@ -16,9 +16,13 @@ unshare -n chroot root bash -euo pipefail <<'TEST'
 export LC_ALL=C.UTF-8 SAL_USE_VCLPLUGIN=svp
 test -z "$(dpkg --audit)"
 apt-get check
-for pkg in libnettle8t64 libhogweed6t64 libboost-locale1.92.0 libboost-thread1.92.0 libxmlsec1-10312 libxmlsec1-openssl10312 libxmlsec1-nss10312 libbox2d2 libpoppler166 libdisplay-info3;do
+for pkg in libicu78 libnettle8t64 libhogweed6t64 libboost-locale1.92.0 libboost-thread1.92.0 libxmlsec1-10312 libxmlsec1-openssl10312 libxmlsec1-nss10312 libbox2d2 libpoppler166 libdisplay-info3;do
     if dpkg-query -W -f='${db:Status-Status}' "$pkg" 2>/dev/null | grep -qx installed;then exit 1;fi
 done
+for lib in /opt/sysvoid-qt/lib/libQt6Core.so.6 /usr/lib/x86_64-linux-gnu/libQt{5Core.so.5,6Core.so.6,6Pdf.so.6,6WebEngineCore.so.6} /usr/lib/qt6/libexec/webenginedriver;do
+    ldd "$lib" | grep -F 'libicuuc.so.79 => /'
+done
+timeout 15 /usr/lib/qt6/libexec/webenginedriver --version
 cd /usr/lib/libreoffice/program
 ldd ./xpdfimport | grep -F 'libpoppler.so.167 => /'
 LD_LIBRARY_PATH=$PWD ldd ./libslideshowlo.so | grep -F 'libbox2d.so.3 => /'
@@ -30,7 +34,15 @@ trap 'rm -rf -- "$HOME"' EXIT
 cd "$HOME"
 printf 'sysVoid PDF import 42\n' >sample.txt
 office() { timeout 60 libreoffice -env:UserInstallation=file://$HOME/profile --headless --convert-to "$@"; }
-office pdf sample.txt
+office docx sample.txt
+test -s sample.docx
+office pdf sample.docx
+printf 'Beta,42\n' >sheet.csv
+office xlsx sheet.csv
+test -s sheet.xlsx
+mkdir calc
+office csv --outdir calc sheet.xlsx
+grep -F 'Beta,42' calc/sheet.csv
 office odg sample.pdf
 test -s sample.odg
 timeout 60 libreoffice -env:UserInstallation=file://$HOME/profile --headless --infilter=impress_pdf_import --convert-to odp sample.pdf

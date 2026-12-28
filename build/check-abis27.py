@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 
 retired = {"libcfitsio.so.10", "libkpmcore.so.13", "libsimdutf.so.39", "libjbig.so.0"}
+retired.update({"libicui18n.so.78", "libicuuc.so.78", "libicudata.so.78", "libicuio.so.78", "libicutu.so.78", "libicutest.so.78"})
 retired.update({"libnettle.so.8", "libhogweed.so.6", "libboost_locale.so.1.92.0", "libboost_thread.so.1.92.0",
                 "libxmlsec1.so.10312", "libxmlsec1-nss.so.10312", "libxmlsec1-openssl.so.10312"})
 retired.update({"libbox2d.so.2", "libdisplay-info.so.3", "libpoppler.so.166"})
@@ -44,6 +45,7 @@ def inspect(tree, origin):
 
 root = Path.cwd() / "root"
 inspect(root / "usr", "system")
+inspect(root / "opt" / "sysvoid-qt", "Qt runtime")
 with tempfile.TemporaryDirectory(dir="/build") as tmp:
     dest = Path(tmp) / "contents"
     for deb in sorted((root / "opt/sysvoid").glob("*/*.deb")):

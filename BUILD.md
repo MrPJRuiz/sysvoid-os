@@ -8,9 +8,9 @@ Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts vi
 
 ## Beta 42 inputs
 
-Keep all previous input pools. Copy the 29 files listed in [the Beta 42 manifest](build/beta42.sha256) to `out/Beta42-packages/`. The update stage verifies the hashes, simulates the package changes without networking, checks removals against an explicit list and refreshes the Mesa and Steam bundles. The i386 packages stay in the offline bundles until requested.
+Keep all previous input pools. Copy the 57 files listed in [the Beta 42 manifest](build/beta42.sha256) to `out/Beta42-packages/`. The update stage verifies the hashes, simulates the package changes without networking, checks removals against an explicit list and refreshes the Mesa and Steam bundles. The i386 packages stay in the offline bundles until requested.
 
-Use the test order in `build/all.sh`. Pass the Beta 41 and 42 manifests to `test-updates40.sh` and the Beta 42 manifest to `test-updates41.sh`. The [release notes](docs/beta42.md) describe the ICU dependency and test coverage. The local Beta42-inputs.tar.zst contains additional build scripts and logs, not a standalone source distribution.
+Use the test order in `build/all.sh`. Pass the Beta 41 and 42 manifests to `test-updates40.sh` and the Beta 42 manifest to `test-updates41.sh`. The [release notes](docs/beta42.md) describe the ICU migration and test coverage. The local Beta42-inputs.tar.zst contains additional build scripts and logs, not a standalone source distribution.
 
 ## Beta 41 inputs
 
@@ -160,3 +160,9 @@ Verify a change by opening the page again. In Mouse, change a button assignment,
 The build pins the Debian OpenSSH packages together. Review the [upstream portable release](https://www.openssh.org/releasenotes.html) and Debian versions before changing the pin. The image masks the distribution's SSH service and socket and removes build-time host keys. The setup tool generates its own host key locally on first enablement and checks the configuration with sshd before starting the dedicated service.
 
 Use an isolated virtual network. Verify the listener is absent on a fresh install. Configure a disposable test account with a public key, check the displayed fingerprint, then test an SFTP round trip. Verify file-only mode rejects shell commands. Turn access off and check that new connections fail. Test reconnecting the network and restarting the VM separately for session and startup settings.
+
+## Beta 42 WebEngine regression check
+
+The ICU 79 rebuild of Debian qt6-webengine 6.140.1+dfsg-2 uses [this patch](build/icu79-regexp.patch) applied with `patch -p1` at the source root. Keep the generated V8 startup snapshot with the corresponding engine and driver. An older snapshot can crash a renderer even when the dynamic linker resolves every symbol.
+
+In the isolated builder with the matching Qt WebEngine development headers, run `bash /work/build/test-webengine42.sh` against the staged root before imaging. It runs an unprivileged, offline page with Unicode and legacy regular expressions. It requires both the page load and the JavaScript checks to succeed.

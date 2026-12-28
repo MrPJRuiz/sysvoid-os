@@ -41,7 +41,7 @@ system	build-essential	amd64	12.13	12.13			matches
 system	busybox	amd64	1:1.38.0-3+b3	1:1.38.0-3+b3			matches
 system	bzip2	amd64	1.0.8-7	1.0.8-7			matches
 system	ca-certificates	all	20261130	20261130			matches
-system	calamares	amd64	3.4.3-3+sysvoid1	3.4.3-3			ahead
+system	calamares	amd64	3.4.3-3+sysvoid1+icu79	3.4.3-3			ahead
 system	coinor-libcbc3.1	amd64	2.10.13+ds-1+sysvoid1	2.10.13+ds-1			ahead
 system	coinor-libcgl1	amd64	0.60.10+ds-1+sysvoid1	0.60.10+ds-1			ahead
 system	coinor-libclp1	amd64	1.17.11-0sysvoid1	1.17.10+ds-1+b2			ahead
@@ -249,8 +249,8 @@ system	kmail	amd64	4:26.12.0-0sysvoid1	4:26.08.2-3			ahead
 system	kmailtransport-plugins	amd64	26.12.0-0sysvoid1	26.08.2-2			ahead
 system	kmod	amd64	34.4-1	34.4-1			matches
 system	knighttime	amd64	6.8.4-1	6.7.4-1		6.8.4-1	ahead
-system	konsole	amd64	4:26.12.0-1	4:26.12.0-1			matches
-system	konsole-kpart	amd64	4:26.12.0-1	4:26.12.0-1			matches
+system	konsole	amd64	4:26.12.0-1+icu79	4:26.12.0-1			ahead
+system	konsole-kpart	amd64	4:26.12.0-1+icu79	4:26.12.0-1			ahead
 system	korganizer	amd64	4:26.12.0-0sysvoid1	4:26.08.2-3			ahead
 system	kscreen	amd64	4:6.8.4-1	4:6.7.4-1+b1		4:6.8.4-1	ahead
 system	ksystemstats	amd64	6.8.4-1	6.7.4-1		6.8.4-1	ahead
@@ -334,7 +334,7 @@ system	libbluetooth3	amd64	5.88-1+b1	5.88-1+b1			matches
 system	libbluray4	amd64	1:1.5.0-3	1:1.5.0-3			matches
 system	libboost-filesystem1.93.0	amd64	1.93.0-1	1.93.0-1			matches
 system	libboost-iostreams1.93.0	amd64	1.93.0-1	1.93.0-1			matches
-system	libboost-locale1.93.0	amd64	1.93.0-1	1.93.0-1			matches
+system	libboost-locale1.93.0	amd64	1.93.0-1+icu79	1.93.0-1			ahead
 system	libboost-thread1.93.0	amd64	1.93.0-1	1.93.0-1			matches
 system	libbox2d3	amd64	3.2.0-0sysvoid41				unlisted
 system	libbpf1	amd64	1:1.8.0-1	1:1.8.0-1			matches
@@ -359,7 +359,7 @@ system	libcairo-script-interpreter2	amd64	1.18.6-1	1.18.6-1			matches
 system	libcairo2	amd64	1.18.6-1	1.18.6-1			matches
 system	libcairomm-1.16-1	amd64	1.18.1-1	1.18.1-1			matches
 system	libcalendarsupport-data	all	4:26.12.0-0sysvoid1	4:26.08.2-2			ahead
-system	libcamel-1.2-68	amd64	3.62.2-1	3.62.2-1			matches
+system	libcamel-1.2-68	amd64	3.62.2-1+icu79	3.62.2-1			ahead
 system	libcanberra0	amd64	0.30-20+b1	0.30-20+b1			matches
 system	libcap-ng0	amd64	1.0-3	1.0-3			matches
 system	libcap2	amd64	1:2.78-1+b3	1:2.78-1+b3			matches
@@ -373,7 +373,7 @@ system	libcdio-cdda2t64	amd64	10.2+2.0.2-2+sysvoid40	10.2+2.0.2-2+b2			ahead
 system	libcdio-paranoia2t64	amd64	10.2+2.0.2-2+sysvoid40	10.2+2.0.2-2+b2			ahead
 system	libcdio21	amd64	2.4.0-0sysvoid40				unlisted
 system	libcdparanoia0	amd64	3.10.2+debian-14+b2	3.10.2+debian-14+b2			matches
-system	libcdr-0.1-1	amd64	0.1.11-1	0.1.11-1			matches
+system	libcdr-0.1-1	amd64	0.1.11-1+icu79	0.1.11-1			ahead
 system	libcfitsio11	amd64	4.8.0-2			4.8.0-2	unlisted
 system	libchromaprint1	amd64	1.6.2-1	1.6.2-1			matches
 system	libcjson1	amd64	1.7.19-4	1.7.19-4			matches
@@ -434,7 +434,7 @@ system	libdvdnav4	amd64	7.0.0-2+b1	7.0.0-2+b1			matches
 system	libdvdread8t64	amd64	7.1.1-1	7.1.1-1			matches
 system	libdw1t64	amd64	0.197-2	0.197-2			matches
 system	libdwarves1	amd64	1.32-1	1.32-1			matches
-system	libe-book-0.1-1	amd64	0.1.5-1	0.1.5-1			matches
+system	libe-book-0.1-1	amd64	0.1.5-1+icu79	0.1.5-1			ahead
 system	libe131-1	amd64	1.4.0+repack-1	1.4.0+repack-1			matches
 system	libebackend-1.2-11t64	amd64	3.62.2-1	3.62.2-1			matches
 system	libebml5	amd64	1.4.7-2	1.4.7-2			matches
@@ -442,7 +442,7 @@ system	libebook-1.2-21t64	amd64	3.62.2-1	3.62.2-1			matches
 system	libebook-contacts-1.2-5	amd64	3.62.2-1+sysvoid41	3.62.2-1			ahead
 system	libebur128-1	amd64	1.2.6-2+b2	1.2.6-2+b2			matches
 system	libedata-book-1.2-27t64	amd64	3.62.2-1	3.62.2-1			matches
-system	libedataserver-1.2-28	amd64	3.62.2-1	3.62.2-1			matches
+system	libedataserver-1.2-28	amd64	3.62.2-1+icu79	3.62.2-1			ahead
 system	libedit2	amd64	3.1-20260512-1	3.1-20260512-1			matches
 system	libeditorconfig0	amd64	0.12.11+~0.17.1-0sysvoid1	0.12.10+~0.17.1-3+b1			ahead
 system	libefiboot1t64	amd64	39-2+b2	39-2+b2			matches
@@ -565,7 +565,7 @@ system	libgupnp-1.6-0	amd64	1.6.10-1	1.6.10-1			matches
 system	libgupnp-igd-1.6-0	amd64	1.6.0-5+b1	1.6.0-5+b1			matches
 system	libgvnc-1.0-0	amd64	1.6.1-0sysvoid1	1.5.0-1+b2			ahead
 system	libharfbuzz-gobject0	amd64	15.2.0-0sysvoid1	14.4.0+ds-1			ahead
-system	libharfbuzz-icu0	amd64	15.2.0-0sysvoid1	14.4.0+ds-1			ahead
+system	libharfbuzz-icu0	amd64	15.2.0-0sysvoid1+icu79	14.4.0+ds-1			ahead
 system	libharfbuzz-subset0	amd64	15.2.0-0sysvoid1	14.4.0+ds-1			ahead
 system	libharfbuzz0b	amd64	15.2.0-0sysvoid1	14.4.0+ds-1			ahead
 system	libheif-plugin-dav1d	amd64	1.23.7-2+b2	1.23.7-2+b2			matches
@@ -585,9 +585,8 @@ system	libhyphen0	amd64	2.8.10-2	2.8.10-2			matches
 system	libi2c0	amd64	4.4-3+b2	4.4-3+b2			matches
 system	libibus-1.0-5	amd64	1.5.35-2	1.5.35-2			matches
 system	libibverbs1	amd64	66.0-0sysvoid40	65.0-1.1			ahead
-system	libical4	amd64	4.0.9-0sysvoid41			4.0.7+dfsg-1	unlisted
+system	libical4	amd64	4.0.9-0sysvoid41+icu79			4.0.7+dfsg-1	unlisted
 system	libice6	amd64	2:1.1.2-0sysvoid1	2:1.1.1-1+b2			ahead
-system	libicu78	amd64	78.3-2	78.3-2			matches
 system	libicu79	amd64	79.1-1			79.1-1	unlisted
 system	libidn12	amd64	1.44-1	1.44-1			matches
 system	libidn2-0	amd64	2.3.8-5	2.3.8-5			matches
@@ -969,7 +968,7 @@ system	libmpfr6	amd64	4.2.2-3	4.2.2-3			matches
 system	libmpg123-0t64	amd64	1.34.1-1	1.34.1-1			matches
 system	libmpv2	amd64	0.42.0-3+sysvoid40+sysvoid41	0.42.0-3			ahead
 system	libmpvqt4	amd64	1.2.1-2	1.2.1-2			matches
-system	libmspub-0.1-1	amd64	0.1.6-1	0.1.6-1			matches
+system	libmspub-0.1-1	amd64	0.1.6-1+icu79	0.1.6-1			ahead
 system	libmtdev1t64	amd64	1.1.7-1+b2	1.1.7-1+b2			matches
 system	libmtp-common	all	1.1.23-1	1.1.23-1			matches
 system	libmtp9t64	amd64	1.1.23-1	1.1.23-1			matches
@@ -1108,7 +1107,7 @@ system	libpython3.15-minimal	amd64	3.15.3-5	3.15.3-1		3.15.3-5	ahead
 system	libpython3.15-stdlib	amd64	3.15.3-5	3.15.3-1		3.15.3-5	ahead
 system	libqaccessibilityclient-qt6-0	amd64	0.6.0-5	0.6.0-5			matches
 system	libqalculate-data	all	5.13.2-2	5.13.2-2			matches
-system	libqalculate23	amd64	5.13.2-2	5.13.2-2			matches
+system	libqalculate23	amd64	5.13.2-2+icu79	5.13.2-2			ahead
 system	libqca-qt6-2	amd64	2.3.12-1	2.3.12-1			matches
 system	libqca-qt6-plugins	amd64	2.3.12-1	2.3.12-1			matches
 system	libqcoro6core0t64	amd64	0.13.0-4	0.13.0-4			matches
@@ -1120,14 +1119,14 @@ system	libqmobipocket6-3	amd64	4:26.12.0-0sysvoid1	4:26.04.0-2			ahead
 system	libqpdf30	amd64	12.4.4-1	12.4.4-1			matches
 system	libqrencode4	amd64	4.1.1-2+b2	4.1.1-2+b2			matches
 system	libqrtr-glib0	amd64	1.4.0-1+b1	1.4.0-1+b1			matches
-system	libqt5core5t64	amd64	5.15.19+dfsg-12	5.15.19+dfsg-12			matches
+system	libqt5core5t64	amd64	5.15.19+dfsg-12+icu79	5.15.19+dfsg-12			ahead
 system	libqt5dbus5t64	amd64	5.15.19+dfsg-12	5.15.19+dfsg-12			matches
 system	libqt5gui5t64	amd64	5.15.19+dfsg-12	5.15.19+dfsg-12			matches
 system	libqt5network5t64	amd64	5.15.19+dfsg-12	5.15.19+dfsg-12			matches
 system	libqt5widgets5t64	amd64	5.15.19+dfsg-12	5.15.19+dfsg-12			matches
 system	libqt6concurrent6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
-system	libqt6core5compat6	amd64	6.11.2-7	6.11.2-7			matches
-system	libqt6core6t64	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
+system	libqt6core5compat6	amd64	6.11.2-7+icu79	6.11.2-7			ahead
+system	libqt6core6t64	amd64	6.11.2+dfsg-10+icu79	6.11.2+dfsg-10			ahead
 system	libqt6dbus6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
 system	libqt6graphs6	amd64	6.11.2-4	6.11.2-4			matches
 system	libqt6gui6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
@@ -1140,7 +1139,7 @@ system	libqt6network6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
 system	libqt6networkauth6	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6opengl6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
 system	libqt6openglwidgets6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
-system	libqt6pdf6	amd64	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
+system	libqt6pdf6	amd64	6.140.1+dfsg-2+icu79	6.140.1+dfsg-2			ahead
 system	libqt6positioning6	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6positioning6-plugins	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6positioningquick6	amd64	6.11.2-2	6.11.2-2			matches
@@ -1174,8 +1173,8 @@ system	libqt6waylandcompositor6	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6webchannel6	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6webchannelquick6	amd64	6.11.2-2	6.11.2-2			matches
 system	libqt6webengine6-data	all	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
-system	libqt6webenginecore6	amd64	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
-system	libqt6webenginecore6-bin	amd64	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
+system	libqt6webenginecore6	amd64	6.140.1+dfsg-2+icu79	6.140.1+dfsg-2			ahead
+system	libqt6webenginecore6-bin	amd64	6.140.1+dfsg-2+icu79	6.140.1+dfsg-2			ahead
 system	libqt6webenginequick6	amd64	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
 system	libqt6webenginewidgets6	amd64	6.140.1+dfsg-2	6.140.1+dfsg-2			matches
 system	libqt6webview6	amd64	6.11.2-2+b2	6.11.2-2+b2			matches
@@ -1185,9 +1184,9 @@ system	libqt6xml6	amd64	6.11.2+dfsg-10	6.11.2+dfsg-10			matches
 system	libquadmath0	amd64	17-20261212-2	17-20261212-2			matches
 system	libquickcharts1	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
 system	libquickchartscontrols1	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
-system	libqxp-0.0-0	amd64	0.0.3-1	0.0.3-1			matches
+system	libqxp-0.0-0	amd64	0.0.3-1+icu79	0.0.3-1			ahead
 system	librabbitmq4	amd64	0.18.2-1	0.18.2-1			matches
-system	libraptor2-0	amd64	2.0.16-7	2.0.16-7			matches
+system	libraptor2-0	amd64	2.0.16-7+icu79	2.0.16-7			ahead
 system	libraqm0	amd64	0.11.0-0sysvoid1	0.10.5-1			ahead
 system	librasqal3t64	amd64	0.9.33-4	0.9.33-4			matches
 system	librav1e0.8	amd64	0.8.1-14	0.8.1-14			matches
@@ -1197,21 +1196,21 @@ system	librdf0t64	amd64	1.0.17-10	1.0.17-10			matches
 system	librdmacm1t64	amd64	66.0-0sysvoid40	65.0-1.1			ahead
 system	libre2-11	amd64	20261208-1+b1	20261208-1+b1			matches
 system	libreadline8t64	amd64	8.3-5	8.3-5			matches
-system	libreoffice-base-core	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
-system	libreoffice-calc	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-base-core	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-calc	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
 system	libreoffice-common	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
-system	libreoffice-core	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
-system	libreoffice-draw	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
-system	libreoffice-impress	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
-system	libreoffice-kf6	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
-system	libreoffice-qt6	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-core	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-draw	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-impress	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-kf6	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-qt6	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
 system	libreoffice-style-colibre	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
 system	libreoffice-uiconfig-calc	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
 system	libreoffice-uiconfig-common	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
 system	libreoffice-uiconfig-draw	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
 system	libreoffice-uiconfig-impress	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
 system	libreoffice-uiconfig-writer	all	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
-system	libreoffice-writer	amd64	4:26.8.4.1-1+sysvoid42.1	4:26.8.4.1-1		4:27.2.0.1-1	ahead
+system	libreoffice-writer	amd64	4:26.8.4.1-1+sysvoid42.1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
 system	libresid-builder0c2a	amd64	2.1.1-16+b2	2.1.1-16+b2			matches
 system	librevenge-0.0-0	amd64	0.0.7-2	0.0.7-2			matches
 system	librist4	amd64	0.2.21+dfsg-1+sysvoid41	0.2.21+dfsg-1			ahead
@@ -1254,7 +1253,7 @@ system	libslang2	amd64	2.3.3-8	2.3.3-8			matches
 system	libslirp0	amd64	4.9.9-0sysvoid1	4.9.8-1			ahead
 system	libsm6	amd64	2:1.2.6-1+b2	2:1.2.6-1+b2			matches
 system	libsmartcols1	amd64	2.42.4-1	2.42.4-1			matches
-system	libsmbclient0	amd64	2:4.25.4+dfsg-1	2:4.25.4+dfsg-1			matches
+system	libsmbclient0	amd64	2:4.25.4+dfsg-1+icu79	2:4.25.4+dfsg-1			ahead
 system	libsnappy1v5	amd64	1.3.1-4	1.3.1-4			matches
 system	libsndfile1	amd64	1.2.2-4+b1	1.2.2-4+b1			matches
 system	libsnmp-base	all	5.9.5.2+dfsg-5	5.9.5.2+dfsg-5			matches
@@ -1390,7 +1389,7 @@ system	libvirt-daemon-log	amd64	12.10.0-2	12.10.0-2			matches
 system	libvirt-daemon-system	amd64	12.10.0-2	12.10.0-2			matches
 system	libvirt-glib-1.0-0	amd64	5.0.0-4	5.0.0-4			matches
 system	libvirt0	amd64	12.10.0-2	12.10.0-2			matches
-system	libvisio-0.1-1	amd64	0.1.12-1	0.1.12-1			matches
+system	libvisio-0.1-1	amd64	0.1.12-1+icu79	0.1.12-1			ahead
 system	libvisual-0.4-0	amd64	0.4.2-6	0.4.2-6			matches
 system	libvlc5	amd64	3.0.24-6+b1	3.0.24-6+b1			matches
 system	libvlccore9	amd64	3.0.24-6+b1	3.0.24-6+b1			matches
@@ -1401,7 +1400,7 @@ system	libvorbisenc2	amd64	1.3.7-3+b2	1.3.7-3+b2			matches
 system	libvorbisfile3	amd64	1.3.7-3+b2	1.3.7-3+b2			matches
 system	libvpl2	amd64	1:2.17.0-1	1:2.17.0-1			matches
 system	libvpx12	amd64	1.17.0-1	1.17.0-1			matches
-system	libvte-2.91-0	amd64	0.84.3-2+sysvoid1	0.84.3-2			ahead
+system	libvte-2.91-0	amd64	0.84.3-2+sysvoid1+icu79	0.84.3-2			ahead
 system	libvte-2.91-common	amd64	0.84.3-2+sysvoid1	0.84.3-2			ahead
 system	libvulkan1	amd64	1.4.372.0-0sysvoid1	1.4.363.0-1			ahead
 system	libwacom-common	all	2.20.1-0sysvoid1	2.20.0-1			ahead
@@ -1429,7 +1428,7 @@ system	libx11-data	all	2:1.8.14-1	2:1.8.14-1			matches
 system	libx11-xcb1	amd64	2:1.8.14-1	2:1.8.14-1			matches
 system	libx264-165	amd64	2:0.165.3223+git20250910.0480cb0-1+b1	2:0.165.3223+git20250910.0480cb0-1+b1			matches
 system	libx265-224	amd64	4.4-4	4.4-4			matches
-system	libxapian45	amd64	2.2.1-0sysvoid40			2.2.1-1	unlisted
+system	libxapian45	amd64	2.2.1-0sysvoid40+icu79			2.2.1-1	unlisted
 system	libxau6	amd64	1:1.0.12-0sysvoid1	1:1.0.11-1+b2			ahead
 system	libxaw7	amd64	2:1.0.16-1+b2	2:1.0.16-1+b2			matches
 system	libxcb-composite0	amd64	1.17.0-2+b2	1.17.0-2+b2			matches
@@ -1505,7 +1504,7 @@ system	libzimg2	amd64	3.0.6+ds1-2	3.0.6+ds1-2			matches
 system	libzip5	amd64	1.12.1-1	1.12.1-1			matches
 system	libzita-convolver4	amd64	4.0.3-2+b3	4.0.3-2+b3			matches
 system	libzix-0-0	amd64	0.8.2-1	0.8.2-1			matches
-system	libzmf-0.0-0	amd64	0.0.3-1	0.0.3-1			matches
+system	libzmf-0.0-0	amd64	0.0.3-1+icu79	0.0.3-1			ahead
 system	libzmq5	amd64	4.3.5-1+b8	4.3.5-1+b8			matches
 system	libzstd1	amd64	1.6.0+dfsg-1	1.6.0+dfsg-1			matches
 system	libzvbi-common	all	0.2.47-0sysvoid1	0.2.46-1			ahead
@@ -1712,7 +1711,7 @@ system	qml6-module-org-kde-notifications	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
 system	qml6-module-org-kde-pipewire	amd64	6.8.4-2	6.7.4-1+b1		6.8.4-2	ahead
 system	qml6-module-org-kde-plasma-clock	amd64	4:6.8.4-2	4:6.7.4-3		4:6.8.4-2	ahead
 system	qml6-module-org-kde-plasma-plasma5support	amd64	4:6.8.4-2	4:6.7.4-1+b1		4:6.8.4-2	ahead
-system	qml6-module-org-kde-plasma-workspace	amd64	4:6.8.4-2	4:6.7.4-3		4:6.8.4-2	ahead
+system	qml6-module-org-kde-plasma-workspace	amd64	4:6.8.4-2+icu79	4:6.7.4-3		4:6.8.4-2	ahead
 system	qml6-module-org-kde-prison	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
 system	qml6-module-org-kde-purpose	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
 system	qml6-module-org-kde-quickcharts	amd64	6.33.0-0sysvoid1	6.32.0-1			ahead
@@ -1760,7 +1759,7 @@ system	ratbagd	amd64	0.18-2	0.18-2			matches
 system	readline-common	all	8.3-5	8.3-5			matches
 system	rsync	amd64	3.5.2+ds1-2	3.5.2+ds1-2			matches
 system	runit-helper	all	2.17.3	2.16.7		2.17.3	ahead
-system	samba-libs	amd64	2:4.25.4+dfsg-1	2:4.25.4+dfsg-1			matches
+system	samba-libs	amd64	2:4.25.4+dfsg-1+icu79	2:4.25.4+dfsg-1			ahead
 system	sbsigntool	amd64	0.9.5-2	0.9.5-2			matches
 system	sddm	amd64	0.21.0+git20260819.da0b64d-1	0.21.0+git20260819.da0b64d-1			matches
 system	sddm-theme-breeze	amd64	4:6.8.4-2	4:6.7.4-2		4:6.8.4-2	ahead
@@ -1796,7 +1795,7 @@ system	systemd-sysv	amd64	263-1	263-1			matches
 system	systemd-zram-generator	amd64	1.2.1-2+b2	1.2.1-2+b2			matches
 system	systemsettings	amd64	4:6.8.4-1	4:6.7.4-1+b1		4:6.8.4-1	ahead
 system	sysvinit-utils	amd64	3.18-3	3.18-3			matches
-system	sysvoid-qt-runtime	amd64	6.12.1-1sysvoid42				unlisted
+system	sysvoid-qt-runtime	amd64	6.12.1-1sysvoid42+icu79				unlisted
 system	tar	amd64	1.35+dfsg-7	1.35+dfsg-7			matches
 system	tzdata	all	2026f-1	2026f-1			matches
 system	ucf	all	3.0056	3.0056			matches
@@ -1804,7 +1803,7 @@ system	udev	amd64	263-1	263-1			matches
 system	udisks2	amd64	2.12.1-1	2.12.1-1			matches
 system	ufw	all	0.36.2-10	0.36.2-10			matches
 system	uno-libs-private	amd64	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
-system	ure	amd64	4:26.8.4.1-1	4:26.8.4.1-1		4:27.2.0.1-1	matches
+system	ure	amd64	4:26.8.4.1-1+icu79	4:26.8.4.1-1		4:27.2.0.1-1	ahead
 system	usb.ids	all	2026.12.25-1	2026.12.25-1			matches
 system	usbutils	amd64	1:020-0sysvoid1	1:019-1			ahead
 system	user-session-migration	amd64	0.5.2	0.5.2			matches
