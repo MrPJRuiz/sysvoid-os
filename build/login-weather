@@ -1,0 +1,10 @@
+#!/bin/sh
+# Installed by root, with no user-supplied paths or arbitrary config values.
+set -eu
+[ "$(id -u)" -eq 0 ] && [ "$#" -eq 1 ] || exit 1
+case "$1" in true|false) ;; *) exit 2;; esac
+cd /usr/share/sddm/themes/sysvoid
+test -f theme.conf && test ! -L theme.conf
+grep -Eq '^Weather=(true|false)$' theme.conf
+sed -i "s/^Weather=.*/Weather=$1/" theme.conf
+grep -Fxq "Weather=$1" theme.conf

@@ -1,5 +1,6 @@
 #pragma once
 #include <QtWidgets>
+#include "preferences.h"
 
 namespace lake {
 constexpr int automatic = -1, night = 0, sunrise = 1, day = 2, sunset = 3;
@@ -22,7 +23,10 @@ inline int choice() {
 }
 inline int currentScene() {
     int mode = choice();
-    return mode == automatic ? scene(QTime::currentTime().hour()) : mode;
+    if(mode!=automatic)return mode;
+    const auto t=preferences::times();
+    const int minute=QTime::currentTime().msecsSinceStartOfDay()/60000;
+    return minute<t[0]||minute>=t[3]?night:minute<t[1]?sunrise:minute<t[2]?day:sunset;
 }
 constexpr bool darkScene(int mode) { return mode == night || mode == sunrise; }
 inline bool dark() { return darkScene(currentScene()); }

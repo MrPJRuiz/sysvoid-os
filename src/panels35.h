@@ -435,7 +435,6 @@ inline void lock(QVBoxLayout *rows,Action act){
     d.option(rows,"Lock after waking from sleep","LockOnResume",true);
     d.duration(rows,"Ask for the password","LockGrace",5,1,{0,5,10,15,30,60});
     link(rows,"Lock screen picture","pref-screen","@Lock screen",act);
-    link(rows,"Screen saver","pref-sleep","@Screen saver",act);
     link(rows,"Advanced locking options","pref-lock","kcm_screenlocker",act);
 }
 inline void typing(QVBoxLayout *rows,Action act){
@@ -675,7 +674,6 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         QObject::connect(reset,&QPushButton::clicked,reset,[=]{set({});});
         link(rows,"More lock screen options","photos","kcm_screenlocker",act);
         link(rows,"Screen lock","pref-lock","@Screen lock",act);
-        link(rows,"Northern Watch","pref-sleep","@Screen saver",act);
     }else if(page=="Typing")typing(rows,act);
     else if(page=="Date and time"){
         dashboard::intro("Time and language",rows,act);
@@ -741,7 +739,6 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
                 request(change,"SetTime",{edit->dateTime().toMSecsSinceEpoch()*1000LL,false,true});
         });
         link(rows,"More clock settings","calendar","kcm_clock",act);
-        link(rows,"Regional clock format","pref-format","@Language and region",act);
     }else if(page=="Language and region"){
         QLocale locale;
         row(rows,"Display language",locale.nativeLanguageName(),"pref-layouts");
@@ -764,8 +761,6 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         auto num=choice(rows,"Num Lock when you sign in",{"On","Off","Leave unchanged"});
         num->setCurrentIndex(k.get("NumLock",2));
         QObject::connect(num,&QComboBox::activated,num,[=](int i){k.put("NumLock",i,num);});
-        link(rows,"Typing and spelling","pref-spell","@Typing",act);
-        link(rows,"Typing methods","pref-type","kcm_virtualkeyboard",act);
     }else if(page=="Bluetooth"){
         auto devices=QDir("/sys/class/bluetooth").entryList({"hci*"},QDir::Dirs|QDir::NoDotAndDotDot);
         if(devices.isEmpty())row(rows,"No Bluetooth adapter detected","Connect an adapter to pair a device.","pref-bluetooth");
@@ -829,10 +824,8 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
         }
 
     }else if(page=="On-screen keyboard"){
-        link(rows,"Typing and spelling","pref-spell","@Typing",act);
     }else if(page=="Touchpad"){
         inputs(rows,false);
-        link(rows,"Mouse and pointer options","pref-mouse","@Mouse",act);
     }else if(page=="App permissions"){
         permissions(rows);
     }else if(page=="Colors"){

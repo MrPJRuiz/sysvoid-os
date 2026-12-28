@@ -44,6 +44,7 @@ class Page : public QWidget {
             if(!QProcess::startDetached("/usr/local/bin/plasma-discover",{"--local-filename",path})) return;
         } else if(!QDesktopServices::openUrl(u) || !u.isLocalFile()) return;
         QSettings prefs("sysvoid-os","files");
+        if (!prefs.value("remember",true).toBool())return;
         auto paths=prefs.value("recent").toStringList();
         paths.removeAll(u.toLocalFile());
         paths.prepend(u.toLocalFile());
@@ -65,7 +66,8 @@ class Page : public QWidget {
     void showRecent(){
         recent->clear();
         const int request=++recentRequest;
-        const auto paths=QSettings("sysvoid-os","files").value("recent").toStringList();
+        QSettings prefs("sysvoid-os","files");
+        const auto paths=prefs.value("remember",true).toBool()?prefs.value("recent").toStringList():QStringList{};
         if(paths.isEmpty()){filterRecent();return;}
         count->setText("Loading recent files…");
         auto watch=new QFutureWatcher<QList<QFileInfo>>(this);
@@ -226,6 +228,9 @@ class Page : public QWidget {
         recent->setColumnWidth(1,160);
         recent->setColumnWidth(3,92);
         layout->addWidget(recent,1);
+        changes::observe(this,QSettings("sysvoid-os","files").fileName(),[this]{
+            if(current()==home){details->clear();showRecent();}
+        });
         connect(recent,&QTreeWidget::itemActivated,this,[this](auto item,int){openFile(item->data(0,Qt::UserRole).toUrl());});
         connect(recent,&QTreeWidget::currentItemChanged,this,[this](auto item,auto){if(item) details->setText(item->data(0,Qt::UserRole).toUrl().toLocalFile());});
     }

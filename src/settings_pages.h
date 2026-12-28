@@ -2,268 +2,207 @@
 #include <QtCore>
 
 struct Row { QString title, detail, action, icon; };
-struct Page { QString name, icon; QList<Row> rows; QString parent; };
+// Each destination owns its controls. Parts are also aliases for older links.
+struct Page {
+    QString name, icon;
+    QList<Row> rows;
+    QString parent;
+    QStringList parts;
+    QString keywords;
+};
 
-inline QList<Page> settingsPages(QString system, QString gpu, QString secureBoot, QString branch) {
-    if (gpu.isEmpty()) gpu="Check graphics adapters";
-    const QString disk=QString("%1 GiB available on the system volume").arg(QStorageInfo::root().bytesAvailable()>>30);
-    const QString sb="Firmware status: "+secureBoot+"  ·  View machine owner key status";
-    const QString channel="sysVoid OS  ·  "+branch+"  ·  View builds and installation notes";
-    const QString kvm=QFile::exists("/dev/kvm")?"KVM device present":"KVM unavailable. Check firmware virtualization support.";
+inline QList<Page> settingsPages(QString branch) {
+    const QString channel="sysVoid OS  ·  "+branch+"  ·  Release notes";
     return {
         {"Home", "home", {
-            {"About", system, "@About", "pref-about"},
-            {"Network and internet", "Wi-Fi, Ethernet and connection settings", "@Network and internet", "pref-net-home"},
-            {"Personalization", "Change the look of your desktop", "@Personalization", "pref-style-home"},
-            {"Storage", disk, "@Storage", "pref-storage"},
-            {"Bluetooth", "Pair and manage wireless devices", "@Bluetooth", "pref-bluetooth"},
-            {"Windows Mode", "Create or open a virtual machine with your Windows ISO and license", "@Windows Mode", "pref-vm"},
-            {"Power and battery", "Power profiles, cooling, screen timeout and sleep", "@Power and battery", "pref-power"},
-            {"Secure Boot", sb, "@Secure Boot", "pref-secure"},
-            {"Software updates", "Review available Debian and Flatpak updates", "/usr/local/bin/plasma-discover --mode update", "pref-upgrade"}
-        }, ""},
-        {"System", "computer", {
-            {"Display", "Resolution, scaling, graphics and night light", "@Display", "pref-display"},
-            {"Sound", "Input, output and volume", "@Sound", "pref-sound"},
-            {"Notifications", "App alerts and Do Not Disturb", "@Notifications", "pref-bell"},
-            {"Power and battery", "Power profiles, cooling, screen timeout and sleep", "@Power and battery", "pref-power"},
-            {"Performance", "Performance profiles and resource use", "@Performance", "pref-speed"},
-            {"Storage", disk, "@Storage", "pref-storage"},
-            {"Hardware Center", "Processor, graphics, memory, motherboard, drives, temperatures and hardware report", "@Hardware Center", "pref-chip"},
-            {"Devices", "Browse USB and PCI devices and system information", "@Devices", "pref-ports"},
-            {"Multitasking", "Windows, desktops and effects", "@Multitasking", "pref-multi"},
-            {"Backup and Rewind", "Schedule file backups and browse earlier versions", "@Backup and Rewind", "pref-rewind"},
-            {"Recovery", "Sign-in session and file recovery options", "@Recovery", "pref-recovery"},
-            {"History", "View recent system warnings from this boot", "@History", "pref-log"},
-            {"About", system, "@About", "pref-about"}
-        }, ""},
-        {"Bluetooth and devices", "pref-devices", {
-            {"Bluetooth", "Pair and manage wireless devices", "@Bluetooth", "pref-bluetooth"},
-            {"Mouse", "Pointer speed and buttons", "@Mouse", "pref-mouse"},
-            {"Touchpad", "Gestures, tapping and scrolling", "@Touchpad", "pref-touchpad"},
-            {"Touchscreen", "Map touch input to a display", "kcm_touchscreen", "pref-touch"},
-            {"Pen and tablet", "Stylus buttons and drawing area", "@Pen and tablet", "pref-pen"},
-            {"Keyboard", "Shortcuts and input options", "@Keyboard", "pref-keyboard"},
-            {"Printers and scanners", "Print queues, scanners and printer setup", "@Printers and scanners", "pref-print"},
-            {"Game controllers", "View connected controllers and test input", "kcm_gamecontroller", "pref-controller"},
-            {"AutoPlay", "Mount removable storage automatically", "@AutoPlay", "pref-usb"},
-            {"Thunderbolt", "Review connected devices and authorize access", "kcm_bolt", "pref-bolt"}
-        }, ""},
-        {"Network and internet", "pref-network", {
-            {"Wi-Fi", "Wireless networks and saved passwords", "@Wi-Fi", "pref-wifi"},
-            {"Ethernet", "Wired connection profiles", "@Ethernet", "pref-ether"},
-            {"Adapter and link speed", "Inspect network interfaces and link information", "kcmshell6 kcm_network", "pref-adapter"},
-            {"Flight mode", "Wi-Fi and mobile network radios", "flight", "pref-flight"},
-            {"Advanced network settings", "All connections, VPN, proxy and remote access", "@Advanced network settings", "pref-advanced"}
-        }, ""},
-        {"Personalization", "pref-personal", {
-            {"Automatic theme", "Sunrise at 5 AM, day at 7 AM, sunset at 5 PM and night at 7 PM", "automatic", "pref-auto"},
-            {"Desktop icons", "Show My Computer, Home and Recycle Bin", "@Desktop icons", "pref-desk"},
-            {"Widgets", "Add widgets to your desktop", "widgets", "pref-widgets"},
-            {"Taskbar", "Customize the panel and pinned apps", "@Taskbar", "pref-panel"},
-            {"Top bar", "Add a panel along the top edge", "@Top bar", "pref-top"},
-            {"Themes", "Desktop appearance", "@Themes", "pref-themes"},
-            {"Background", "Choose a lake scene or follow the time of day", "@Background", "photos"},
-            {"Colors", "Light, dark and accent colors", "@Colors", "pref-colors"},
-            {"Lock screen", "Wallpaper and sign-in protection", "@Lock screen", "pref-screen"},
-            {"Screen saver", "Northern Watch · Preview the 30-second loop or adjust timing", "@Screen saver", "pref-sleep"},
-            {"Fonts", "Size and rendering", "@Fonts", "pref-fonts"},
-            {"Night light", "Warm display colors after dark", "@Night light", "pref-night"}
-        }, ""},
-        {"Apps", "pref-apps", {
-            {"Installed apps", "Browse or remove Debian packages and Flatpaks", "@Installed apps", "report"},
-            {"Default apps", "Browser, email, file manager and file types", "@Default apps", "pref-defaults"},
-            {"Startup", "Choose what starts at sign-in", "@Startup", "pref-startup"},
-            {"Old app compatibility", "Legacy X11 apps running under Wayland", "kcm_kwinxwayland", "pref-legacy"},
-            {"Software Store", "Search Debian and Flathub for apps", "/usr/local/bin/plasma-discover", "store"},
-            {"AppImages", "Add portable apps to Start or remove them", "sysvoid-appimage", "archive"}
-        }, ""},
-        {"Windows apps", "pref-windows", {
-            {"Windows Mode", "Create or open a virtual machine with your Windows ISO and license", "@Windows Mode", "pref-vm"},
-            {"Virtualization", kvm, "@Windows Mode", "info"}
-        }, ""},
-        {"Accounts", "pref-accounts", {
-            {"Your info", "Profile photo and account name", "@Your info", "pref-profile"},
-            {"Sign-in options", "Change your account password", "@Sign-in options", "pref-signin"},
-            {"Other users", "Add or manage local accounts", "@Other users", "pref-users"},
-            {"Session", "Restore applications after sign-in", "kcm_smserver", "taskview"}
-        }, ""},
-        {"Time and language", "pref-time", {
-            {"Date and time", "Clock, time zone and synchronization", "@Date and time", "calendar"},
-            {"Language and region", "Display language and formats", "@Language and region", "pref-region"},
-            {"Typing", "Spelling and dictionaries", "@Typing", "pref-spell"},
-            {"Typing methods", "Set up a virtual input method", "kcm_virtualkeyboard", "pref-type"},
-            {"Keyboard layouts", "Input languages and layout switching", "kcm_keyboard", "pref-layouts"}
-        }, ""},
+        }, "", {"Home"}, ""},
         {"Gaming", "games", {
-            {"Gaming Center", "Game library, performance, Steam setup and Proton", "@Gaming Center", "pref-trophy"},
-            {"Steam and games", "Steam, GameBoost, GameMode and performance overlay", "@Steam and games", "pref-steam"},
-            {"Graphics driver", gpu, "@Graphics driver", "pref-driver"},
-            {"Game controllers", "View connected controllers and test input", "kcm_gamecontroller", "pref-controller"},
-            {"Power and battery", "Power profiles, cooling, screen timeout and sleep", "@Power and battery", "pref-power"},
-            {"Anti-cheat", "Check support before installing a game", "@Anti-cheat", "pref-anti"}
-        }, ""},
+            {"Compatibility", "Anti-cheat readiness, TPM and IOMMU status. Check readiness before installing a game.", "@Compatibility", "pref-anti"},
+        }, "", {"Gaming", "Gaming Center", "Steam and games"}, "GameBoost launch options recovery restore FPS stats overlay MangoHud 32-bit Steam Gaming Setup GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat game library gaming center graphics profiles"},
+        {"System", "computer", {
+            {"Display", "Refresh rate, scaling, multiple monitors and Night Light", "@Display", "pref-display"},
+            {"Graphics drivers", "GPU, driver updates and rollback", "@Graphics drivers", "pref-driver"},
+            {"Sound", "Speakers, headphones, microphone and audio effects", "@Sound", "pref-sound"},
+            {"Power & performance", "Power profiles, battery, cooling, sleep, benchmark and Task Manager", "@Power & performance", "pref-power"},
+            {"Storage", "Drive health, cleanup, shader cache and SSD maintenance", "@Storage", "pref-storage"},
+            {"Notifications", "Per-app alerts, sounds, badges, Do Not Disturb and quiet hours.", "@Notifications", "pref-bell"},
+            {"Date, time & region", "Clock, time zone, language and regional formats", "@Date, time & region", "pref-time"},
+            {"About this PC", "System information, hardware report, sensors and warnings", "@About this PC", "pref-about"},
+        }, "", {}, ""},
+        {"Devices", "pref-devices", {
+            {"Bluetooth", "Pair, remove and manage wireless devices.", "@Bluetooth", "pref-bluetooth"},
+            {"Mouse & touchpad", "Pointer speed, clicks, scrolling, gestures and supported mouse profiles in Piper.", "@Mouse & touchpad", "pref-mouse"},
+            {"Keyboard & typing", "Languages, shortcuts, spelling and on-screen keyboard", "@Keyboard & typing", "pref-keyboard"},
+            {"Touch & pen", "Touchscreen mapping, screen gestures, tablet area, stylus buttons and calibration.", "@Touch & pen", "pref-pen"},
+            {"Controllers & lighting", "Game controllers, wheel input tests and OpenRGB.", "@Controllers & lighting", "pref-trophy"},
+            {"Printers & scanners", "Printer setup, queues and document scanning.", "@Printers & scanners", "pref-print"},
+            {"USB & external devices", "AutoPlay, removable storage and Thunderbolt authorization.", "@USB & external devices", "pref-usb"},
+        }, "", {}, ""},
+        {"Network", "pref-network", {
+            {"Connections", "Wi-Fi, Ethernet, flight mode and adapter status", "@Connections", "pref-wifi"},
+            {"Advanced connections", "VPN, IP, DNS, routing and proxy", "@Advanced connections", "pref-advanced"},
+            {"SSH & SFTP", "Guided setup, trusted networks, access, file transfers and service status.", "@SSH & SFTP", "pref-ssh"},
+        }, "", {}, ""},
+        {"Personalization", "pref-personal", {
+            {"Appearance", "Automatic theme, schedule, colors, fonts and icons", "@Appearance", "pref-themes"},
+            {"Wallpaper", "Lake scenes, custom pictures and slideshows", "@Wallpaper", "photos"},
+            {"Desktop & panels", "Desktop icons, widgets, taskbar and top bar", "@Desktop & panels", "pref-desk"},
+            {"Windows & multitasking", "Window behavior, desktops, effects and rules", "@Windows & multitasking", "pref-multi"},
+            {"Lock screen & screen saver", "Login weather, pictures and Northern Watch motion", "@Lock screen & screen saver", "pref-screen"},
+        }, "", {}, ""},
+        {"Apps", "pref-apps", {
+            {"Installed apps", "Manage apps, Software Store and AppImages", "@Installed apps", "report"},
+            {"Default apps", "Default programs and file associations.", "@Default apps", "pref-defaults"},
+            {"Startup apps", "Applications and scripts that start at sign-in.", "@Startup apps", "pref-startup"},
+            {"Windows Mode", "Windows virtual machines and KVM status", "@Windows Mode", "pref-vm"},
+            {"Legacy Linux apps", "X11 compatibility on Wayland", "@Legacy Linux apps", "pref-windows"},
+        }, "", {}, ""},
+        {"Accounts & security", "pref-accounts", {
+            {"Users & profile", "Profile photo, account details, other users and account management.", "@Users & profile", "pref-profile"},
+            {"Sign-in & locking", "Password, automatic locking and session restore", "@Sign-in & locking", "pref-signin"},
+            {"Device security", "Secure Boot, driver keys and firmware", "@Device security", "pref-protect"},
+            {"Firewall", "Incoming and outgoing rules. Link to SSH & SFTP for remote access setup.", "@Firewall", "pref-wall"},
+            {"App permissions", "Application access to files, devices and other resources.", "@App permissions", "pref-perm"},
+            {"Search & history", "Indexing, activity history and recent files", "@Search & history", "pref-search"},
+        }, "", {}, ""},
         {"Accessibility", "pref-accessibility", {
-            {"Text size", "Change font sizes", "kcm_fonts", "pref-text"},
-            {"Pointer", "Cursor size and theme", "kcm_cursortheme", "pref-pointer"},
-            {"Screen reader", "Review screen reader settings", "kcm_access", "pref-assist"},
-            {"High contrast", "Choose a high contrast color scheme", "kcm_colors", "pref-contrast"},
-            {"Visual cues", "Visual bell and accessibility alerts", "kcm_access", "pref-eye"},
-            {"Voice", "Microphone and audio devices", "kcm_pulseaudio", "pref-mic"},
-            {"On-screen keyboard", "Input method and keyboard languages", "@On-screen keyboard", "pref-osk"},
-            {"Slow and bounce keys", "Keyboard filters and modifier keys", "kcm_access", "pref-slow"},
-            {"Keyboard shortcuts", "Customize keyboard commands", "kcm_keys", "pref-shortcuts"},
-            {"Window rules and effects", "Magnification, animations and desktop effects", "kcm_kwin_effects", "pref-effects"}
-        }, ""},
-        {"Privacy and security", "pref-privacy", {
-            {"Advanced protection", "Secure Boot and firmware security", "@Advanced protection", "pref-protect"},
-            {"Screen lock", "Automatic locking and password protection", "@Screen lock", "pref-lock"},
-            {"App permissions", "Camera, microphone, location, files and internet for Flatpak apps", "@App permissions", "pref-perm"},
-            {"Firewall", "Network rules and remote sign-in", "@Firewall", "pref-wall"},
-            {"SSH and SFTP", "Set up remote access, trusted networks and file transfers", "@SSH and SFTP", "pref-ssh"},
-            {"Searching files", "Choose indexed folders", "@Searching files", "pref-search"},
-            {"Activity history", "Manage file and application history", "kcm_recentFiles", "pref-history"}
-        }, ""},
-        {"Updates", "updates", {
-            {"Software updates", "Review available Debian and Flatpak updates", "/usr/local/bin/plasma-discover --mode update", "pref-upgrade"},
-            {"Automatic updates", "Let the store install app and system updates in the background", "auto-updates", "backup"},
-            {"Update history", "Recent package changes", "@Update history", "pref-changes"},
-            {"What's new", channel, "repo", "pref-release"}
-        }, ""},
-        {"Gaming Center", "", {
-            {"Performance", "Performance profiles and resource use", "@Performance", "pref-speed"},
-            {"Steam and games", "Steam, GameBoost, GameMode and performance overlay", "@Steam and games", "pref-steam"}
-        }, "Gaming"},
-        {"Steam and games", "", {
-            {"Gaming Center", "Game library, performance, Steam setup and Proton", "@Gaming Center", "pref-trophy"}
-        }, "Gaming"},
+            {"Vision", "Screen reader, pointer, text size and contrast", "@Vision", "pref-text"},
+            {"Hearing", "Visual alerts and accessibility sounds", "@Hearing", "pref-eye"},
+            {"Typing & movement", "Sticky, slow and bounce keys, shortcuts and motion", "@Typing & movement", "pref-osk"},
+        }, "", {}, ""},
+        {"Updates & recovery", "updates", {
+            {"Software updates", "Check for updates, automate installation and view history", "@Software updates", "pref-upgrade"},
+            {"Backup & restore", "Backup schedules and previous file versions", "@Backup & restore", "pref-rewind"},
+            {"Recovery", "Boot information, file and session recovery", "@Recovery", "pref-recovery"},
+        }, "", {}, ""},
+        {"Compatibility", "", {
+        }, "Gaming", {"Anti-cheat"}, ""},
         {"Display", "", {
             {"Advanced display", "Resolution, scaling and refresh rate", "kcm_kscreen", "pref-resolution"},
-            {"Graphics driver", gpu, "@Graphics driver", "pref-driver"},
-            {"Night light", "Warm display colors after dark", "@Night light", "pref-night"}
-        }, "System"},
-        {"Notifications", "", {
-            {"Notifications from apps", "Alerts, sounds and Do Not Disturb", "kcm_notifications", "pref-alert"}
-        }, "System"},
-        {"Power and battery", "", {
-            {"Performance and cooling", "Power profiles and hardware monitoring", "@Performance and cooling", "pref-fan"},
-            {"More power settings", "Screen dimming, sleep, lid and power button", "kcm_powerdevilprofilesconfig", "pref-battery"}
-        }, "System"},
-        {"Performance", "", {
-            {"Performance and cooling", "Power profiles and hardware monitoring", "@Performance and cooling", "pref-fan"},
-            {"Task Manager", "Processes and resource use", "sysvoid-tasks", "monitor"},
-            {"GameBoost", "Open gaming profiles and launch options", "@Gaming", "pref-boost"}
-        }, "System"},
+        }, "System", {"Display", "Night light"}, ""},
+        {"Graphics drivers", "", {
+        }, "System", {"Graphics driver"}, ""},
+        {"Sound", "", {
+        }, "System", {"Sound"}, "Voice Audio routing equalizer"},
+        {"Power & performance", "", {
+            {"More power settings", "Screen dimming, sleep, lid and power button", "kcm_powerdevilprofilesconfig", "pref-battery"},
+        }, "System", {"Power and battery"}, "performance and cooling preloading launch cache zram compressed memory fans"},
         {"Storage", "", {
             {"Drive health and maintenance", "SMART information for supported disks", "kcmshell6 kcm_disks", "pref-health"},
-            {"Free up space", "Find large files with Filelight", "@Free up space", "pref-space"},
-            {"Browse storage", "Open the system volume", "sysvoid-files /", "files"}
-        }, "System"},
-        {"Hardware Center", "", {
-            {"Devices", "Browse USB and PCI devices and system information", "@Devices", "pref-ports"},
-            {"Graphics and devices", gpu, "@Graphics driver", "pref-gpu"}
-        }, "System"},
-        {"Devices", "", {
+            {"Browse storage", "Open the system volume", "sysvoid-files /", "files"},
+        }, "System", {"Storage", "Free up space"}, "TRIM Mesa"},
+        {"Notifications", "", {
+            {"Notifications from apps", "Alerts, sounds and Do Not Disturb", "kcm_notifications", "pref-alert"},
+        }, "System", {"Notifications"}, ""},
+        {"Date, time & region", "", {
+            {"More format options", "Language, money, measurements and dates", "kcm_regionandlang", "pref-format"},
+        }, "System", {"Date and time", "Language and region"}, "Time and language currency money timezone"},
+        {"About this PC", "", {
             {"System information", "Open KDE Info Center", "kinfocenter", "pref-deviceinfo"},
             {"USB devices", "Connected controllers and peripherals", "kcmshell6 kcm_usb", "pref-usb-list"},
             {"PCI devices", "Internal cards and adapters", "kcmshell6 kcm_pci", "pref-pci"},
-            {"Graphics and devices", gpu, "@Graphics driver", "pref-gpu"}
-        }, "System"},
-        {"Multitasking", "", {
+            {"All settings", "Open KDE System Settings", "systemsettings", "settings"},
+        }, "System", {"About", "Hardware Center", "History"}, ""},
+        {"Bluetooth", "", {
+        }, "Devices", {"Bluetooth"}, ""},
+        {"Mouse & touchpad", "", {
+            {"Touchpad settings", "Tapping, sensitivity and scrolling", "kcm_touchpad", "pref-pad"},
+        }, "Devices", {"Mouse", "Touchpad"}, ""},
+        {"Keyboard & typing", "", {
+            {"Keyboard shortcuts", "Customize keyboard commands", "kcm_keys", "pref-shortcuts"},
+            {"Keyboard layouts", "Input languages and layout switching", "kcm_keyboard", "pref-layouts"},
+            {"Virtual keyboard", "Select an on-screen input method", "kcm_virtualkeyboard", "pref-virtual"},
+        }, "Devices", {"Keyboard", "Typing", "On-screen keyboard"}, ""},
+        {"Touch & pen", "", {
+            {"Touchscreen", "Map touch input to a display", "kcm_touchscreen", "pref-touch"},
+            {"Gestures", "Configure touchscreen edge gestures", "kcm_kwintouchscreen", "pref-gestures"},
+            {"Pen buttons and calibration","Stylus actions","kcm_tablet","pref-calibrate"},
+        }, "Devices", {"Pen and tablet"}, ""},
+        {"Controllers & lighting", "", {
+            {"Game controllers", "View connected controllers and test input", "kcm_gamecontroller", "pref-controller"},
+        }, "Devices", {}, ""},
+        {"Printers & scanners", "", {
+            {"More printer settings", "Add printers and manage print queues", "kcm_printer_manager", "pref-queue"},
+            {"Scan documents", "Open Skanpage", "skanpage", "pref-scan"},
+        }, "Devices", {"Printers and scanners"}, ""},
+        {"USB & external devices", "", {
+            {"Thunderbolt", "Review connected devices and authorize access", "kcm_bolt", "pref-bolt"},
+        }, "Devices", {"AutoPlay"}, ""},
+        {"Connections", "", {
+            {"Adapter and link speed", "Inspect network interfaces and link information", "kcmshell6 kcm_network", "pref-adapter"},
+            {"Flight mode", "Wi-Fi and mobile network radios", "flight", "pref-flight"},
+        }, "Network", {"Wi-Fi", "Ethernet"}, ""},
+        {"Advanced connections", "", {
+            {"All connection settings", "Wi-Fi, Ethernet and VPN", "kcm_networkmanagement", "pref-connections"},
+            {"Proxy", "Configure network proxy", "kcm_proxy", "pref-proxy"},
+        }, "Network", {"Advanced network settings"}, ""},
+        {"SSH & SFTP", "", {
+        }, "Network", {"SSH and SFTP"}, "remote access wizard"},
+        {"Appearance", "", {
+        }, "Personalization", {"Themes", "Colors", "Fonts"}, "Text size high contrast"},
+        {"Wallpaper", "", {
+        }, "Personalization", {"Background"}, ""},
+        {"Desktop & panels", "", {
+        }, "Personalization", {"Desktop icons", "Taskbar", "Top bar"}, ""},
+        {"Windows & multitasking", "", {
             {"Windows", "Focus and window behavior", "kcm_kwinoptions", "pref-focus"},
             {"Arrange windows", "Screen edges and snapping", "kcm_kwinscreenedges", "pref-arrange"},
             {"Desktops", "Manage virtual desktops", "kcm_kwin_virtualdesktops", "pref-desktops"},
             {"Window rules", "Set behavior for individual windows", "kcm_kwinrules", "pref-rules"},
-            {"Window rules and effects", "Magnification, animations and desktop effects", "kcm_kwin_effects", "pref-effects"}
-        }, "System"},
-        {"Backup and Rewind", "", {
-            {"Backup plans", "Choose folders, destinations and schedules", "kcm_kup", "pref-plans"},
-            {"Restore files", "Browse versions from a Kup backup", "kup-filedigger", "pref-restore"}
-        }, "System"},
-        {"Recovery", "", {
-            {"Restore files", "Browse versions from a Kup backup", "kup-filedigger", "pref-restore"},
-            {"Session", "Restore applications after sign-in", "kcm_smserver", "taskview"},
-            {"Startup disk", "View UEFI boot order and available boot entries", "boot", "pref-boot"}
-        }, "System"},
-        {"About", "", {
-            {"Hardware Center", "Processor, graphics, memory, motherboard, drives, temperatures and hardware report", "@Hardware Center", "pref-chip"},
-            {"System information", "Open KDE Info Center", "kinfocenter", "pref-deviceinfo"},
-            {"Secure Boot", sb, "@Secure Boot", "pref-secure"},
-            {"All settings", "Open KDE System Settings", "systemsettings", "settings"}
-        }, "System"},
-        {"Touchpad", "", {
-            {"Touchpad settings", "Tapping, sensitivity and scrolling", "kcm_touchpad", "pref-pad"},
-            {"Gestures", "Configure touchscreen edge gestures", "kcm_kwintouchscreen", "pref-gestures"}
-        }, "Bluetooth and devices"},
-        {"Keyboard", "", {
-            {"Keyboard shortcuts", "Customize keyboard commands", "kcm_keys", "pref-shortcuts"},
-            {"More keyboard options", "Repeat rate and layout", "kcm_keyboard", "pref-repeat"}
-        }, "Bluetooth and devices"},
-        {"Printers and scanners", "", {
-            {"More printer settings", "Add printers and manage print queues", "kcm_printer_manager", "pref-queue"},
-            {"Scan documents", "Open Skanpage", "skanpage", "pref-scan"}
-        }, "Bluetooth and devices"},
-        {"Pen and tablet", "", {{"Pen buttons and calibration","Customize stylus actions","kcm_tablet","pref-calibrate"}}, "Bluetooth and devices"},
-        {"Advanced network settings", "", {
-            {"All connection settings", "Wi-Fi, Ethernet and VPN", "kcm_networkmanagement", "pref-connections"},
-            {"Proxy", "Configure network proxy", "kcm_proxy", "pref-proxy"},
-            {"SSH and SFTP", "Set up remote access, trusted networks and file transfers", "@SSH and SFTP", "pref-ssh"}
-        }, "Network and internet"},
+            {"Window rules and effects", "Magnification, animations and desktop effects", "kcm_kwin_effects", "pref-effects"},
+        }, "Personalization", {"Multitasking"}, ""},
+        {"Lock screen & screen saver", "", {
+        }, "Personalization", {"Lock screen", "Screen saver"}, "reduced motion battery"},
+        {"Installed apps", "", {
+            {"Software Store", "Search Debian and Flathub for apps", "/usr/local/bin/plasma-discover", "store"},
+            {"AppImages", "Add portable apps to Start or remove them", "sysvoid-appimage", "archive"},
+        }, "Apps", {"Installed apps"}, ""},
         {"Default apps", "", {
             {"Choose default applications", "Browser, email and file manager", "kcm_componentchooser", "pref-choose"},
-            {"Choose defaults by file type", "Manage file associations", "kcm_filetypes", "pref-types"}
-        }, "Apps"},
-        {"Language and region", "", {
-            {"More format options", "Language, money, measurements and dates", "kcm_regionandlang", "pref-format"}
-        }, "Time and language"},
-        {"On-screen keyboard", "", {
-            {"Virtual keyboard", "Select an on-screen input method", "kcm_virtualkeyboard", "pref-virtual"},
-            {"Keyboard languages", "Choose input layouts", "kcm_keyboard", "pref-langs"}
-        }, "Accessibility"},
-        {"Advanced protection", "", {
-            {"Secure Boot", sb, "@Secure Boot", "pref-secure"},
-            {"Firmware security", "Inspect hardware security features", "kcmshell6 kcm_firmware_security", "pref-firmware"}
-        }, "Privacy and security"},
-        {"App permissions", "", {
-            {"Everything an app can reach", "Manage individual Flatpak permissions", "kcm_app-permissions", "pref-reach"}
-        }, "Privacy and security"},
+            {"Choose defaults by file type", "Manage file associations", "kcm_filetypes", "pref-types"},
+        }, "Apps", {"Default apps"}, ""},
+        {"Startup apps", "", {
+        }, "Apps", {"Startup"}, ""},
+        {"Windows Mode", "", {
+        }, "Apps", {"Windows Mode"}, "Windows apps Virtualization"},
+        {"Legacy Linux apps", "", {
+            {"Old app compatibility", "Legacy X11 apps running under Wayland", "kcm_kwinxwayland", "pref-legacy"},
+        }, "Apps", {}, ""},
+        {"Users & profile", "", {
+        }, "Accounts & security", {"Your info", "Other users"}, ""},
+        {"Sign-in & locking", "", {
+            {"Session", "Restore applications after sign-in", "kcm_smserver", "taskview"},
+        }, "Accounts & security", {"Sign-in options", "Screen lock"}, "session"},
+        {"Device security", "", {
+            {"Firmware security", "Inspect hardware security features", "kcmshell6 kcm_firmware_security", "pref-firmware"},
+        }, "Accounts & security", {"Secure Boot"}, "Advanced protection MOK enrollment firmware"},
         {"Firewall", "", {
             {"Firewall rules", "Review incoming and outgoing connections", "kcm_firewall", "pref-fire"},
-            {"SSH and SFTP", "Set up remote access, trusted networks and file transfers", "@SSH and SFTP", "pref-ssh"}
-        }, "Privacy and security"},
-        {"Screen lock", "", {}, "Privacy and security"},
-        {"Lock screen", "", {}, "Personalization"},
-        {"Bluetooth", "", {}, "Bluetooth and devices"},
-        {"Typing", "", {}, "Time and language"},
-        {"Date and time", "", {}, "Time and language"},
-        {"Colors", "", {}, "Personalization"},
-        {"Startup", "", {}, "Apps"},
-        {"Night light", "", {}, "Display"},
-        {"AutoPlay", "", {}, "Bluetooth and devices"},
-        {"Themes", "", {}, "Personalization"},
-        {"Fonts", "", {}, "Personalization"},
-        {"Searching files", "", {}, "Privacy and security"},
-        {"Sound", "", {}, "System"},
-        {"Mouse", "", {}, "Bluetooth and devices"},
-        {"Wi-Fi", "", {}, "Network and internet"},
-        {"Ethernet", "", {}, "Network and internet"},
-        {"Graphics driver", "", {}, "Display"},
-        {"Performance and cooling", "", {}, "Performance"},
-        {"History", "", {}, "System"},
-        {"Update history", "", {}, "Updates"},
-        {"Anti-cheat", "", {}, "Gaming"},
-        {"Background", "", {}, "Personalization"},
-        {"Screen saver", "", {}, "Personalization"},
-        {"Taskbar", "", {}, "Personalization"},
-        {"Top bar", "", {}, "Personalization"},
-        {"Desktop icons", "", {}, "Personalization"},
-        {"SSH and SFTP", "", {}, "Advanced network settings"},
-        {"Secure Boot", "", {}, "Advanced protection"},
-        {"Your info", "", {}, "Accounts"},
-        {"Sign-in options", "", {}, "Accounts"},
-        {"Other users", "", {}, "Accounts"},
-        {"Windows Mode", "", {}, "Windows apps"},
-        {"Installed apps", "", {}, "Apps"},
-        {"Free up space", "", {}, "Storage"}
+        }, "Accounts & security", {"Firewall"}, ""},
+        {"App permissions", "", {
+            {"Everything an app can reach", "Manage individual Flatpak permissions", "kcm_app-permissions", "pref-reach"},
+        }, "Accounts & security", {"App permissions"}, ""},
+        {"Search & history", "", {
+            {"Activity history", "Manage file and application history", "kcm_recentFiles", "pref-history"},
+        }, "Accounts & security", {"Searching files"}, "quiet background indexing privacy"},
+        {"Vision", "", {
+            {"Screen reader", "Review screen reader settings", "kcm_access", "pref-assist"},
+            {"Pointer", "Cursor size and theme", "kcm_cursortheme", "pref-pointer"},
+        }, "Accessibility", {}, "high contrast"},
+        {"Hearing", "", {
+        }, "Accessibility", {}, ""},
+        {"Typing & movement", "", {
+        }, "Accessibility", {}, ""},
+        {"Software updates", "", {
+            {"Automatic updates", "Let the store install app and system updates in the background", "auto-updates", "backup"},
+            {"What's new", channel, "repo", "pref-release"},
+        }, "Updates & recovery", {"Updates", "Update history"}, ""},
+        {"Backup & restore", "", {
+            {"Backup plans", "Choose folders, destinations and schedules", "kcm_kup", "pref-plans"},
+            {"Restore files", "Browse versions from a Kup backup", "kup-filedigger", "pref-restore"},
+        }, "Updates & recovery", {"Backup and Rewind"}, ""},
+        {"Recovery", "", {
+            {"Startup disk", "View UEFI boot order and available boot entries", "boot", "pref-boot"},
+        }, "Updates & recovery", {"Recovery"}, ""},
     };
 }

@@ -98,23 +98,8 @@ inline void restore(QWidget *parent) {
     });
     check->start("/usr/bin/pkexec",{"/usr/local/sbin/sysvoid-restore-graphics","--check"});
 }
-inline QWidget *panel(int selected=0) {
-    auto w=new QWidget;
-    auto frame=new QVBoxLayout(w);
-    frame->setContentsMargins(20,18,20,20);
-    auto tabs=new QTabWidget;
-    frame->addWidget(tabs);
-    auto page=[&](QString title){
-        auto pane=new QWidget;
-        pane->setObjectName("base");
-        pane->setAttribute(Qt::WA_StyledBackground);
-        auto v=new QVBoxLayout(pane);
-        v->setContentsMargins(16,16,16,16);
-        v->setSpacing(12);
-        tabs->addTab(pane,title);
-        return v;
-    };
-    auto gpu=page("Graphics");
+inline void graphics(QVBoxLayout *gpu) {
+    auto w=gpu->parentWidget();
     auto cards=sysvoid::adapters();
     QStringList names;
     for (const auto &card:cards) {
@@ -126,11 +111,10 @@ inline QWidget *panel(int selected=0) {
     auto heading=note(names.join("\n"));
     heading->setObjectName("card");
     gpu->addWidget(heading);
-    enrollment::controls(gpu,w);
     auto stats=note("");
     gpu->addWidget(stats);
     auto readStats=[=]{
-        if (tabs->currentIndex()!=0) return;
+        if (!stats->isVisible()) return;
         QStringList info;
         for (const auto &card:cards) {
             auto d="/sys/bus/pci/devices/"+card.slot+"/";
@@ -151,7 +135,7 @@ inline QWidget *panel(int selected=0) {
         auto n=new QProcess(stats);
         auto line=note("");gpu->addWidget(line);
         QObject::connect(timer,&QTimer::timeout,n,[=]{
-            if (tabs->currentIndex()==0 && n->state()==QProcess::NotRunning)
+            if (stats->isVisible() && n->state()==QProcess::NotRunning)
                 n->start("/usr/bin/nvidia-smi",{"--query-gpu=name,utilization.gpu,temperature.gpu,memory.used","--format=csv,noheader"});
         });
         QObject::connect(n,&QProcess::finished,line,[=]{line->setText(QString::fromUtf8(n->readAllStandardOutput()).trimmed());});
@@ -159,27 +143,22 @@ inline QWidget *panel(int selected=0) {
     auto back=new QPushButton("Check rollback");
     QObject::connect(back,&QPushButton::clicked,w,[w]{restore(w);});
     row(gpu,{action("Driver updates","/usr/local/bin/plasma-discover",{"--mode","update"}),back,action("System Monitor","plasma-systemmonitor")});
-    auto discrete=toggle("useDiscrete","Prefer the discrete GPU for GameBoost launches on AC power",false);
-    discrete->setEnabled(cards.size()>1);gpu->addWidget(discrete);
     gpu->addWidget(note("DLSS requires a supported RTX GPU and game. FSR and XeSS depend on the title and renderer. Select upscaling in the game’s video settings."));
-    gpu->addStretch();
-    auto screen=page("Displays");
+}
+inline void refresh(QVBoxLayout *screen) {
     for (auto s:QGuiApplication::screens()) {
         auto line=note(QString("%1    %2 × %3    %4 Hz").arg(s->name()).arg(s->size().width()).arg(s->size().height()).arg(s->refreshRate(),0,'f',2));
         line->setObjectName("card");screen->addWidget(line);
     }
     screen->addWidget(note("Choose each display’s refresh rate, HDR, scaling and adaptive sync in Display settings. VRR and G-SYNC availability depends on the monitor, cable and driver."));
-    row(screen,{action("Display settings","systemsettings",{"kcm_kscreen"}),action("Try highest refresh","sysvoid-refresh")});
+    row(screen,{action("Try highest refresh","sysvoid-refresh")});
     screen->addWidget(toggle("fastDisplay","Try the highest advertised rate at sign-in",false));
     screen->addWidget(note("Keeps the same resolution. A new rate needs confirmation within 15 seconds. Leave off to keep your custom rates."));
-    screen->addStretch();
-    auto gear=page("Devices");
-    gear->addWidget(note("Connect Xbox, PlayStation and Switch controllers using USB or Bluetooth. Test sticks, buttons and racing wheel axes after pairing."));
-    row(gear,{action("Controllers","systemsettings",{"kcm_gamecontroller"}),action("Bluetooth","systemsettings",{"kcm_bluetooth"}),action("Wheel test","konsole",{"-e","/usr/libexec/sysvoid-wheel"})});
-    gear->addWidget(note("Use Piper for supported mice and OpenRGB for compatible lighting. Devices are configured only when you open the tools."));
-    row(gear,{action("Mouse","piper"),action("RGB lighting","openrgb"),action("Keyboard","systemsettings",{"kcm_keyboard"})});
-    gear->addWidget(note("Use your vendor’s firmware controls for fan curves. The sensor view reads temperatures and fan speeds without writing controller settings."));
-    row(gear,{action("Cooling sensors","konsole",{"-e","/usr/libexec/sysvoid-sensors"}),action("Power and battery","systemsettings",{"kcm_powerdevilprofilesconfig"})});
+}
+
+inline void cooling(QVBoxLayout *gear) {
+    auto w=gear->parentWidget();
+    row(gear,{action("Cooling sensors","konsole",{"-e","/usr/libexec/sysvoid-sensors"})});
     auto thermal=sysvoid::read("/sys/firmware/acpi/platform_profile_choices").simplified().split(' ',Qt::SkipEmptyParts);
     if (!thermal.isEmpty()) {
         auto form=new QHBoxLayout;
@@ -203,20 +182,5 @@ inline QWidget *panel(int selected=0) {
         });
         gear->addLayout(form);
     }
-    gear->addStretch();
-    auto audio=page("Audio");
-    audio->addWidget(note("Pair a headset over Bluetooth or connect a USB receiver. Choose the playback device, microphone and supported surround profile."));
-    row(audio,{action("Sound settings","systemsettings",{"kcm_pulseaudio"}),action("Audio routing","pavucontrol")});
-    audio->addWidget(note("Open EasyEffects to add an output equalizer or input noise reduction. Enable effects only when needed to minimize latency."));
-    row(audio,{action("Equalizer and noise reduction","easyeffects"),action("Pair headset","systemsettings",{"kcm_bluetooth"})});
-    audio->addStretch();
-    auto system=page("Performance");
-    auto mem=sysvoid::read("/proc/swaps").section('\n',1);
-    system->addWidget(note("Compressed memory\n"+(mem.isEmpty()?QString("No swap device active"):mem)));
-    system->addWidget(note("The Mesa shader cache is bounded and reused between launches. Clearing it can cause temporary shader stutter. Weekly TRIM runs on supported SSDs."));
-    row(system,{action("Run local benchmark","konsole",{"-e","/usr/bin/sysvoid-benchmark"}),action("Task Manager","sysvoid-tasks")});
-    system->addStretch();
-    tabs->setCurrentIndex(selected);
-    return w;
 }
 }

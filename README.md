@@ -1,12 +1,12 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual and navigation references and artwork only. Beta 42 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual and navigation references and artwork only. Beta 43 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 42 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 43 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.42-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.43-amd64.iso.sha256)
 
-[Beta 42 release and validation](docs/beta42.md) · [Advanced Settings checklist](docs/beta36-settings.md)
+[Beta 43 release and validation](docs/beta43.md) · [Advanced Settings checklist](docs/beta36-settings.md)
 
 [Beta 35 Settings and test results](docs/beta35.md) cover display previews, device controls, personalization, package updates and offline installations.
 
@@ -28,15 +28,15 @@ A Linux desktop for gaming, work and local control. The goal is a fast, familiar
 
 ## Settings
 
-Open **Settings → System → Hardware Center** to view hardware, refresh readings and export a report. Use **System → Devices** for the USB and PCI lists.
+Open **Settings → System → About this PC** to view hardware, refresh readings and export a report. Scroll down on **About this PC** for the USB and PCI lists.
 
 ## Software Store
 
 Open **Start → Software Store** or type an app name in Start and choose **Search Store**. Software Store uses a customized KDE Discover frontend. It searches Debian and Flathub together. Each result shows its source. You can browse saved listings offline, see My apps or change Software sources. Check the source and permissions before installing. The live image contains both catalogs. Refresh them online for current versions and availability. Downloads and missing dependencies generally require internet access.
 
 - Double-click a trusted .deb file in File Explorer. Review the package in Software Store and choose Install. PackageKit asks for authorization and uses APT to resolve available dependencies. Packages for other distributions or incompatible releases may fail.
-- Open a trusted x86-64 Type 2 .AppImage and choose Add to Start. This copies it into your account and creates a launcher without executing it. AppImages run with your user permissions. Manage copies under **Settings → Apps → AppImages**. Add a newer file with the same name to replace it.
-- Use **Settings → Updates** to review updates or enable automatic updates. Automatic updates start off and cover supported system packages as well as apps. Some changes may require authorization or a restart. Standalone AppImages need manual replacement.
+- Open a trusted x86-64 Type 2 .AppImage and choose Add to Start. This copies it into your account and creates a launcher without executing it. AppImages run with your user permissions. Manage copies under **Settings → Apps → Installed apps → AppImages**. Add a newer file with the same name to replace it.
+- Use **Settings → Updates & recovery → Software updates** to review updates or enable automatic updates. Automatic updates start off and cover supported system packages as well as apps. Some changes may require authorization or a restart. Standalone AppImages need manual replacement.
 
 [Software Store home](docs/store.png) · [Start menu](docs/start.png) · [Store search](docs/store-search.png) · [Night theme](docs/store-night.png) · [Apps settings](docs/apps.png) · [Add an AppImage](docs/add-appimage.png)
 
@@ -90,7 +90,7 @@ Chromium 159 is bundled as a system Flatpak with its runtime and handles HTTP, H
 
 [View the SSH and SFTP setup wizard](docs/ssh-setup.png)
 
-Open **Settings → Privacy and security → SSH and SFTP** or use **Network and internet**. OpenSSH 10.6p2 and its SFTP client and server ship on the image. Incoming access is off by default and unavailable on the live USB.
+Open **Settings → Network → SSH & SFTP** or use **Network and internet**. OpenSSH 10.6p2 and its SFTP client and server ship on the image. Incoming access is off by default and unavailable on the live USB.
 
 1. Choose shell and file transfers, SFTP only or shell only. Import an Ed25519 public key from the connecting device or select your existing account password. Never move the private key.
 2. Confirm a trusted private IPv4 network and port. Access is limited to the current local account and the selected profile and subnet. Leave startup off to stop at reboot. Disable access before changing locations, particularly with reusable wired profiles.

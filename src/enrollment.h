@@ -49,7 +49,7 @@ inline bool instructions(QWidget *owner,QString pin,bool request=false) {
     text("<b>1 &nbsp; Press any key</b> on the blue MOK screen. sysVoid OS requests 30 seconds. Press right away if the countdown is shorter.");
     text("<b>2 &nbsp; Use the arrow keys and Enter</b> to select <b>Enroll MOK → Continue → Yes</b>.");
     text("<b>3 &nbsp; At Password</b>, enter all eight digits, including any leading zeros. Nothing appears while you type. Press <b>Enter</b>.");
-    text("<b>4 &nbsp; Choose Reboot.</b> If you miss the prompt, check Settings → Gaming → Graphics and devices for enrollment status and another code.");
+    text("<b>4 &nbsp; Choose Reboot.</b> If you miss the prompt, check Settings → System → Graphics drivers for enrollment status and another code.");
     auto saved=new QCheckBox("I saved my enrollment code");
     v->addWidget(saved);
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Cancel);

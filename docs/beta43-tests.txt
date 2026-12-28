@@ -1,0 +1,322 @@
+sysVoid OS Beta 43
+5d183cdde20daa32d142a0cfa2726d0831008e98e2ef4f0b7858c7b25b596f14  sysvoid-os-0.5.0-beta.43-amd64.iso
+4866088960 bytes
+
+Native CTest
+1/8 Test #1: scene-boundaries .................   Passed    0.06 sec
+2/8 Test #2: storage-policy ...................   Passed    0.01 sec
+3/8 Test #3: steam-options ....................   Passed    0.03 sec
+4/8 Test #4: quiet-hours ......................   Passed    0.02 sec
+5/8 Test #5: boost-and-display ................   Passed    0.00 sec
+6/8 Test #6: enrollment-dialog ................   Passed    0.21 sec
+7/8 Test #7: advanced-settings ................   Passed    0.04 sec
+8/8 Test #8: desktop-preferences ..............   Passed    0.05 sec
+100% tests passed out of 8
+
+Staged suites
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+updates41 PASS
+updates42 PASS
+settings43 PASS
+"SysVoidDay" 99 distinct Settings icons
+"SysVoidNight" 99 distinct Settings icons
+10 sections, 51 pages checked
+PASS weather, desktop linkage, motion, navigation, icons, Steam review and restore
+1239/1239 Qt consumers passed
+Checked 6599 ELF files for retired dependencies
+240/240 updated ELF objects passed dependency and relocation checks
+532/532 updated ELF objects passed dependency and relocation checks
+931/931 updated ELF objects passed dependency and relocation checks
+707/707 updated ELF objects passed dependency and relocation checks
+10 Beta 43 desktop binaries passed ldd -r (settings43)
+64-bit Vulkan loader 1.4.372, 1 devices
+32-bit Vulkan loader 1.4.372, 1 devices
+WebEngine Unicode and legacy case folding QVariant(bool, true)
+Beta,42
+sysVoid PDF import 42
+- Handshake was completed
+Verified offline graphics packages in preview.iso
+PASS
+
+Calamares device and hostname tests in a test-only guest
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 218ms
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+
+KDE module load probes (exit code)
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+
+Component tests in isolated environments
+TESTDONE: 2167 tests were considered during 49 seconds.
+TESTDONE: 1826 tests out of 1826 reported OK: 100%
+PASS: bsdcat_test
+PASS: bsdunzip_test
+PASS: bsdcpio_test
+PASS: bsdtar_test
+PASS: libarchive_test
+PMDK simulated memory, 55 passes, 24 skips
+NFS loopback
+nfs_mount
+nfs_mkdir
+nfs_rmdir
+nfs_umount
+PASS
+libRIST with packaged library
+First packaged run, two LZ4 failures and four missing test prerequisites
+Ok:                108
+Expected Fail:     11
+Fail:              2
+Skipped:           4
+Isolated LZ4 repeats and four supplemental checks
+Ok:                4
+Fail:              0
+Ok:                4
+Fail:              0
+Ok:                4
+Fail:              0
+Complete rerun in six network namespaces
+Expected Fail: 11
+Fail: 0
+Ok: 114
+Individual results
+ 1/20 unit - libRIST:eap_v4_crypto OK 0.00s
+ 1/21 unit - libRIST:adv_roundtrip OK 0.00s
+ 1/21 unit - libRIST:logging_init_order OK 0.00s
+ 1/21 unit - libRIST:prometheus_openmetrics OK 0.06s
+ 1/21 unit - libRIST:srp_file_parser OK 0.00s
+ 1/21 unit - libRIST:srp_unit_test OK 0.01s
+ 2/20 unit - libRIST:peer_config_versioned_defaults OK 0.00s
+ 2/21 unit - libRIST:url_eap_allow_v3_parse OK 0.00s
+ 2/21 unit - libRIST:url_profile_override OK 0.00s
+ 2/21 unit - libRIST:url_profile_parse OK 0.00s
+ 2/21 unit - libRIST:url_srp_compat_parse OK 0.00s
+ 2/21 unit+srp - libRIST:eap_annex_d OK 0.05s
+ 3/20 unit - libRIST:log_without_settings OK 0.01s
+ 3/21 unit - libRIST:nack_peer_select OK 0.00s
+ 3/21 unit - libRIST:recovery_depth OK 0.05s
+ 3/21 unit - libRIST:seq_gap OK 0.00s
+ 3/21 unit - libRIST:seq_next OK 0.00s
+ 3/21 unit - libRIST:url_recovery_priority_parse OK 0.00s
+ 4/20 unit - libRIST:adv_ts_reconstruct OK 0.00s
+ 4/21 unit - libRIST:program_selection OK 0.00s
+ 4/21 unit - libRIST:retx_seq_domain OK 0.00s
+ 4/21 unit - libRIST:sync_api OK 0.01s
+ 4/21 unit - libRIST:url_recovery_depth_parse OK 0.00s
+ 4/21 unit - libRIST:url_udp_prefix_parse OK 0.00s
+ 5/20 unit - libRIST:url_rtt_drop_parse OK 0.00s
+ 5/21 unit - libRIST:bandwidth_guard OK 0.00s
+ 5/21 unit - libRIST:reanchor OK 0.00s
+ 5/21 unit - libRIST:recovery_maxbitrate_zero OK 0.02s
+ 5/21 unit - libRIST:rtt_mute OK 0.00s
+ 5/21 unit - libRIST:send_grace OK 0.00s
+ 6/20 regression+sender - libRIST:Sender restart test OK 0.86s
+ 6/21 unit - libRIST:rist_pacer OK 0.00s
+ 6/21 unit - libRIST:sender_peer_visibility OK 0.00s
+ 6/21 unit - libRIST:tun_cidr_parse OK 0.00s
+ 6/21 unit - libRIST:url_cbr_output OK 0.01s
+ 6/21 unit - libRIST:url_udp_versioned_params OK 0.00s
+ 7/20 regression+security - libRIST:Stream is not sent to a source that never answered OK 3.34s
+ 7/21 regression+oob - libRIST:OOB polling read Advanced profile OK 0.08s
+ 7/21 regression+oob - libRIST:OOB polling read Main profile OK 0.08s
+ 7/21 regression+security - libRIST:Replies to an unauthenticated source are limited OK 8.43s
+ 7/21 regression+security - libRIST:Short trailing RTCP NACK record is ignored OK 2.43s
+ 7/21 regression+security - libRIST:Unauthenticated peers are capped per listener OK 1.61s
+ 8/20 regression+nat - libRIST:NAT port rebind cname re-association (plaintext gate refuses) OK 9.23s
+ 8/21 regression+security - libRIST:Stream is not sent to a source that answered with wrong values OK 3.34s
+ 8/21 regression+security - libRIST:Stream is not sent to a source that never answered (Advanced profile) OK 3.34s
+ 8/21 regression+security - libRIST:Stream is sent to a source that returned a receiver report OK 3.39s
+ 8/21 regression+security - libRIST:Stream is sent to a source that returned an echo (Advanced profile) OK 3.34s
+ 8/21 regression+security - libRIST:Stream is sent to a source that returned an echo OK 3.34s
+ 9/20 regression+nat+security - libRIST:NAT rebind PSK cname hijack is refused OK 10.24s
+ 9/21 regression+nat - libRIST:NAT port rebind cname re-association (psk gate refuses) OK 9.23s
+ 9/21 regression+nat - libRIST:Receiver caller socket rebind on silence (plaintext) OK 13.97s
+ 9/21 regression+nat - libRIST:Receiver caller socket rebind on silence (psk) OK 13.94s
+ 9/21 regression+nat - libRIST:Sender caller rebind on receiver silence (plaintext) OK 14.94s
+ 9/21 regression+nat - libRIST:Sender caller rebind on receiver silence (psk) OK 14.94s
+10/20 regression+nat+srp - libRIST:Receiver caller socket rebind on silence (srp) OK 18.94s
+10/21 regression+multipath - libRIST:Bonded leg auto-mutes on RTT spike and recovers OK 23.56s
+10/21 regression+nat+multipath - libRIST:Multipath same-cname paths stay distinct (psk) OK 8.23s
+10/21 regression+nat+multipath+srp - libRIST:Multipath one leg rebinds mid-stream (srp) OK 18.52s
+10/21 regression+nat+multipath+srp - libRIST:Multipath same-cname paths stay distinct (srp) OK 11.23s
+10/21 regression+nat+srp - libRIST:NAT port rebind cname re-association (srp migration) OK 13.23s
+11/20 netns+nat+multipath+srp - libRIST:Bonded muted+stalled split keeps a carrier (srp, netns) OK 26.74s
+11/21 netns+nat+multipath+srp - libRIST:Bonded SRP leg re-authenticates after a same-tuple flap (srp, netns) OK 51.74s
+11/21 netns+nat+multipath+srp - libRIST:Bonded SRP leg rides through a sub-grace stall without re-auth (srp, netns) OK 34.71s
+11/21 regression+nat+srp - libRIST:Sender caller recovery on receiver silence (srp) OK 19.93s
+11/21 regression+srp - libRIST:EAP-SRP caller re-auth after authenticator restart (srp) OK 17.14s
+11/21 regression+srp - libRIST:EAP-SRP caller re-auth after authenticator restart (srp, main, psk) OK 17.14s
+12/20 interop+advanced+main+unicast - libRIST:Interop - Advanced sender to Main receiver + 10% loss OK 8.03s
+12/21 interop+advanced+main+unicast - libRIST:Interop - Advanced sender to Main receiver OK 8.04s
+12/21 url-profile+advanced+unicast+server - libRIST:?profile=2 URL overrides Main to Advanced + 10% loss OK 8.03s
+12/21 url-profile+advanced+unicast+server - libRIST:?profile=2 URL overrides Main to Advanced OK 8.03s
+12/21 url-profile+advanced+unicast+server - libRIST:?profile=2 URL overrides Simple to Advanced OK 8.04s
+12/21 url-profile+main+unicast+server - libRIST:?profile=1 URL overrides Advanced to Main OK 8.03s
+13/20 simple+unicast - libRIST:Simple profile unicast packet loss 25% OK 8.03s
+13/21 interop+advanced+main+unicast - libRIST:Interop - Main sender to Advanced receiver + 10% loss OK 8.03s
+13/21 interop+advanced+main+unicast - libRIST:Interop - Main sender to Advanced receiver OK 8.04s
+13/21 main+reflector - libRIST:Reflector functionality OK 7.03s
+13/21 simple+unicast - libRIST:Simple profile unicast OK 8.03s
+13/21 simple+unicast - libRIST:Simple profile unicast packet loss 10% OK 8.03s
+14/20 main+unicast+client - libRIST:Main profile receive client mode, sender server mode OK 8.03s
+14/21 main+unicast+client+NPD - libRIST:Main profile NPD receive client mode, sender server mode OK 8.03s
+14/21 main+unicast+server - libRIST:Main profile receive server mode, sender client mode OK 8.03s
+14/21 main+unicast+server - libRIST:Main profile receive server mode, sender client mode packet loss 10% OK 8.03s
+14/21 main+unicast+server - libRIST:Main profile receive server mode, sender client mode packet loss 25% OK 8.03s
+14/21 main+unicast+server+NPD - libRIST:Main profile NPD receive server mode, sender client mode OK 8.03s
+15/20 main+unicast+use_seq - libRIST:Main profile USE_SEQ passthrough OK 8.03s
+15/21 main+unicast+client - libRIST:Main profile receive client mode, sender server mode packet loss 10% OK 8.03s
+15/21 main+unicast+client - libRIST:Main profile receive client mode, sender server mode packet loss 25% OK 8.03s
+15/21 main+unicast+client+encryption - libRIST:Main profile encryption receive client mode, sender server mode AES256 OK 8.03s
+15/21 main+unicast+client+encryption - libRIST:Main profile encryption receive client mode, sender server mode OK 8.03s
+15/21 main+unicast+server+encryption - libRIST:Main profile encryption receive server mode, sender client mode OK 8.04s
+16/20 advanced+unicast+server+phase-c - libRIST:Advanced profile server mode packet loss 25% (native NACK) OK 8.03s
+16/21 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode OK 8.03s
+16/21 advanced+unicast+client - libRIST:Advanced profile receive client mode, sender server mode packet loss 10% OK 8.03s
+16/21 advanced+unicast+server - libRIST:Advanced profile receive server mode, sender client mode OK 8.03s
+16/21 advanced+unicast+server - libRIST:Advanced profile receive server mode, sender client mode packet loss 10% OK 8.03s
+16/21 main+unicast+use_seq - libRIST:Main profile USE_SEQ passthrough 10% loss OK 8.03s
+17/20 libRIST:Advanced profile encryption mismatch (should fail) EXPECTEDFAIL 0.02s exit status 1
+17/21 advanced+unicast+client+encryption+phase-d1 - libRIST:Advanced profile encryption client mode AES128 OK 8.03s
+17/21 advanced+unicast+client+phase-c - libRIST:Advanced profile client mode packet loss 25% (native NACK) OK 8.04s
+17/21 advanced+unicast+server+encryption+phase-d1 - libRIST:Advanced profile encryption server mode AES128 + 10% loss OK 8.03s
+17/21 advanced+unicast+server+encryption+phase-d1 - libRIST:Advanced profile encryption server mode AES128 OK 8.03s
+17/21 advanced+unicast+server+encryption+phase-d1 - libRIST:Advanced profile encryption server mode AES256 OK 8.04s
+18/20 advanced+unicast+server+lz4 - libRIST:Advanced profile LZ4 compression server mode OK 8.03s
+18/21 advanced+unicast+client+flow-attr - libRIST:Advanced profile Flow Attribute client mode OK 8.04s
+18/21 advanced+unicast+client+flow-id - libRIST:Advanced profile Flow ID client mode virt-dst-port OK 8.03s
+18/21 advanced+unicast+server+flow-attr - libRIST:Advanced profile Flow Attribute server mode OK 8.03s
+18/21 advanced+unicast+server+flow-id - libRIST:Advanced profile Flow ID server mode virt-dst-port OK 8.03s
+18/21 libRIST:Advanced profile encryption mismatch reverse (should fail) EXPECTEDFAIL 0.02s exit status 1
+19/20 advanced+unicast+server+encryption+srp - libRIST:Advanced profile SRP auth server mode AES128 OK 8.03s
+19/21 advanced+unicast+client+lz4 - libRIST:Advanced profile LZ4 compression client mode OK 8.03s
+19/21 advanced+unicast+client+srp - libRIST:Advanced profile SRP auth client mode, no pre-shared key OK 8.03s
+19/21 advanced+unicast+server+lz4 - libRIST:Advanced profile LZ4 compression + 10% loss OK 8.03s
+19/21 advanced+unicast+server+lz4+encryption - libRIST:Advanced profile LZ4 + AES128 server mode OK 8.03s
+19/21 main+unicast+client+srp - libRIST:Main profile SRP auth client mode, no pre-shared key OK 8.03s
+20/20 libRIST:Main profile encryption client mode unencrypted, sender server mode EXPECTEDFAIL 0.13s exit status 1
+20/21 advanced+unicast+client+encryption+srp - libRIST:Advanced profile SRP auth client mode AES128 OK 8.03s
+20/21 advanced+unicast+server+encryption+srp - libRIST:Advanced profile SRP auth client no SRP (should fail) EXPECTEDFAIL 0.13s exit status 1
+20/21 advanced+unicast+server+encryption+srp - libRIST:Advanced profile SRP auth password mismatch (should fail) EXPECTEDFAIL 0.13s exit status 1
+20/21 libRIST:Main profile encryption receive server mode unencrypted, sender client mode EXPECTEDFAIL 0.02s exit status 1
+20/21 libRIST:Main profile encryption receive server mode, sender client mode unencrypted EXPECTEDFAIL 0.02s exit status 1
+21/21 libRIST:Main profile encryption client mode, sender server mode unencrypted EXPECTEDFAIL 0.12s exit status 1
+21/21 main+unicast+server+encryption+srp - libRIST:Main profile encryption receive client mode, sender server mode, SRP auth OK 8.03s
+21/21 main+unicast+server+encryption+srp - libRIST:Main profile encryption receive client mode, sender server mode, SRP auth, client no SRP EXPECTEDFAIL 0.12s exit status 1
+21/21 main+unicast+server+encryption+srp - libRIST:Main profile encryption receive client mode, sender server mode, SRP auth, password mismatch EXPECTEDFAIL 0.13s exit status 1
+21/21 main+unicast+server+encryption+srp - libRIST:Main profile encryption receive client mode, sender server mode, SRP auth, server no SRP EXPECTEDFAIL 0.52s exit status 1
+
+Disk checks on simulated Windows layouts
+Separate drive matched byte for byte
+Verified unencrypted sysVoid ext4 root
+
+No problems found. 1802173 free sectors (880.0 MiB) available in 3
+segments, the largest of which is 1048543 (512.0 MiB) in size.
+EFI 0d1e830c90cff531dc3defc047d3ecb533c80b4663f7f297abad33324d6cceaa unchanged
+MSR 35576a89b93691ee53fac1026a7350c1fd09ebfd1cb962596e88e37bbccb624a unchanged
+Windows 1aac74041d15b9281d2fc5a2eb3164f4a04dff9f500ce94d47b2e619f526255d unchanged
+Recovery 83938a5b5e30ce1fcf0b04548d1b43a6bab919933f68be275d54a35c0451f1a5 unchanged
+Verified unencrypted sysVoid ext4 root
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+WARNING: Dirty volume mount was forced by the 'force' mount option.
+
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+Verified unencrypted sysVoid ext4 root
+EFI unchanged
+MSR unchanged
+Recovery unchanged
+Windows partition properties preserved except requested size change
+/sentinel cfcf51b5348fb6cf68f6d8ab0dbbf4aeb259f4c4ea9e8123f1b27fc2d4ef3447 unchanged
+/tailfile cfcf51b5348fb6cf68f6d8ab0dbbf4aeb259f4c4ea9e8123f1b27fc2d4ef3447 unchanged
+/far cfcf51b5348fb6cf68f6d8ab0dbbf4aeb259f4c4ea9e8123f1b27fc2d4ef3447 unchanged
+/high d5a22bfe25752088effa0db0fb78db192470886652fd715acf36553ec32eac30 unchanged
+/Windows/System32/config/SYSTEM e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+/Windows/System32/winload.efi e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f unchanged
+
+Final ISO checks in offline QEMU guests
+Three installations completed. Three Windows Boot Manager entries and three sysVoid login screens observed.
+Shared drive session reported Qt 6.12.1 and zero failed units. No segfault or KCrash entries found in the boot journal.
+Indexing CPU budget changed 150 ms -> 50 ms -> 150 ms. Weather=false and animate=false confirmed after UI changes.
+Steam installer, 32-bit Vulkan and Z3 installed offline. GnuTLS i386 resolved libnettle.so.9.
+dpkg --audit clean and apt-get check succeeded.
+Separate drive VM built the NVIDIA module offline in test mode. MOK management prompt appeared and accepted enrollment.
+After reboot SecureBoot enabled, /var/lib/dkms/mok.pub already enrolled.
+NVIDIA 620.85.02 signed by DKMS module signing key. Qt 6.12.1. dpkg --audit clean and zero failed units.
+No physical GPU, game, real Windows boot or NTFS health certification.

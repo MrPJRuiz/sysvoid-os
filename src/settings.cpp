@@ -8,9 +8,9 @@
 #include "settings_pages.h"
 #include "dashboard.h"
 #include "module_view.h"
-#include "detail_pages.h"
+#include "controls43.h"
 
-static void addGamingControls(QVBoxLayout *rows,bool showBoost) {
+static void addGamingControls(QVBoxLayout *rows) {
     auto card=[&](QString icon,QString title) {
         auto frame=new QFrame;
         frame->setStyleSheet(QString("QFrame#gamingPanel {background:%1;border:1px solid %2;border-radius:12px}")
@@ -127,7 +127,7 @@ static void addGamingControls(QVBoxLayout *rows,bool showBoost) {
         if (state==Qt::ApplicationActive && watch->property("loaded").toBool()) refresh();
     });
 
-    if(!showBoost) return;
+
     auto performance=card("pref-trophy","sysVoid GameBoost");
     auto mode=new QCheckBox("Enable GameBoost for Steam games");
     auto hud=new QCheckBox("Show FPS and system stats with MangoHud");
@@ -143,6 +143,8 @@ static void addGamingControls(QVBoxLayout *rows,bool showBoost) {
     mode->setChecked(options.mode);
     hud->setChecked(options.hud);
     performance::controls(performance,mode);
+    if(sysvoid::adapters().size()>1)
+        performance->addWidget(performance::toggle("useDiscrete","Prefer discrete GPU on AC power",false),7,1,1,2);
     auto showStatus=[hint]{
         QSettings settings("sysvoid-os","gaming");
         hint->setText(settings.value("status","Applies to the last Steam account used on this PC. Exit Steam to apply changes.").toString());
@@ -155,6 +157,7 @@ static void addGamingControls(QVBoxLayout *rows,bool showBoost) {
         settings.setValue("autoMode",mode->isChecked());
         settings.setValue("autoHud",hud->isChecked());
         settings.setValue("revision",QUuid::createUuid().toString());
+        if(settings.value("syncPaused",false).toBool()){settings.sync();return;}
         settings.setValue("status","Checking Steam games...");
         settings.sync();
         if (settings.status()!=QSettings::NoError ||
@@ -204,6 +207,7 @@ int main(int argc,char **argv) {
     auto title=new QLabel;
     title->setStyleSheet("font-size:28px;font-weight:600;padding:8px 0 15px");
     title->setWordWrap(true);
+    title->setTextFormat(Qt::RichText);
     auto header=new QHBoxLayout;
     auto previous=new QPushButton("←");
     previous->setAccessibleName("Back");
@@ -229,7 +233,7 @@ int main(int argc,char **argv) {
     };
     auto system=QSysInfo::machineHostName()+"  ·  Linux "+QSysInfo::kernelVersion();
     auto channel=sysvoid::read("/etc/sysvoid-os/channel");
-    auto pages=settingsPages(system,gpu.trimmed(),sb,channel);
+    auto pages=settingsPages(channel);
     QHash<QString,int> ids;
     for(int i=0;i<pages.size();++i) {
         const auto &p=pages[i];
@@ -239,6 +243,23 @@ int main(int argc,char **argv) {
             if(nav->count()!=i) qFatal("Sidebar entries must precede subpages");
             new QListWidgetItem(lake::icon(p.icon),p.name,nav);
         }
+    }
+    for(int i=0;i<pages.size();++i)
+        for(auto part:pages[i].parts) if(!ids.contains(part))ids.insert(part,i);
+    const QMap<QString,QString> aliases{
+        {"Bluetooth and devices","Devices"},{"Network and internet","Network"},
+        {"Privacy and security","Accounts & security"},{"Accounts","Users & profile"},
+        {"Time and language","Date, time & region"},{"Advanced protection","Device security"},
+        {"Performance","Power & performance"},{"Performance and cooling","Power & performance"},
+        {"Windows apps","Windows Mode"},{"Virtualization","Windows Mode"},{"GameBoost","Gaming"},
+        {"Automatic theme","Appearance"},{"Activity history","Search & history"},
+        {"Voice","Sound"},{"Visual cues","Hearing"},{"Slow and bounce keys","Typing & movement"}
+    };
+    for(auto it=aliases.cbegin();it!=aliases.cend();++it) {
+        if(!ids.contains(it.value()))qFatal("Invalid settings destination");
+        const auto id=ids.value(it.value());
+        ids.insert(it.key(),id);
+        pages[id].keywords+=" "+it.key();
     }
     auto parent=[&](int i){return ids.value(pages[i].parent,-1);};
     for(int i=0;i<pages.size();++i) {
@@ -327,7 +348,11 @@ int main(int argc,char **argv) {
     };
     auto act=[&](QString a){
         auto info=[&](QString msg){QMessageBox::information(&window,"sysVoid OS",msg);};
-        if(a.startsWith('@')) open(ids.value(a.mid(1)));
+        if(a.startsWith('@')){
+            int dest=ids.value(a.mid(1),-1);
+            if(dest<0)info("This setting is unavailable.");
+            else if(currentPage!=dest||!search->text().isEmpty())open(dest);
+        }
         else if(a.startsWith("kcm_") || a.startsWith("kcmshell6 kcm_")){
             QString name;
             for(auto &p:pages)for(auto &r:p.rows)
@@ -348,7 +373,7 @@ int main(int argc,char **argv) {
             QMessageBox d(&window);
             d.setWindowTitle("Flight mode");
             d.setText("Wi-Fi and mobile broadband");
-            d.setInformativeText("Turning off network radios disconnects wireless networks. Bluetooth is controlled separately in Bluetooth and devices.");
+            d.setInformativeText("Turning off network radios disconnects wireless networks. Bluetooth is controlled separately in Devices.");
             auto off=d.addButton("Turn off",QMessageBox::ActionRole);
             auto on=d.addButton("Turn on",QMessageBox::ActionRole);
             d.addButton(QMessageBox::Cancel);
@@ -379,6 +404,7 @@ int main(int argc,char **argv) {
             if (!QProcess::startDetached(cmd,args)) info("Unable to launch "+cmd);
         }
     };
+    QString reveal;
     render=[&]{
         auto query=search->text().trimmed();
         int index=currentPage;
@@ -394,60 +420,45 @@ int main(int argc,char **argv) {
         rows->setContentsMargins(0,0,6,0);
         rows->setSpacing(1);
         const auto page=pages[index].name;
-        QVBoxLayout *left=nullptr,*right=nullptr;
         if(query.isEmpty()) {
-            dashboard::intro(page,rows,act);
-            details::populate(page,rows,act);
-            if(page=="Gaming Center" || page=="Steam and games") addGamingControls(rows,page=="Steam and games");
-            if(page=="Accessibility") {
-                auto columns=new QGridLayout;
-                rows->addLayout(columns);
-                left=dashboard::panel(columns,0,0);
-                right=dashboard::panel(columns,0,1);
-                left->addWidget(new QLabel("<b>Seeing</b>"));
-                right->addWidget(new QLabel("<b>Hearing</b>"));
-                panels::Config effects{"kwinrc","Plugins"};
-                auto shake=panels::toggle(left,"Shake to find the pointer",effects.get("shakecursorEnabled",true),
-                    "Move the mouse quickly to enlarge the pointer.");
-                QObject::connect(shake,&QCheckBox::clicked,shake,[=](bool on){
-                    if(effects.put("shakecursorEnabled",on,shake))panels::reloadKwin();
-                    else shake->setChecked(!on);
-                });
-                panels::Config{"kaccessrc","Bell"}.option(right,"Flash the screen for alert sounds","VisibleBell",false);
+            if(page=="Home")dashboard::home(rows,act);
+            if(page=="Gaming")addGamingControls(rows);
+            bool first=true;
+            for(const auto &part:pages[index].parts){
+                if(part=="Home"||page=="Gaming")continue;
+                auto box=first?rows:controls::fold(rows,part,!reveal.isEmpty() && part.contains(reveal,Qt::CaseInsensitive));
+                first=false;
+                if(part=="Hardware Center")inventory::show(box);
+                else if(part=="Updates")dashboard::intro(part,box,act);
+                else details::populate(part,box,act);
+            }
+            controls::extras(page,rows,act,!reveal.isEmpty());
+            reveal.clear();
+        }
+        QSet<QString> seen;
+        QList<Row> results;
+        if(!query.isEmpty()){
+            for(int i=0;i<pages.size();++i){
+                const auto &target=pages[i];
+                QString keywords=target.name+" "+target.parts.join(' ')+" "+target.keywords;
+                QString detail=target.parent,icon=target.icon;
+                if(parent(i)>=0){
+                    for(const auto &entry:pages[parent(i)].rows)if(entry.action=="@"+target.name){
+                        icon=entry.icon;
+                        detail+="   ›   "+entry.detail;
+                        keywords+=" "+entry.detail;
+                    }
+                }
+                for(const auto &r:target.rows)
+                    if(!r.action.startsWith('@'))keywords+=" "+r.title+" "+r.detail;
+                if(keywords.contains(query,Qt::CaseInsensitive))
+                    results.append({target.name,detail,"@"+target.name,icon});
             }
         }
-        if (query.isEmpty() && pages[index].name=="Hardware Center") inventory::show(rows);
-        QSet<QString> seen;
-        for (int i=0;i<pages.size();i++){
-            if (query.isEmpty() && i!=index) continue;
-            for (auto &r:pages[i].rows){
-                QString keywords=pages[i].name+" "+r.title+" "+r.detail;
-                if (r.action=="@Gaming Center") keywords+=" GameBoost profiles graphics refresh HDR GPU devices audio mouse cooling benchmark FPS launch options Gaming Setup Steam and games 32-bit libraries GE-Proton Steam Linux Runtime 4 Proton Easy Anti-Cheat MangoHud Steam library";
-                if (seen.contains(r.icon) || !keywords.contains(query,Qt::CaseInsensitive)) continue;
+        const auto &visible=query.isEmpty()?pages[index].rows:results;
+        for(const auto &r:visible){
                 seen.insert(r.icon);
                 QVBoxLayout *section=rows;
-                if(query.isEmpty()) {
-                    if(page=="Home" || (page=="Privacy and security" && QStringList{"pref-protect","pref-wall","pref-ssh"}.contains(r.icon))
-                        || (page=="Updates" && r.icon=="pref-upgrade")) continue;
-                    if(left) section=QStringList{"pref-text","pref-pointer","pref-assist","pref-contrast"}.contains(r.icon)?left:right;
-                    auto heading=[&](QString label){section->addSpacing(13);section->addWidget(new QLabel("<b>"+label+"</b>"));};
-                    if(r.icon=="pref-osk"){
-                        heading("Keyboard and touch");
-                        panels::Config keyboard{"kaccessrc","Keyboard"};
-                        keyboard.option(section,"Sticky keys","StickyKeys",false);
-                        keyboard.option(section,"Sound when a modifier key is pressed","StickyKeysBeep",false);
-                        keyboard.option(section,"Bounce keys","BounceKeys",false);
-                        keyboard.option(section,"Slow keys","SlowKeys",false);
-                        keyboard.duration(section,"Slow key delay","SlowKeysDelay",500,1000,{100,250,500,750,1000});
-                        keyboard.duration(section,"Ignore repeated keys for","BounceKeysDelay",500,1000,{100,250,500,750,1000});
-                        keyboard.option(section,"Sound for rejected repeats","BounceKeysRejectBeep",false);
-                        keyboard.option(section,"Sound when a slow key is accepted","SlowKeysAcceptBeep",false);
-                    }
-                    if(page=="Privacy and security" && r.icon=="pref-perm")heading("App permissions");
-                    if(page=="Privacy and security" && r.icon=="pref-search")heading("Search and history");
-                    if(page=="Updates" && r.icon=="pref-changes")heading("Recently installed");
-                    if(page=="Apps" && r.icon=="store")heading("Get more apps");
-                }
                 if (r.action=="kcm_kwin_effects") {
                     auto effects=new QHBoxLayout;
                     effects->addWidget(performance::toggle("startupSound","Play a sound at sign-in",false));
@@ -470,7 +481,7 @@ int main(int argc,char **argv) {
                 auto image=new lake::IconLabel(lake::icon(r.icon),22);
                 line->addWidget(image);
                 auto desc=new QLabel(formatRow(r.title,r.detail));
-                if(r.action=="@Graphics driver" || r.action=="@Secure Boot") desc->setObjectName(r.icon);
+                if(r.action=="@Graphics drivers" || r.action=="@Device security") desc->setObjectName(r.icon);
                 desc->setWordWrap(true);
                 line->addWidget(desc,1);
                 auto arrow=new QLabel("›");
@@ -506,12 +517,12 @@ int main(int argc,char **argv) {
                 for (auto l:{static_cast<QLabel *>(image),desc,arrow}) l->setAttribute(Qt::WA_TransparentForMouseEvents);
                 section->addWidget(button);
                 QObject::connect(button,&QPushButton::clicked,[&,a=r.action,label=r.title]{
+                    if(!search->text().isEmpty())reveal=search->text().trimmed();
                     if(a.startsWith("kcm_") || a.startsWith("kcmshell6 kcm_"))showModule(a.section(' ',-1),label);
                     else act(a);
                 });
             }
-        }
-        if(left){left->addStretch();right->addStretch();}
+
         if (!query.isEmpty() && seen.isEmpty()) rows->addWidget(new QLabel("No matching settings"));
         rows->addStretch();
         if(auto old=scroll->takeWidget()) old->deleteLater();
@@ -531,7 +542,7 @@ int main(int argc,char **argv) {
         for(int i=0;i<pages.size();++i) {
             open(i,false);
             QCoreApplication::processEvents();
-            if(!scroll->widget() || !title->text().contains(pages[i].name))return 4;
+            if(!scroll->widget() || !title->text().contains(pages[i].name.toHtmlEscaped()))return 4;
             for(auto &r:pages[i].rows) {
                 if(!r.action.startsWith('@'))continue;
                 act(r.action);
@@ -541,13 +552,18 @@ int main(int argc,char **argv) {
             }
             QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
         }
+        if(nav->count()!=10||pages.size()!=51)return 11;
+        for(QString q:{"Gaming Center","virtualization","Steam and games","MOK","Night light","preloading","recent files","TRIM","keyboard layouts","SSH","weather","compressed memory","shader cache","Automatic theme","Launch options"}){
+            search->setText(q);
+            if(scroll->widget()->findChildren<QPushButton*>().isEmpty())qFatal("No results for %s",qPrintable(q));
+        }
         search->setText("screen saver");
         if(!title->text().contains("Search results"))return 7;
         qInfo()<<nav->count()<<"sections,"<<pages.size()<<"pages checked";
         return 0;
     }
     int initial=app.arguments().contains("--hardware")?ids.value("Hardware Center"):
-        app.arguments().contains("--gaming")?ids.value("Steam and games"):0;
+        app.arguments().contains("--gaming")?ids.value("Gaming"):0;
     open(initial,false);
     QString current=lake::name();
     int mode=lake::choice();
@@ -567,8 +583,8 @@ int main(int argc,char **argv) {
         gpu=result.first;
         sb=result.second;
         for(auto &page:pages) for(auto &row:page.rows){
-            if(row.action=="@Graphics driver") row.detail=gpu;
-            else if(row.action=="@Secure Boot") row.detail="Firmware status: "+sb+"  ·  View machine owner key status";
+            if(row.action=="@Graphics drivers") row.detail=gpu;
+            else if(row.action=="@Device security") row.detail="Firmware status: "+sb+"  ·  View machine owner key status";
             else continue;
             if(auto label=scroll->widget()->findChild<QLabel *>(row.icon))
                 label->setText(formatRow(row.title,row.detail));

@@ -248,6 +248,98 @@ bool writePrivate(QString path,const QByteArray &data) {
         && f.write(data)==data.size() && f.commit();
 }
 
+QString steamRoot() {
+    for (auto suffix:{"/.steam/root","/.steam/steam","/.steam/debian-installation","/.local/share/Steam"}) {
+        auto root=QDir::homePath()+suffix;
+        if(QFileInfo::exists(root+"/config/loginusers.vdf"))return root;
+    }
+    return {};
+}
+
+struct Recovery {
+    QByteArray data;
+    QStringList changes;
+};
+
+// Keep Steam's ordering, whitespace and all unrelated account fields. Only
+// undo managed entries. A user's subsequent manual edit wins over our backup.
+Recovery recover(const QByteArray &current,const QByteArray &saved) {
+    auto apps=[](const QByteArray &raw) {
+        auto tree=Parser{raw}.parse();
+        const Field *p=&tree;
+        for(auto key:{"UserLocalConfigStore","Software","Valve","Steam","apps"}) {
+            p=p->find(key);
+            if(!p||!p->object)throw Invalid{};
+        }
+        QMap<QByteArray,Field> result;
+        for(auto &app:p->children) {
+            if(!app.key.toUInt())continue;
+            if(!app.object || result.contains(app.key))throw Invalid{};
+            auto field=app.find("LaunchOptions");
+            if(field && field->object)throw Invalid{};
+            result.insert(app.key,field?*field:Field{});
+        }
+        return result;
+    };
+    const auto before=apps(saved),now=apps(current);
+    Recovery out{current,{}};
+    QMap<int,QPair<int,QByteArray>> edits;
+    for(auto it=now.cbegin();it!=now.cend();++it) {
+        const auto &field=it.value();
+        const auto prior=before.value(it.key()).value;
+        if(!field.value.contains(marker)||field.value==prior)continue;
+        Result counts;
+        if(options(field.value,{},counts)!=options(prior,{},counts))continue;
+        edits.insert(field.start,{int(field.value.size()),prior});
+        out.changes << "App "+QString::fromLatin1(it.key())+"\n  Current   "+QString::fromUtf8(field.value)
+            +"\n  Restore   "+(prior.isEmpty()?QString("Default"):QString::fromUtf8(prior));
+    }
+    for(auto it=edits.cend();it!=edits.cbegin();) {
+        --it;
+        out.data.replace(it.key(),it->first,it->second);
+    }
+    Parser{out.data}.parse();
+    return out;
+}
+
+int review(QSettings &prefs,QString approved) {
+    QTextStream text(stdout);
+    QLockFile lock(prefs.fileName()+".sync-lock");
+    if(!lock.tryLock()||running()){text<<"Exit Steam fully and try again.";return 1;}
+    try {
+        const auto root=steamRoot();
+        if(root.isEmpty())throw Invalid{};
+        const auto id=account(root),path=root+"/userdata/"+id+"/config/localconfig.vdf";
+        const auto backup=path+".sysvoid-backup";
+        for(auto name:{path,backup}) {
+            QFileInfo info(name);
+            if(!info.isFile()||info.isSymLink()||info.ownerId()!=getuid())throw Invalid{};
+        }
+        auto current=readFile(path),saved=readFile(backup);
+        auto result=recover(current,saved);
+        if(result.changes.isEmpty()){text<<"No managed launch options to restore for account "<<id<<".";return 1;}
+        auto tag=QString::fromLatin1(QCryptographicHash::hash(id.toLatin1()+'\0'+current+'\0'+saved,QCryptographicHash::Sha256).toHex());
+        if(approved.isEmpty()) {
+            text<<tag<<"\nSteam account "<<id<<"\n\n"<<result.changes.join("\n\n");
+            return 0;
+        }
+        if(tag!=approved||running()||account(root)!=id||readFile(path)!=current)throw Invalid{};
+        const bool paused=prefs.value("syncPaused",false).toBool();
+        prefs.setValue("syncPaused",true);
+        prefs.sync();
+        if(prefs.status()!=QSettings::NoError||running()||!writePrivate(path,result.data)){
+            prefs.setValue("syncPaused",paused);
+            throw Invalid{};
+        }
+        prefs.setValue("status","Previous options restored. Automatic launch changes are paused until you resume.");
+        text<<"Restored launch options for "<<result.changes.size()<<" games.";
+        return 0;
+    } catch(Invalid &) {
+        text<<"No usable backup or the Steam configuration changed. Review it again before restoring.";
+        return 1;
+    }
+}
+
 QString syncGames(QString root,bool useMode,bool useHud) {
     QByteArray tools;
     if (useMode) tools+=mode;
@@ -284,6 +376,8 @@ int main(int argc,char **argv) {
     QSettings prefs("sysvoid-os","gaming");
     // On first login the settings directory may not exist yet.
     if (!QDir().mkpath(QFileInfo(prefs.fileName()).absolutePath())) return 1;
+    if(argc==2 && app.arguments()[1]=="--review")return review(prefs,{});
+    if(argc==3 && app.arguments()[1]=="--restore")return review(prefs,app.arguments()[2]);
     QLockFile lock(prefs.fileName()+".steam-watch");
     if (!lock.tryLock()) return 0;
     QString last;
@@ -305,15 +399,12 @@ int main(int argc,char **argv) {
         if (revision!=last) { pending=true; last=revision; }
         const GamingOptions options(prefs);
         if (!pending && !options.mode && !options.hud) return;
-        QString root;
-        for (auto suffix:{"/.steam/root","/.steam/steam","/.steam/debian-installation","/.local/share/Steam"}) {
-            root=QDir::homePath()+suffix;
-            if (QFileInfo::exists(root+"/config/loginusers.vdf")) break;
-        }
-        const bool accountFound=QFileInfo::exists(root+"/config/loginusers.vdf");
+        const auto root=steamRoot();
+        const bool accountFound=!root.isEmpty();
         if (accountFound && !hadAccount) pending=true;
         hadAccount=accountFound;
         if (!pending && !accountFound) return;
+        if(prefs.value("syncPaused",false).toBool())return;
         if (accountFound && running()) {
             timer.start(2500);
             const QString message="Saved. Exit Steam fully to apply changes before the next launch.";
@@ -322,7 +413,11 @@ int main(int argc,char **argv) {
             return;
         }
         if (!pending) return;
-        auto msg=syncGames(root,options.mode,options.hud);
+        QLockFile guard(prefs.fileName()+".sync-lock");
+        if(!guard.tryLock()){timer.start(1000);return;}
+        prefs.sync();
+        if(prefs.value("syncPaused",false).toBool())return;
+        auto msg=accountFound?syncGames(root,options.mode,options.hud):QString("Saved. Sign in to Steam, then exit Steam to apply your choices.");
         prefs.sync();
         if (last==prefs.value("revision").toString()) prefs.setValue("status",msg);
         pending=false;

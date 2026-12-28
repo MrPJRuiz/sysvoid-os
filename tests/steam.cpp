@@ -51,6 +51,14 @@ int main(int argc,char **argv) {
     auto changed=readFile(path);
     CHECK(changed.contains(mode+hud+"%command% -arg"));
     CHECK(readFile(path+".sysvoid-backup")==original);
+    CHECK(recover(changed,original).data==original);
+    auto manual=changed;
+    manual.replace("hello world","user edit");
+    CHECK(recover(manual,original).data==manual);
+    auto later=changed,expected=original;
+    later.replace("123","456");
+    expected.replace("123","456");
+    CHECK(recover(later,original).data==expected);
     CHECK(syncGames(root,true,true).contains("Applied"));
     CHECK(readFile(path+".sysvoid-backup")==original);
     CHECK(syncGames(root,false,false).contains("off"));

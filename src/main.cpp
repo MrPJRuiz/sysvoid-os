@@ -27,7 +27,7 @@ class IndexBudget final: public QObject {
         const auto bus=QDBusConnection::sessionBus();
         if(!bus.interface() || !bus.interface()->isServiceRegistered("org.kde.baloo").value()) return;
         const bool gaming=bus.interface()->isServiceRegistered("org.sysvoid.GameBoost").value();
-        const int budget=idle && !gaming && responsive::sample().quiet()?80:15;
+        const int budget=preferences::quota(idle && !gaming && responsive::sample().quiet(),preferences::enabled("quietIndex"));
         if(last==budget) return;
         last=budget;
         update.start("/usr/bin/systemctl",{"--user","set-property","--runtime",
@@ -35,6 +35,13 @@ class IndexBudget final: public QObject {
     }
 public:
     explicit IndexBudget(QObject *parent):QObject(parent) {
+        // A new account may have no preferences directory when the session starts.
+        const auto file=QSettings("sysvoid-os","preferences").fileName();
+        QDir().mkpath(QFileInfo(file).absolutePath());
+        changes::observe(this,file,[this]{adjust();});
+        auto indexer=new QDBusServiceWatcher("org.kde.baloo",QDBusConnection::sessionBus(),
+            QDBusServiceWatcher::WatchForOwnerChange,this);
+        connect(indexer,&QDBusServiceWatcher::serviceOwnerChanged,this,[this]{last=0;adjust();});
         auto bus=QDBusConnection::sessionBus();
         bus.connect("org.kde.baloo_idle_monitor","/","org.freedesktop.DBus.Properties",
                     "PropertiesChanged",this,SLOT(changed(QString,QVariantMap,QStringList)));
@@ -67,8 +74,13 @@ private slots:
 };
 void scheduleBackground(QCoreApplication &app) {
     new IndexBudget(&app);
+    preferences::motion();
+    auto poll=new QTimer(&app);
+    QObject::connect(poll,&QTimer::timeout,&app,preferences::motion);
+    poll->setTimerType(Qt::VeryCoarseTimer);
+    poll->start(15000);
     QTimer::singleShot(35000,&app,[]{
-        if(responsive::sample().warmMiB(false,false))
+        if(preferences::enabled("preload",true) && responsive::sample().warmMiB(false,false))
             QProcess::startDetached("/usr/libexec/sysvoid-warm",{});
     });
 }
@@ -195,7 +207,7 @@ int main(int argc, char **argv) {
             QSettings state("sysvoid-os","enrollment");
             if (ok && !id.isEmpty() && state.value("confirmed")==id) return;
             if (ok) state.setValue("confirmed",id); else state.remove("confirmed");
-            QProcess::startDetached("/usr/bin/notify-send",{"Secure Boot",ok?"Local driver key enrolled.":"Driver key unconfirmed. Open Settings → Gaming → Graphics and devices to review enrollment."});
+            QProcess::startDetached("/usr/bin/notify-send",{"Secure Boot",ok?"Local driver key enrolled.":"Driver key unconfirmed. Open Settings → System → Graphics drivers to review enrollment."});
         });
         if (!live)
             QTimer::singleShot(4000, &app, [] { QProcess::startDetached("/usr/bin/sysvoid-welcome", {"--first-login"}); });

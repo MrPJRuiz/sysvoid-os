@@ -1,8 +1,10 @@
-# sysVoid OS Beta 42 PC test guide
+# sysVoid OS Beta 43 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
-**Disk encryption is off by default.** Beta 42 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
+**Windows resize is experimental.** The Beta 43 simulated resize preserved the six sampled files, but the resized NTFS volume was flagged dirty. The verification tool needed forced reads. A real Windows boot and filesystem check remain unverified. Use an expendable test disk and avoid resizing your everyday Windows installation.
+
+**Disk encryption is off by default.** Beta 43 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
 
 ## Prepare Windows first
 
@@ -32,10 +34,10 @@ The selector looks for the standard Microsoft EFI loader and its BCD store each 
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.42-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.42-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.43-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.43-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
-4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → Gaming → Graphics driver. Stop if the live environment fails to work reliably.
+4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → System → Graphics drivers. Stop if the live environment fails to work reliably.
 
 ## Install
 
@@ -46,7 +48,7 @@ Setup needs no internet connection. It uses a local filesystem image and an isol
 3. Check the US English, New York time zone and US keyboard defaults. Adjust them to your location. There is no Erase disk page in this build. Create a local account. Review the summary carefully. Cancel if the target is unexpected. Keep power connected. The NVIDIA build can take several minutes during the bootloader step.
 4. Wait for **All done**. Close the installer, shut down, remove the USB, and boot the internal disk using its UEFI entry. If setup failed, capture the error before shutting down. Do not assume a partially installed disk is bootable.
 5. Only if you requested enrollment, press a key immediately at the blue MOK prompt. Verify the key you requested and choose **Enroll MOK → Continue → Yes**. At **Password**, type the eight digits even though they stay invisible. Press **Enter** and choose **Reboot**. Do not enroll an unfamiliar key.
-6. At sign-in, check **Settings → Gaming → Graphics and devices**. If the key is unconfirmed, resolve any pending request first. You can request a new code there if needed. Use the new code only if the OS confirms that the request succeeded.
+6. At sign-in, check **Settings → System → Graphics drivers**. If the key is unconfirmed, resolve any pending request first. You can request a new code there if needed. Use the new code only if the OS confirms that the request succeeded.
 
 ## Verify after login
 

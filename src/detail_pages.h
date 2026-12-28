@@ -275,7 +275,7 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
         link(rows,"Global theme","pref-themes","kcm_lookandfeel",act);
         link(rows,"Desktop style","pref-desk","kcm_desktoptheme",act);
         link(rows,"Application style","pref-apps","kcm_style",act);
-        link(rows,"Colors","pref-colors","kcm_colors",act);
+
         link(rows,"Icons","pref-personal","kcm_icons",act);
         link(rows,"Window borders and buttons","pref-focus","kcm_kwindecoration",act);
     } else if(page=="Fonts"){
@@ -328,7 +328,7 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
                 QMessageBox::warning(clicks,"Mouse","Could not update the click behavior.");
             }
         });
-        link(rows,"Taps, scrolling and gestures","pref-touchpad","@Touchpad",act);
+
     } else if(page=="Sound"){
         for(bool input:{false,true}){
             QString device=input?"@DEFAULT_AUDIO_SOURCE@":"@DEFAULT_AUDIO_SINK@";
@@ -411,14 +411,12 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
         link(rows,"Require a password after sleep","pref-lock","kcm_screenlocker",act);
     } else if(page=="Desktop icons")desktopIcons(rows,act);
     else if(page=="Background") {
-        dashboard::personal(rows,act);
+        dashboard::wallpaperSettings(rows,act);
         dashboard::scenes(rows);
         link(rows,"Picture, slideshow and wallpaper options","photos","kcm_wallpaper",act);
     } else if(page=="Screen saver")saver(rows,act);
-    else if(page=="Graphics driver" || page=="Performance and cooling") {
-        auto view=performance::panel(page=="Graphics driver"?0:4);
-        view->setMinimumHeight(464);
-        rows->addWidget(view,1);
+    else if(page=="Graphics driver"){
+        performance::graphics(rows);
     } else if(page=="SSH and SFTP"){
         auto panel=new QWidget;
         rows->addWidget(panel);
@@ -429,7 +427,7 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
              "Hardware virtualization is unavailable to this account. Check virtualization in firmware and your KVM access.");
         link(rows,"Open Virtual Machine Manager","pref-vm","virt-manager --connect qemu:///system",act);
     } else if(page=="Storage" || page=="Free up space"){
-        storage(rows);
+        if(page=="Storage")storage(rows);
         if(page=="Free up space"){
             link(rows,"Find large folders with Filelight","pref-space","filelight",act);
             link(rows,"Review downloads","files",QString(),[](QString){QDesktopServices::openUrl(QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)));});
@@ -457,15 +455,15 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
         });
         if(gaming)link(rows,"Gaming Setup","pref-game-setup","sysvoid-welcome",act);
         else enrollment::controls(rows,rows->parentWidget());
-        link(rows,"Graphics driver","pref-driver","@Graphics driver",act);
-        link(rows,"Firmware security","pref-firmware","kcmshell6 kcm_firmware_security",act);
+        if(gaming)link(rows,"Secure Boot and driver keys","pref-secure","@Device security",act);
+
     } else if(page=="Taskbar" || page=="Top bar"){
         bool top=page=="Top bar";
         if(!top)taskbar(rows);
         note(rows,top?"Add a panel in edit mode and drag it to the top edge.":"In edit mode, adjust size, position, alignment, floating style and visibility. Right-click an application to pin or unpin it.");
         link(rows,top?"Configure top panel":"Edit taskbar","pref-panel",top?"top":"panel",act);
-        link(rows,"Add a widget","pref-widgets","widgets",act);
-        link(rows,"Clock and calendar","calendar","kcm_clock",act);
+        if(!top)link(rows,"Add a widget","pref-widgets","widgets",act);
+        if(!top)link(rows,"Clock and calendar","calendar","kcm_clock",act);
     }
 }
 }

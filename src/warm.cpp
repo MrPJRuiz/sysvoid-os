@@ -1,5 +1,5 @@
 #include "responsiveness.h"
-#include "boost.h"
+#include "preferences.h"
 #include <QtDBus>
 #include <fcntl.h>
 #include <sys/resource.h>
@@ -9,6 +9,7 @@
 // files, browser profiles, app processes or private copies of those pages.
 int main(int argc,char **argv) {
     QCoreApplication app(argc,argv);
+    if (!preferences::enabled("preload",true))return 0;
     setpriority(PRIO_PROCESS,0,15);
     auto bus=QDBusConnection::sessionBus();
     if(!bus.isConnected() || !bus.interface()) return 0;

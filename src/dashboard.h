@@ -38,7 +38,7 @@ inline QPushButton *link(QBoxLayout *box,QString title,QString icon,QString targ
     QObject::connect(b,&QPushButton::clicked,b,[act,target]{act(target);});
     return b;
 }
-inline void asyncLabel(QVBoxLayout *box,std::function<QString()> work) {
+inline void asyncLabel(QVBoxLayout *box,std::function<QString()> work,QAbstractButton *refresh=nullptr) {
     auto l=new QLabel("Checking…");
     l->setTextFormat(Qt::PlainText);
     l->setWordWrap(true);
@@ -46,6 +46,15 @@ inline void asyncLabel(QVBoxLayout *box,std::function<QString()> work) {
     auto job=new QFutureWatcher<QString>(l);
     QObject::connect(job,&QFutureWatcher<QString>::finished,l,[job,l]{l->setText(job->result());});
     job->setFuture(QtConcurrent::run(work));
+    if(refresh) {
+        auto timer=new QTimer(l);
+        timer->setSingleShot(true);
+        QObject::connect(refresh,&QAbstractButton::clicked,l,[timer]{timer->start(750);});
+        QObject::connect(timer,&QTimer::timeout,l,[job,work,timer]{
+            if(job->isRunning())timer->start(500);
+            else job->setFuture(QtConcurrent::run(work));
+        });
+    }
 }
 inline void swatches(QVBoxLayout *box,Action act) {
     auto row=new QHBoxLayout;
@@ -100,8 +109,8 @@ inline void home(QVBoxLayout *rows,Action act) {
     QImageReader preview("/usr/share/sysvoid-os/previews/"+lake::wallpaper(lake::currentScene()));
     preview.setScaledSize({120,84});
     pc->setIcon(QPixmap::fromImage(preview.read()));
-    link(top,connection()+"\nNetwork","pref-wifi","@Network and internet",act);
-    link(top,"Updates\nCheck now","updates","@Updates",act);
+    link(top,connection()+"\nNetwork","pref-wifi","@Connections",act);
+    link(top,"Updates\nCheck now","updates","@Software updates",act);
     for(int i=0;i<top->count();++i) {
         auto item=top->itemAt(i)->widget();
         item->setMinimumHeight(76);
@@ -115,10 +124,9 @@ inline void home(QVBoxLayout *rows,Action act) {
     auto looks=panel(g,0,0);
     link(looks,"Personalize     ›","pref-personal","@Personalization",act);
     looks->addWidget(new QLabel("Background and accent color"));
-    scenes(looks);
-    swatches(looks,act);
+    link(looks,"Appearance","pref-themes","@Appearance",act);
     auto shield=panel(g,0,1);
-    link(shield,"Security     ›","pref-privacy","@Privacy and security",act);
+    link(shield,"Security     ›","pref-privacy","@Accounts & security",act);
     asyncLabel(shield,[]{return "Secure Boot   ·   "+sysvoid::secureBoot();});
     link(shield,"Firewall","pref-wall","@Firewall",act);
     link(shield,"App permissions","pref-perm","@App permissions",act);
@@ -132,7 +140,7 @@ inline void home(QVBoxLayout *rows,Action act) {
     if(root.bytesTotal()>0) bar->setValue(100-100*root.bytesAvailable()/root.bytesTotal());
     bar->setStyleSheet("QProgressBar {background:#90a6b5;border-radius:3px} QProgressBar::chunk {background:"+lake::accent()+";border-radius:3px}");
     disk->addWidget(bar);
-    link(disk,"Backup and Rewind","pref-rewind","@Backup and Rewind",act);
+    link(disk,"Backup and restore","pref-rewind","@Backup and Rewind",act);
     auto bt=panel(g,1,1);
     link(bt,"Bluetooth     ›","pref-bluetooth","@Bluetooth",act);
     asyncLabel(bt,[]{
@@ -145,7 +153,7 @@ inline void home(QVBoxLayout *rows,Action act) {
     bt->addStretch();
     link(bt,"Manage devices","pref-devices","@Bluetooth and devices",act);
     auto vm=panel(g,2,0);
-    link(vm,"Windows Mode     ›","pref-vm","@Windows apps",act);
+    link(vm,"Windows Mode     ›","pref-vm","@Windows Mode",act);
     vm->addWidget(new QLabel(QFileInfo::exists("/dev/kvm")?"Hardware virtualization available":"Hardware virtualization unavailable"));
     link(vm,"Open Virtual Machine Manager","pref-windows","virt-manager --connect qemu:///system",act);
     auto power=panel(g,2,1);
@@ -192,8 +200,8 @@ inline void personal(QVBoxLayout *rows,Action act) {
     }
     controls->addWidget(new QLabel("<b>Accent color</b>"));
     swatches(controls,act);
-    rows->addSpacing(14);
-    rows->addWidget(new QLabel("<b>Desktop</b>"));
+}
+inline void wallpaperSettings(QVBoxLayout *rows,Action act) {
     auto wallpaper=new QHBoxLayout;
     rows->addLayout(wallpaper);
     auto current=new QLabel;
