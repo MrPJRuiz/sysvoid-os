@@ -1,10 +1,10 @@
-# sysVoid OS Beta 44 PC test guide
+# sysVoid OS Beta 45 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
 **Windows resize is a separate first step.** The installer stops after preparing space. Boot Windows to complete the filesystem check and verify your files, then return to the USB. Never bypass a pending check. A successful VM test cannot guarantee recovery on another machine.
 
-**Disk encryption is off by default.** Beta 44 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
+**Disk encryption is off by default.** Beta 45 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
 
 ## Prepare Windows first
 
@@ -30,15 +30,17 @@ Choose **Blank drive** for a spare internal disk with at least 32 GiB of usable 
 
 ### After installation
 
-Start the **sysVoid OS** UEFI entry first. Select Windows Boot Manager with the arrow keys and Enter, or wait ten seconds for sysVoid OS. Setup registers the new entry in firmware and may change boot order. Test both choices. The original Windows Boot Manager firmware entry can still be selected directly if available.
+Remove the installer USB after shutdown. Setup registers **sysVoid OS** first. In the selector, use the arrow keys and Enter to start Windows or wait ten seconds for sysVoid OS.
 
-If the next startup goes straight to Windows, open the firmware boot menu and select **sysVoid OS**. In firmware setup, put **sysVoid OS** first in the UEFI boot order to show the selector by default. Leave Windows Boot Manager available. This occurred after the first Windows sign-in during the Beta 44 virtual machine test.
+Choosing Windows launches its own boot manager directly. The next normal startup should show the selector again. Setup can register a missing Windows firmware option from a single recognized internal Microsoft EFI partition. Neither operating system needs to replace the other’s EFI files.
+
+A firmware reset or later Windows upgrade can still change startup priority. If the selector disappears, use the firmware boot menu to start **sysVoid OS** and check its position in the boot order. Keep the Windows Boot Manager entry intact.
 
 The selector looks for the standard Microsoft EFI loader and its BCD store each boot. It supports a single Windows installation. If Windows is missing, remove any external media, check that the firmware sees both disks, then try Windows Boot Manager directly. Do not format partitions or reset firmware keys.
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.44-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.44-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.45-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.45-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → System → Graphics drivers. Stop if the live environment fails to work reliably.

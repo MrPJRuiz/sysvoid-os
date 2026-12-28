@@ -21,11 +21,34 @@ inline QVBoxLayout *panel(QVBoxLayout *rows){
     body->setSpacing(12);body->setContentsMargins(20,16,20,16);
     return body;
 }
+inline QString guidance(const QString &section){
+    static const QHash<QString,QString> help{
+        {"Home","Check your PC at a glance or jump straight to a common task."},
+        {"System","Adjust your display, sound and power use, or see what’s inside your PC."},
+        {"Devices","Pair accessories and choose how your keyboard, mouse and other devices work."},
+        {"Gaming","Set up Steam, tune game performance and check compatibility before you play."},
+        {"Network","Connect to the internet, manage a VPN or set up secure access to this PC."},
+        {"Apps","Install or remove software and choose which apps open your files."},
+        {"Accounts & security","Manage sign-in, review permissions and protect your PC."},
+        {"Accessibility","Make text easier to read and tailor the keyboard, pointer and sound to your needs."},
+        {"Updates & recovery","Check for updates and prepare a way to recover your system."}
+    };
+    return help.value(section);
+}
 inline void style(QWidget &w){
     lake::style(w);
     const bool d=lake::dark();
     w.setStyleSheet(w.styleSheet()+QString(R"(
         QWidget#base {background:%1}
+        QLabel#card {background:%2;border:1px solid %3;border-radius:15px;padding:16px}
+        QGroupBox {background:%2;border:1px solid %3;border-radius:15px;padding:16px 12px 12px;margin-top:14px;font-weight:600}
+        QGroupBox::title {subcontrol-origin:margin;left:14px;padding:0 6px}
+        QCheckBox,QRadioButton {spacing:9px;padding:4px 0}
+        QPushButton#route {background:%2;border:1px solid %3;border-radius:13px;text-align:left;padding:12px 15px}
+        QPushButton#route:hover,QPushButton#route:focus {background:%6;border-color:%5}
+        QPushButton#subtle:checked {background:%4;border-color:%5}
+        QProgressBar {border:none;border-radius:5px;background:%3}
+        QProgressBar::chunk {background:%5;border-radius:5px}
         QFrame#navigation {background:%2; border-right:1px solid %3}
         QListWidget::item {padding:10px 12px;border:0px;border-radius:11px}
         QListWidget::item:selected {background:%4;color:%5}

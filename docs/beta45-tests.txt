@@ -1,0 +1,133 @@
+1aafa813e48905db411fc3c1e06843fab621a4d3c0d157333113d0557544ef4e  sysvoid-os-0.5.0-beta.45-amd64.iso
+1/9 Test #1: scene-boundaries .................   Passed    0.07 sec
+2/9 Test #2: storage-policy ...................   Passed    0.01 sec
+3/9 Test #3: steam-options ....................   Passed    0.03 sec
+4/9 Test #4: quiet-hours ......................   Passed    0.03 sec
+5/9 Test #5: boost-and-display ................   Passed    0.01 sec
+6/9 Test #6: enrollment-dialog ................   Passed    0.22 sec
+7/9 Test #7: advanced-settings ................   Passed    0.04 sec
+8/9 Test #8: desktop-preferences ..............   Passed    0.04 sec
+9/9 Test #9: windows-boot-order ...............   Passed    0.00 sec
+100% tests passed out of 9
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+updates41 PASS
+updates42 PASS
+settings43 PASS
+	-I | --index number   When creating an entry, insert it in bootorder at specified position (default: 0).
+PASS direct Windows selector and firmware insertion support
+1239/1239 Qt consumers passed
+"SysVoidDay" 99 distinct Settings icons
+"SysVoidNight" 99 distinct Settings icons
+10 sections, 51 pages checked
+Checked 6599 ELF files for retired dependencies
+240/240 updated ELF objects passed dependency and relocation checks
+532/532 updated ELF objects passed dependency and relocation checks
+931/931 updated ELF objects passed dependency and relocation checks
+707/707 updated ELF objects passed dependency and relocation checks
+WebEngine Unicode and legacy case folding QVariant(bool, true)
+Verified offline graphics packages in preview.iso
+PASS
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+Synthetic Windows and resize fixtures
+No problems found. 98271165 free sectors (46.9 GiB) available in 3
+segments, the largest of which is 97220608 (46.4 GiB) in size.
+No problems found. 2850749 free sectors (1.4 GiB) available in 2
+segments, the largest of which is 2848735 (1.4 GiB) in size.
+PASS
+
+No problems found. 98148285 free sectors (46.8 GiB) available in 2
+segments, the largest of which is 98146271 (46.8 GiB) in size.
+clean [(2048, 614400), (616448, 32768), (649216, 184320000)]
+['61de160f612e13f35f01d15ce003d197e468a2e850b937ab15be72c072c55c7b', '080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e', 'eec499c0606783b562aa714665d3e8dbb9842acfe97801e28e69cd34a3aa773c']
+
+No problems found. 1679293 free sectors (820.0 MiB) available in 2
+segments, the largest of which is 1677279 (819.0 MiB) in size.
+release [(2048, 614400), (616448, 32768), (649216, 184320000), (184969216, 1048576), (186017792, 95420416)]
+['61de160f612e13f35f01d15ce003d197e468a2e850b937ab15be72c072c55c7b', '080acf35a507ac9849cfcba47dc2ad83e01b75663a516279c8b9d243b719643e', 'eec499c0606783b562aa714665d3e8dbb9842acfe97801e28e69cd34a3aa773c']
+PASS: EFI, MSR and Windows partitions identical byte for byte
+clean.fd ['Windows Boot Manager', 'BootManagerMenuApp', 'EFI Firmware Setup', 'UEFI QEMU HARDDISK QM00001 ']
+usb.fd ['UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-2', 'BootManagerMenuApp', 'EFI Firmware Setup']
+release.fd ['sysVoid OS', 'Windows Boot Manager', 'UEFI QEMU QEMU USB HARDDRIVE 1-0000:00:02.0-2', 'BootManagerMenuApp', 'EFI Firmware Setup']
+PASS: sysVoid first and one Windows boot option identical to the original
+win1.fd ['sysVoid OS', 'Windows Boot Manager', 'BootManagerMenuApp', 'EFI Firmware Setup', 'UEFI QEMU HARDDISK QM00001 ']
+PASS: sysVoid first and one Windows boot option identical to the original
+restart.fd ['sysVoid OS', 'Windows Boot Manager', 'BootManagerMenuApp', 'EFI Firmware Setup', 'UEFI QEMU HARDDISK QM00001 ']
+PASS: sysVoid first and one Windows boot option identical to the original
+win2.fd ['sysVoid OS', 'Windows Boot Manager', 'BootManagerMenuApp', 'EFI Firmware Setup', 'UEFI QEMU HARDDISK QM00001 ']
+PASS: sysVoid first and one Windows boot option identical to the original
+cold.fd ['sysVoid OS', 'Windows Boot Manager', 'BootManagerMenuApp', 'EFI Firmware Setup', 'UEFI QEMU HARDDISK QM00001 ']
+PASS: sysVoid first and one Windows boot option identical to the original

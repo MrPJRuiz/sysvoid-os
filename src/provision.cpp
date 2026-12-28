@@ -1,3 +1,4 @@
+#include "boot_order.h"
 #include "storage.h"
 #include "profile.h"
 #include "hardware.h"
@@ -95,6 +96,38 @@ int driver() {
     if (!run("/usr/sbin/update-initramfs",{"-u","-k","7.4-amd64"})) return fail("Cannot update initial RAM disk.");
     return 0;
 }
+// Some firmware discards HD() entries during removable-media startup.
+// Register a missing Microsoft loader behind sysVoid. Never mount the
+// Windows volume or replace /EFI/BOOT or /EFI/Microsoft on its ESP.
+bool ensureWindowsEntry(){
+    const QString tool="/usr/bin/efibootmgr";
+    const auto firmware=probe(tool,{"-v"});
+    if(firmware.isEmpty())return false;
+    QStringList candidates;
+    auto disks=probe("/usr/bin/lsblk",{"-nr","-o","KNAME,PKNAME,PARTTYPE,PARTUUID,RM"});
+    for(auto line:disks.split('\n')){
+        auto f=line.simplified().split(' ');
+        if(f.size()!=5 || f[4]!="0" || f[2].toLower()!="c12a7328-f81f-11d2-ba4b-00a0c93ec93b")continue;
+        auto disk="/dev/"+f[1], device="/dev/"+f[0];
+        if(probe("/usr/bin/lsblk",{"-ndo","TRAN",disk})=="usb")continue;
+        auto number=read("/sys/class/block/"+f[0]+"/partition");
+        if(number.toUInt()==0 || probe("/usr/bin/mdir",{"-i",device,"::/EFI/Microsoft/Boot/bootmgfw.efi"}).isEmpty()
+           || probe("/usr/bin/mdir",{"-i",device,"::/EFI/Microsoft/Boot/BCD"}).isEmpty())continue;
+        for(auto entry:firmware.split('\n')){
+            if(entry.contains(f[3],Qt::CaseInsensitive) &&
+               entry.contains("\\EFI\\Microsoft\\Boot\\bootmgfw.efi",Qt::CaseInsensitive))return true;
+        }
+        if(!candidates.isEmpty())return true; // no guessing between Windows installations
+        candidates={disk,number,f[3].toLower()};
+    }
+    if(candidates.isEmpty())return true;
+    QTemporaryFile options("/run/sysvoid-boot-XXXXXX");
+    auto data=selector::windowsOptions();
+    if(!options.open() || options.write(data)!=data.size() || !options.flush())return false;
+    if(!run(tool,{"--append-binary-args",options.fileName(),"--create","--index","1","--disk",candidates[0],"--part",candidates[1],
+                     "--label","Windows Boot Manager","--loader","\\EFI\\Microsoft\\Boot\\bootmgfw.efi"}))return false;
+    return !selector::windowsEntry(probe(tool,{"-v"}),{candidates.last()}).isEmpty();
+}
 int boot(QStringList args) {
     if (!args.contains("--target=x86_64-efi") || !QFile::exists(plan+"/disk")) return fail("Missing UEFI install plan.");
     auto esp=probe("/usr/bin/findmnt",{"-no","SOURCE","/boot/efi"});
@@ -115,6 +148,7 @@ int boot(QStringList args) {
     if (!number.toInt() || !run("/usr/bin/efibootmgr",{"--create","--disk",read(plan+"/disk"),
           "--part",number,"--label","sysVoid OS","--loader","\\EFI\\BOOT\\BOOTX64.EFI"}))
         return fail("Cannot register the new sysVoid OS UEFI entry.");
+    if(!ensureWindowsEntry())return fail("Cannot register Windows Boot Manager in firmware.");
     if(!profile::install(read(plan+"/picture")))
         QTextStream(stderr)<<"Account picture unavailable. Choose one in Settings."<<Qt::endl;
     if (gpu && QFile::exists(plan+"/hash")) {

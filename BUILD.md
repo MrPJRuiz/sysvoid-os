@@ -1,14 +1,14 @@
-# Build and test sysVoid OS Beta 44
+# Build and test sysVoid OS Beta 45
 
-The Beta 44 ISO was staged from the verified Beta 43 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
+The Beta 45 ISO was staged from the verified Beta 44 filesystem. The fresh bootstrap recipe includes the same upgrade stages. A full bootstrap from the rolling repositories has not been verified for this release.
 
 The Qt stage requires the pinned SDK and source archives, the Debian development packages listed in `build/all.sh` and the experimental source index. It builds Qt Base with relocation reduction disabled and skips early theme changes until a platform theme exists. Plasma Shell, KWin and the application menu are built with the matching SDK. The local runtime package registers the system library path, diverts the selected binaries and retains the distribution files. Regenerate the package after Qt, Plasma or Haruna updates. Run `build/test-qt37.sh` and `python3 /work/build/test-qt-loader37.py` from the builder's staging directory with proc mounted in the root. Boot the ISO through SDDM and verify the Plasma session even when all command-line checks pass.
 
 Use a dedicated disposable x86-64 Linux builder with Docker. The build mounts virtual filesystems in a chroot and needs a privileged container. Reserve at least 160 GiB for staging and another 16 GiB per test VM. This run used Debian under WSL2 and KVM.
 
-## Beta 44 desktop
+## Beta 45 desktop
 
-On a verified Beta 43 staging tree, compile this checkout with the CMake commands in `build/compile.sh` and run CTest. Skip its final install command for this incremental build. Apply `build/update43.sh` to install the packaged binaries against the pinned Qt runtime. Check the new package with `build/test-settings43.sh` in a private mount and network namespace. It exercises the real greeter helper on a temporary configuration and Steam recovery on a synthetic account. Run the other suites below, then `build/image.sh`, `build/test-media-graphics.sh` and `build/export.sh`. See [Beta 44 results](docs/beta44.md).
+On a verified Beta 44 staging tree, compile this checkout with the CMake commands in `build/compile.sh` and run CTest. Skip its final install command for this incremental build. Apply `build/update43.sh` to install the packaged binaries against the pinned Qt runtime. Check the new package with `build/test-settings43.sh` in a private mount and network namespace. It exercises the real greeter helper on a temporary configuration and Steam recovery on a synthetic account. Run `bash /work/build/test-selector45.sh` and the other suites below, then `build/image.sh`, `build/test-media-graphics.sh` and `build/export.sh`. See [Beta 45 results](docs/beta45.md).
 
 ## Beta 42 inputs
 

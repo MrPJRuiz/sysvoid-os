@@ -20,12 +20,12 @@ inline QIcon face() {
 inline QVBoxLayout *panel(QGridLayout *grid,int row,int col) {
     auto box=new QFrame;
     box->setObjectName("tile");
-    box->setStyleSheet(QString("QFrame#tile {background:%1;border-radius:12px} #tile QPushButton {border:none;background:transparent;text-align:left;padding:4px} #tile QPushButton:hover,#tile QPushButton:focus {background:%2}")
-        .arg(lake::dark()?"#394a5b":"#f8fcff",lake::dark()?"#486079":"#cce8ee"));
+    box->setStyleSheet(QString("QFrame#tile {background:%1;border-radius:17px;border:1px solid %3} #tile QPushButton {border:none;background:transparent;text-align:left;padding:4px} #tile QPushButton:hover,#tile QPushButton:focus {background:%2}")
+        .arg(lake::dark()?"#304254":"#ffffff",lake::dark()?"#486079":"#cce8ee",lake::dark()?"#455b6e":"#d6e4ee"));
     grid->addWidget(box,row,col);
     grid->setColumnStretch(col,1);
     auto v=new QVBoxLayout(box);
-    v->setContentsMargins(14,12,14,12);
+    v->setContentsMargins(18,14,18,14);
     v->setSpacing(5);
     return v;
 }
@@ -34,6 +34,10 @@ inline QPushButton *link(QBoxLayout *box,QString title,QString icon,QString targ
     b->setCursor(Qt::PointingHandCursor);
     b->setIconSize({22,22});
     b->setAccessibleName(title);
+    if(box->direction()==QBoxLayout::TopToBottom && (!box->parentWidget() || box->parentWidget()->objectName()!="tile")){
+        b->setObjectName("route");
+        b->setMinimumHeight(54);
+    }
     box->addWidget(b);
     QObject::connect(b,&QPushButton::clicked,b,[act,target]{act(target);});
     return b;
@@ -115,7 +119,7 @@ inline void home(QVBoxLayout *rows,Action act) {
         auto item=top->itemAt(i)->widget();
         item->setMinimumHeight(76);
         item->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
-        item->setStyleSheet("QPushButton{border:none;text-align:left;background:transparent} QPushButton:hover,QPushButton:focus{border:1px solid "+lake::accent()+"}");
+        item->setObjectName("route");
     }
     rows->addSpacing(12);
     auto g=new QGridLayout;

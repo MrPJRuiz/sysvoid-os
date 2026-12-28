@@ -10,7 +10,7 @@ trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/DEBIAN"
 cat >"$stage/DEBIAN/control" <<'PKG'
 Package: sysvoid-desktop-settings
-Version: 0.5.0~beta44
+Version: 0.5.0~beta45
 Architecture: amd64
 Maintainer: sysVoid OS <build@sysvoid.com>
 Depends: sysvoid-qt-runtime (= 6.12.1-1sysvoid42+icu79), pkexec

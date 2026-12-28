@@ -13,12 +13,12 @@
 static void addGamingControls(QVBoxLayout *rows) {
     auto card=[&](QString icon,QString title) {
         auto frame=new QFrame;
-        frame->setStyleSheet(QString("QFrame#gamingPanel {background:%1;border:1px solid %2;border-radius:12px}")
-            .arg(lake::dark()?"#394a5b":"#f8fcff",lake::dark()?"#738699":"#c0d5e1"));
+        frame->setStyleSheet(QString("QFrame#gamingPanel {background:%1;border:1px solid %2;border-radius:17px}")
+            .arg(appearance::card(),appearance::edge()));
         frame->setObjectName("gamingPanel");
         rows->addWidget(frame);
         auto grid=new QGridLayout(frame);
-        grid->setContentsMargins(18,13,18,13);
+        grid->setContentsMargins(20,16,20,16);
         grid->setHorizontalSpacing(15);
         grid->setVerticalSpacing(7);
         grid->setColumnStretch(1,1);
@@ -213,7 +213,7 @@ int main(int argc,char **argv) {
     pane->setContentsMargins(0,16,0,16);
     layout->addLayout(pane,1);
     auto title=new QLabel;
-    title->setStyleSheet("font-size:28px;font-weight:600;padding:8px 0 15px");
+    title->setStyleSheet("font-size:28px;font-weight:600;padding:8px 0 6px");
     title->setWordWrap(true);
     title->setTextFormat(Qt::RichText);
     auto header=new QHBoxLayout;
@@ -429,6 +429,17 @@ int main(int argc,char **argv) {
         rows->setSpacing(10);
         const auto page=pages[index].name;
         if(query.isEmpty()) {
+            auto hint=appearance::guidance(page);
+            if(parent(index)>=0 && page!="Appearance"){
+                for(const auto &entry:pages[parent(index)].rows)
+                    if(entry.action=="@"+page){hint=entry.detail;break;}
+            }
+            if(!hint.isEmpty()){
+                auto subtitle=appearance::label(hint,14);
+                subtitle->setTextFormat(Qt::PlainText);
+                rows->addWidget(subtitle);
+                rows->addSpacing(6);
+            }
             if(page=="Home")dashboard::home(rows,act);
             if(page=="Gaming")addGamingControls(rows);
             if(page=="Appearance"){
@@ -501,6 +512,7 @@ int main(int argc,char **argv) {
                 button->setObjectName("destination");
                 button->setCursor(Qt::PointingHandCursor);
                 button->setAccessibleName(r.title);
+                button->setAccessibleDescription(r.detail);
                 button->setMinimumHeight(75);button->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Minimum);
                 auto line=new QHBoxLayout(button);
                 line->setContentsMargins(20,13,21,13);
