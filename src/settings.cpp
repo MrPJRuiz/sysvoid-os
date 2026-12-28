@@ -177,32 +177,40 @@ int main(int argc,char **argv) {
     window.setWindowIcon(lake::icon("settings"));
     window.resize(1180,760);
     window.setObjectName("base");
-    lake::style(window);
+    appearance::style(window);
 
     auto layout=new QHBoxLayout(&window);
-    layout->setContentsMargins(14,14,34,16);
-    layout->setSpacing(34);
-    auto side=new QVBoxLayout;
-    layout->addLayout(side);
+    layout->setContentsMargins(0,0,26,0);
+    layout->setSpacing(29);
+    auto rail=new QFrame;
+    rail->setObjectName("navigation");
+    auto side=new QVBoxLayout(rail);
+    side->setContentsMargins(17,26,17,18);
+    side->setSpacing(15);
+    layout->addWidget(rail);
     auto profile=new QHBoxLayout;
     auto avatar=new lake::IconLabel(dashboard::face(),60);
     avatar->setObjectName("profilePhoto");
     profile->addWidget(avatar);
     auto user=qEnvironmentVariable("USER").toHtmlEscaped();
-    profile->addWidget(new QLabel("<b>"+user+"</b>"),1);
+    profile->setSpacing(14);
+    profile->addWidget(new QLabel("<b>"+user+"</b><br><span style='font-size:13px;color:"+appearance::muted()+"'>Local account</span>"),1);
     side->addLayout(profile);
     side->addSpacing(4);
     auto search=new QLineEdit;
-    search->setPlaceholderText("Find a setting");
+    search->setObjectName("find");
+    search->setPlaceholderText("Search settings");
+    search->addAction(lake::icon("pref-search"),QLineEdit::LeadingPosition);
     search->setClearButtonEnabled(true);
     side->addWidget(search);
     auto nav=new QListWidget;
-    nav->setFixedWidth(272);
-    nav->setStyleSheet("QListWidget::item {padding:7px 8px}");
-    nav->setIconSize({18,18});
+    nav->setFixedWidth(246);
+    nav->setSpacing(2);
+    nav->setIconSize({23,23});
     nav->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     side->addWidget(nav,1);
     auto pane=new QVBoxLayout;
+    pane->setContentsMargins(0,16,0,16);
     layout->addLayout(pane,1);
     auto title=new QLabel;
     title->setStyleSheet("font-size:28px;font-weight:600;padding:8px 0 15px");
@@ -229,7 +237,7 @@ int main(int argc,char **argv) {
     using Hardware=QPair<QString,QString>;
     QFutureWatcher<Hardware> hardware;
     auto formatRow=[](QString title,QString detail){
-        return title.toHtmlEscaped()+"<br><span style='font-size:13px'>"+detail.toHtmlEscaped()+"</span>";
+        return "<span style='font-size:16px;font-weight:600'>"+title.toHtmlEscaped()+"</span><br><span style='font-size:13px;color:"+appearance::muted()+"'>"+detail.toHtmlEscaped()+"</span>";
     };
     auto system=QSysInfo::machineHostName()+"  ·  Linux "+QSysInfo::kernelVersion();
     auto channel=sysvoid::read("/etc/sysvoid-os/channel");
@@ -418,11 +426,29 @@ int main(int argc,char **argv) {
         content->setObjectName("content");
         auto rows=new QVBoxLayout(content);
         rows->setContentsMargins(0,0,6,0);
-        rows->setSpacing(1);
+        rows->setSpacing(10);
         const auto page=pages[index].name;
         if(query.isEmpty()) {
             if(page=="Home")dashboard::home(rows,act);
             if(page=="Gaming")addGamingControls(rows);
+            if(page=="Appearance"){
+                appearance::scenes(rows,act);
+                controls::schedule(rows);
+                rows->addSpacing(6);
+                rows->addWidget(appearance::label("More ways to customize",18,true));
+            }
+            if(page=="Personalization"){
+                auto hero=appearance::panel(rows);
+                auto line=new QHBoxLayout;
+                hero->addLayout(line);
+                auto image=new QLabel;
+                image->setPixmap(appearance::picture(lake::currentScene(),{215,105}));
+                line->addWidget(image);line->addSpacing(14);
+                auto description=new QVBoxLayout;
+                description->addWidget(appearance::label("Your desktop",20,true));
+                description->addWidget(appearance::label("Choose a look for your apps, change the background or decide what appears when you lock your PC.",14));
+                line->addLayout(description,1);
+            }
             bool first=true;
             for(const auto &part:pages[index].parts){
                 if(part=="Home"||page=="Gaming")continue;
@@ -472,13 +498,14 @@ int main(int argc,char **argv) {
                     rows->addLayout(effects);
                 }
                 auto button=new QPushButton;
-                if(query.isEmpty()) button->setStyleSheet("QPushButton {border:none;border-radius:3px;padding:0} QPushButton:focus{border:2px solid "+lake::accent()+"}");
+                button->setObjectName("destination");
+                button->setCursor(Qt::PointingHandCursor);
                 button->setAccessibleName(r.title);
-                button->setMinimumHeight(62);
+                button->setMinimumHeight(75);button->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Minimum);
                 auto line=new QHBoxLayout(button);
-                line->setContentsMargins(18,8,21,8);
+                line->setContentsMargins(20,13,21,13);
                 line->setSpacing(15);
-                auto image=new lake::IconLabel(lake::icon(r.icon),22);
+                auto image=new lake::IconLabel(lake::icon(r.icon),32);
                 line->addWidget(image);
                 auto desc=new QLabel(formatRow(r.title,r.detail));
                 if(r.action=="@Graphics drivers" || r.action=="@Device security") desc->setObjectName(r.icon);
@@ -564,6 +591,8 @@ int main(int argc,char **argv) {
     }
     int initial=app.arguments().contains("--hardware")?ids.value("Hardware Center"):
         app.arguments().contains("--gaming")?ids.value("Gaming"):0;
+    int route=app.arguments().indexOf("--page");
+    if(route>0)initial=ids.value(app.arguments().value(route+1),initial);
     open(initial,false);
     QString current=lake::name();
     int mode=lake::choice();
@@ -571,7 +600,7 @@ int main(int argc,char **argv) {
         if (current==lake::name() && mode==lake::choice()) return;
         mode=lake::choice();
         current=lake::name();
-        lake::style(window);
+        appearance::style(window);
         window.setWindowIcon(lake::icon("settings"));
         for (int i=0; i<nav->count(); ++i) nav->item(i)->setIcon(lake::icon(pages[i].icon));
         avatar->setIcon(dashboard::face());

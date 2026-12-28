@@ -1,6 +1,7 @@
 #pragma once
 #include <unistd.h>
 #include "dashboard.h"
+#include "appearance.h"
 #include "inventory.h"
 #include "performance.h"
 #include "profile.h"
@@ -271,13 +272,11 @@ inline void populate(const QString &page,QVBoxLayout *rows,Action act) {
         link(rows,"Removable drives at sign-in and when attached","pref-usb","kcm_device_automounter",act);
         link(rows,"Device actions for drives, cameras and memory cards","pref-devices","kcm_solid_actions",act);
     } else if(page=="Themes"){
-        dashboard::personal(rows,act);
-        link(rows,"Global theme","pref-themes","kcm_lookandfeel",act);
-        link(rows,"Desktop style","pref-desk","kcm_desktoptheme",act);
-        link(rows,"Application style","pref-apps","kcm_style",act);
-
-        link(rows,"Icons","pref-personal","kcm_icons",act);
-        link(rows,"Window borders and buttons","pref-focus","kcm_kwindecoration",act);
+        appearance::destination(rows,"Global theme","Apply a matching set of colors, icons and window styles.","pref-themes","kcm_lookandfeel",act);
+        appearance::destination(rows,"Desktop style","Change panels, widgets and pop-up menus.","pref-desk","kcm_desktoptheme",act);
+        appearance::destination(rows,"Application style","Choose how buttons, checkboxes and menus look in apps.","pref-apps","kcm_style",act);
+        appearance::destination(rows,"Icons","Change the icon set across your desktop and apps.","pref-personal","kcm_icons",act);
+        appearance::destination(rows,"Window borders and buttons","Move the close button or choose a different title bar.","pref-focus","kcm_kwindecoration",act);
     } else if(page=="Fonts"){
         auto preview=new QLineEdit("The quick brown fox jumps over the lazy dog");
         auto chooser=new QFontComboBox;

@@ -51,6 +51,12 @@ int start(bool gpu) {
     if (d.exists() && !d.removeRecursively()) return fail("Cannot reset the installation plan.");
     if (::mkdir(plan.toUtf8().constData(),0700)) return fail("Cannot create the installation plan.");
     auto cleanup=qScopeGuard([&]{d.removeRecursively();});
+    if(disk["resize"].toBool()){
+        if(gpu)return fail("Prepare Windows before selecting drivers.");
+        storage::prepareWindows(token);
+        QTextStream(stdout)<<"SYSVOID_CHECK_WINDOWS"<<Qt::endl;
+        return 0;
+    }
     if (gpu) {
         if (!nvidia(adapters())) return fail("NVIDIA adapter not detected.");
         if (!checkBundle(false)) return fail("Offline NVIDIA bundle is damaged or incomplete. Recreate the USB.");

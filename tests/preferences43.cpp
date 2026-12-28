@@ -17,6 +17,20 @@ int main(int argc,char **argv) {
     qputenv("XDG_CACHE_HOME",tmp.path().toUtf8());
     qputenv("DBUS_SESSION_BUS_ADDRESS","unix:path=/nonexistent-sysvoid-test");
     QApplication app(argc,argv);
+    solar::Place ny{"New York",40.7128,-74.006};
+    QTimeZone east("America/New_York");
+    auto june=solar::times(QDate(2026,6,21),ny,east);
+    auto winter=solar::times(QDate(2026,12,21),ny,east);
+    REQUIRE(preferences::ordered(june) && preferences::ordered(winter));
+    REQUIRE(qAbs(june[0]-325)<6 && qAbs(june[2]-1231)<6);
+    REQUIRE(qAbs(winter[0]-436)<6 && qAbs(winter[2]-992)<6);
+    auto before=solar::times(QDate(2026,3,7),ny,east);
+    auto after=solar::times(QDate(2026,3,8),ny,east);
+    REQUIRE(after[0]-before[0]>55 && after[0]-before[0]<62);
+    REQUIRE(solar::times(QDate(2026,6,21),{"",85,0},east).isEmpty());
+    REQUIRE(solar::times(QDate(2026,6,21),{},east).isEmpty());
+    REQUIRE(preferences::ordered(solar::times(QDate(2026,2,10),{"Sydney",-33.86,151.2},QTimeZone("Australia/Sydney"))));
+    REQUIRE(solar::cities().value("America/New_York").valid());
     QWidget panel;
     auto rows=new QVBoxLayout(&panel);
     controls::schedule(rows);
@@ -48,7 +62,8 @@ int main(int argc,char **argv) {
     REQUIRE(!preferences::enabled("preload",true));
     click("Still");
     REQUIRE(!QSettings(preferences::motionPath(),QSettings::IniFormat).value("animate",true).toBool());
-    auto cache=panel.findChild<QComboBox*>();
+    QComboBox *cache=nullptr;
+    for(auto c:panel.findChildren<QComboBox*>())if(c->accessibleName()=="Mesa shader cache limit")cache=c;
     REQUIRE(cache && cache->accessibleName()=="Mesa shader cache limit");
     for(int gb:{1,2,4,8,0}){
         cache->setCurrentIndex(cache->findData(gb));

@@ -829,7 +829,6 @@ inline void extras(QString page,QVBoxLayout *rows,Action act){
     }else if(page=="App permissions"){
         permissions(rows);
     }else if(page=="Colors"){
-        dashboard::personal(rows,act);
         link(rows,"Color schemes and contrast","pref-colors","kcm_colors",act);
     }else if(page=="Startup"){
         QDir folder(QDir::homePath()+"/.config/autostart");

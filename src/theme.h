@@ -24,7 +24,8 @@ inline int choice() {
 inline int currentScene() {
     int mode = choice();
     if(mode!=automatic)return mode;
-    const auto t=preferences::times();
+    auto t=QSettings("sysvoid-os","sysvoid-os").value("sunSchedule",false).toBool()?solar::today(solar::saved()):QList<int>{};
+    if(!preferences::ordered(t))t=preferences::times();
     const int minute=QTime::currentTime().msecsSinceStartOfDay()/60000;
     return minute<t[0]||minute>=t[3]?night:minute<t[1]?sunrise:minute<t[2]?day:sunset;
 }

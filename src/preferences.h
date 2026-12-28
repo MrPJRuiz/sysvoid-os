@@ -1,4 +1,5 @@
 #pragma once
+#include "solar.h"
 #include <QtCore>
 #include "boost.h"
 

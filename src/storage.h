@@ -44,5 +44,6 @@ inline bool preserved(const QJsonObject &old, const QJsonObject &now, bool share
 }
 QJsonArray inspect();
 QJsonObject approved(QString token);
+void prepareWindows(QString token);
 QJsonArray partition(QString token);
 }

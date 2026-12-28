@@ -1,0 +1,133 @@
+dff5966356873f7c3801aa9a220e261f046be728bd421f98f93b1b5b6832c14c  sysvoid-os-0.5.0-beta.44-amd64.iso
+1/8 Test #1: scene-boundaries .................   Passed    0.07 sec
+2/8 Test #2: storage-policy ...................   Passed    0.01 sec
+3/8 Test #3: steam-options ....................   Passed    0.02 sec
+4/8 Test #4: quiet-hours ......................   Passed    0.03 sec
+5/8 Test #5: boost-and-display ................   Passed    0.01 sec
+6/8 Test #6: enrollment-dialog ................   Passed    0.21 sec
+7/8 Test #7: advanced-settings ................   Passed    0.04 sec
+8/8 Test #8: desktop-preferences ..............   Passed    0.04 sec
+100% tests passed out of 8
+qt37 PASS
+settings30 PASS
+watch PASS
+firstboot29 PASS
+display31 PASS
+performance33 PASS
+responsive32 PASS
+speed28 PASS
+theme PASS
+files PASS
+store PASS
+graphics PASS
+offline PASS
+stable PASS
+ports27 PASS
+updates39 PASS
+updates40 PASS
+updates41 PASS
+updates42 PASS
+settings43 PASS
+1239/1239 Qt consumers passed
+"SysVoidDay" 99 distinct Settings icons
+"SysVoidNight" 99 distinct Settings icons
+10 sections, 51 pages checked
+Checked 6599 ELF files for retired dependencies
+240/240 updated ELF objects passed dependency and relocation checks
+532/532 updated ELF objects passed dependency and relocation checks
+931/931 updated ELF objects passed dependency and relocation checks
+707/707 updated ELF objects passed dependency and relocation checks
+WebEngine Unicode and legacy case folding QVariant(bool, true)
+Verified offline graphics packages in preview.iso
+PASS
+kcm_access 0
+kcm_app-permissions 0
+kcm_autostart 0
+kcm_baloofile 0
+kcm_bluetooth 0
+kcm_bolt 0
+kcm_clock 0
+kcm_colors 0
+kcm_componentchooser 0
+kcm_cursortheme 0
+kcm_desktoptheme 0
+kcm_device_automounter 0
+kcm_disks 0
+kcm_filetypes 0
+kcm_firewall 0
+kcm_firmware_security 0
+kcm_fontinst 0
+kcm_fonts 0
+kcm_gamecontroller 0
+kcm_icons 0
+kcm_keyboard 0
+kcm_keys 0
+kcm_kscreen 0
+kcm_kup 0
+kcm_kwin_effects 0
+kcm_kwin_virtualdesktops 0
+kcm_kwindecoration 0
+kcm_kwinoptions 0
+kcm_kwinrules 0
+kcm_kwinscreenedges 0
+kcm_kwintouchscreen 0
+kcm_kwinxwayland 0
+kcm_lookandfeel 0
+kcm_mouse 0
+kcm_network 0
+kcm_networkmanagement 0
+kcm_nighttime 0
+kcm_notifications 0
+kcm_pci 0
+kcm_plasmasearch 0
+kcm_powerdevilprofilesconfig 0
+kcm_printer_manager 0
+kcm_proxy 0
+kcm_pulseaudio 0
+kcm_recentFiles 0
+kcm_regionandlang 0
+kcm_screenlocker 0
+kcm_smserver 0
+kcm_solid_actions 0
+kcm_soundtheme 0
+kcm_spellchecking 0
+kcm_style 0
+kcm_tablet 0
+kcm_touchpad 0
+kcm_touchscreen 0
+kcm_usb 0
+kcm_users 0
+kcm_virtualkeyboard 0
+kcm_wallpaper 0
+
+No problems found. 1542077 free sectors (753.0 MiB) available in 2
+segments, the largest of which is 1540063 (752.0 MiB) in size.
+base [(2048, 524288), (526336, 32768), (559104, 250341376), (250900480, 1314816)]
+PASS
+
+No problems found. 85428157 free sectors (40.7 GiB) available in 3
+segments, the largest of which is 83886080 (40.0 GiB) in size.
+resized [(2048, 524288), (526336, 32768), (559104, 166455296), (250900480, 1314816)]
+PASS
+
+No problems found. 85428157 free sectors (40.7 GiB) available in 3
+segments, the largest of which is 83886080 (40.0 GiB) in size.
+checked [(2048, 524288), (526336, 32768), (559104, 166455296), (250900480, 1314816)]
+PASS
+newinstall [(2048, 524288), (526336, 32768), (559104, 166455296), (250900480, 1314816), (167014400, 1048576), (168062976, 82837504)]
+partition 1 byte-identical during Linux installation
+partition 2 byte-identical during Linux installation
+partition 3 byte-identical during Linux installation
+partition 4 byte-identical during Linux installation
+
+No problems found. 1542077 free sectors (753.0 MiB) available in 2
+segments, the largest of which is 1540063 (752.0 MiB) in size.
+PASS
+Windows before resize
+254bcc3fc4f27172636df4bf32de9f107f620d559b20d760197e452b97453917 134217728 /Verify/large.dat
+1ced0852bfb358305e7d8fe29f5eb75f6adcb102f5e970e4dd1a6dbdf9f4749a 21 /Verify/notes.txt
+f8f6599de9b8a27f4dbabd996b9d2a02a55640f87ee523338c43cfbe74cd9443 360448 /Verify/sample.exe
+Windows after disk check
+254bcc3fc4f27172636df4bf32de9f107f620d559b20d760197e452b97453917 134217728 /Verify/large.dat
+1ced0852bfb358305e7d8fe29f5eb75f6adcb102f5e970e4dd1a6dbdf9f4749a 21 /Verify/notes.txt
+f8f6599de9b8a27f4dbabd996b9d2a02a55640f87ee523338c43cfbe74cd9443 360448 /Verify/sample.exe

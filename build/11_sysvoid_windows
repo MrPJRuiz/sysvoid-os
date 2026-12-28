@@ -7,7 +7,9 @@ if [ "$grub_platform" = efi ]; then
     if search --no-floppy --file --set=sysvoid_windows /EFI/Microsoft/Boot/bootmgfw.efi; then
         if [ -f "($sysvoid_windows)/EFI/Microsoft/Boot/BCD" ]; then
             menuentry 'Windows Boot Manager' --class windows --id sysvoid-windows "$sysvoid_windows" {
-                chainloader "($2)/EFI/Microsoft/Boot/bootmgfw.efi"
+                # Resolve the loader and its BCD store on the same Windows ESP.
+                set root="$2"
+                chainloader /EFI/Microsoft/Boot/bootmgfw.efi
             }
         fi
     fi

@@ -1,4 +1,5 @@
 #include "storage.h"
+#include <unistd.h>
 #include "hardware.h"
 #include <cerrno>
 #include <QThread>
@@ -155,6 +156,8 @@ QJsonObject shrink(const QJsonObject &choice,qint64 first) {
             cmd("/usr/sbin/blockdev",{"--getsize64",path}).toLongLong()==newSize*512,
             "Could not verify the shortened Windows partition. No new partitions formatted.");
     ntfsHeader(path,newSize*512);
+    QFile guardDevice(disk);
+    require(guardDevice.open(QIODevice::ReadOnly) && ::fsync(guardDevice.handle())==0,"Cannot flush the new Windows layout. Stop and check the drive.");
     return expected;
 }
 
@@ -217,7 +220,7 @@ QJsonObject candidate(QJsonObject d){
             } else if(type==data) {
                 require(child["fstype"]=="ntfs","Only unencrypted NTFS basic data volumes are supported on a shared drive.");
                 try {checkClean(path);}
-                catch(const QString &) {throw QString("NTFS is busy, hibernated or needs checking. Check it in Windows and shut down fully.");}
+                catch(const QString &) {throw QString("Windows volume is busy or needs a disk check. After resizing, run chkdsk %SystemDrive% /f in an administrator Command Prompt, schedule it and restart Windows. Verify your files and fully shut down.");}
                 win=p;
                 dataNumber=n;
                 ++dataCount;
@@ -230,7 +233,7 @@ QJsonObject candidate(QJsonObject d){
                      shared?t["lastlba"].toInteger():sectors-MiB/sector-1);
     QJsonObject option;
     QString reason="No contiguous 32 GiB gap. Automatic shrinking needs one supported Windows NTFS partition.";
-    if(shared && sector==512 && dataCount==1){
+    if(shared && !gap.count && sector==512 && dataCount==1){
         try {option=resizeOption(win,dataNumber,used,t["lastlba"].toInteger());}
         catch(const QString &why){reason="Cannot shrink Windows. Fully shut down Windows, disable Fast Startup and check the volume. "+why;}
     }
@@ -272,7 +275,7 @@ QJsonObject approved(QString token) {
         if(d["token"]!=fields[0]) continue;
         auto win=d["windows"].toObject();
         qint64 sectors=qint64(size)*GiB/d["sector"].toInt();
-        if(fields[2]=="shrink"){
+        if(fields[2]=="prepare-windows"){
             require(!win.isEmpty() && size<=win["limit"].toInteger() && size*GiB>win["adjacent"].toInteger(),
                     "Requested shrink exceeds Windows limits.");
             d.insert("first",win["end"].toInteger()-sectors);
@@ -284,7 +287,9 @@ QJsonObject approved(QString token) {
     throw QString("Disk or partition layout changed. Restart setup.");
 }
 
-QJsonArray partition(QString token) {
+// Resize and allocation are mutually exclusive. Windows must process the
+// pending NTFS check before inspection can offer the newly vacant space.
+static QJsonArray execute(QString token,bool preparing) {
     auto choice=approved(token);
     auto disk=choice["path"].toString();
     auto seq=choice["seq"].toString();
@@ -308,7 +313,11 @@ QJsonArray partition(QString token) {
     quint64 active=0;
     require(ioctl(guard.handle(),BLKGETDISKSEQ,&active)==0 && active==seq.toULongLong(),"Disk identity changed.");
     require(approved(token)==choice,"Layout changed. No space allocated.");
-    if(choice["resize"].toBool()) old=shrink(choice,start);
+    require(preparing==choice["resize"].toBool(),"Wrong installation stage. Inspect the disk again.");
+    if(preparing){
+        shrink(choice,start);
+        return {};
+    }
     QStringList args{"--set-alignment=1"};
     for(const auto &p:fresh){
         require(!QFile::exists(node(disk,p.n)),"Partition number already in use.");
@@ -351,4 +360,6 @@ QJsonArray partition(QString token) {
     }
     return mounts;
 }
+void prepareWindows(QString token) { execute(token,true); }
+QJsonArray partition(QString token) { return execute(token,false); }
 }

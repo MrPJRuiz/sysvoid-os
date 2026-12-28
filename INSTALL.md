@@ -1,10 +1,10 @@
-# sysVoid OS Beta 43 PC test guide
+# sysVoid OS Beta 44 PC test guide
 
 This is an experimental x86-64 UEFI image. Use a spare machine and an expendable disk. Physical hardware, GPU acceleration, Wi-Fi and suspend still need testing. Keep a recovery drive and backups of important files and any disk-encryption recovery keys available.
 
-**Windows resize is experimental.** The Beta 43 simulated resize preserved the six sampled files, but the resized NTFS volume was flagged dirty. The verification tool needed forced reads. A real Windows boot and filesystem check remain unverified. Use an expendable test disk and avoid resizing your everyday Windows installation.
+**Windows resize is a separate first step.** The installer stops after preparing space. Boot Windows to complete the filesystem check and verify your files, then return to the USB. Never bypass a pending check. A successful VM test cannot guarantee recovery on another machine.
 
-**Disk encryption is off by default.** Beta 43 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
+**Disk encryption is off by default.** Beta 44 creates a plain ext4 system partition on both separate and shared drives. Setup offers no encryption option. Your login password does not encrypt your files. Secure Boot and NVIDIA key enrollment are independent of disk encryption. Setup does not turn off Windows BitLocker.
 
 ## Prepare Windows first
 
@@ -15,8 +15,10 @@ Back up your files and make a recovery drive. Verify that Windows starts in UEFI
 1. Verify your backup on another device. Connect AC power. Finish Windows updates, disable Fast Startup and fully shut down Windows. Do not suspend or hibernate it. No advance partition resizing in Windows is necessary for eligible disks.
 2. Start setup and let the disk scan finish. Select **Unallocated space** if there is enough room. Otherwise choose **Shrink Windows** on the correct disk. Compare the device name, size, model and serial suffix when available.
 3. Set the space for sysVoid OS with the slider or the GiB field. The total includes 512 MiB for its own EFI partition. Review the old and new Windows sizes. The installer uses any adjacent gap after Windows before taking space from NTFS. For example, a 40 GiB allocation with no gap leaves 72 GiB on a 112 GiB Windows volume.
-4. Acknowledge your backup and the resize risk, then confirm the displayed sizes. No resizing starts until you also approve **Install** in Calamares. Stop before that point if the plan is unexpected. After installation begins, do not interrupt it, suspend, disconnect drives or cut power.
-5. After the installation and any MOK enrollment, boot Windows. Let its scheduled disk check finish even if it restarts. Verify sign-in, files and recovery access before relying on this installation. If setup fails after resizing, stop. Do not reformat, delete existing partitions, or attempt another install before checking the disk and backup.
+4. If using existing unallocated space, continue directly to installation. For a shrink, verify the displayed sizes, check both acknowledgments and select **Prepare space**. **Confirming the warning starts the resize immediately.** Keep the machine powered on until setup says that the space is prepared. No Linux partitions are created in this step.
+5. Shut down, remove the USB and boot Windows Boot Manager. Do not skip any disk check. If Windows goes straight to the desktop, open Command Prompt as administrator and run `fsutil dirty query %SystemDrive%`. If the volume is dirty, run `chkdsk %SystemDrive% /f`, accept scheduling at restart and choose **Restart**. Allow the check and any further restarts to complete. See [Microsoft's disk check instructions](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk).
+6. Verify that Windows signs in, your files are intact and the volume is no longer dirty. Stop if any checks fail. Hold Shift while choosing Shut down in Windows. Start the USB again and choose **Unallocated space** on the same drive. Verify the size before continuing. If the drive is still blocked, investigate in Windows and do not resize again.
+7. After installing and completing any MOK enrollment, select **Windows Boot Manager** from the boot menu and verify sign-in and your files again.
 
 **Eligibility.** This beta resizes one recognized Windows system volume on a healthy basic GPT with a single Microsoft EFI partition. It requires clean, unmounted, unencrypted NTFS, 512-byte logical sectors, 4 KiB clusters and MiB-aligned boundaries. It checks the Windows system hive and EFI loader. The minimum sysVoid OS allocation is 32 GiB. Windows keeps at least 64 GiB and at least 20 GiB or 20% above the NTFS minimum, whichever safety margin is larger. A final read-only rehearsal can still reject a proposed size.
 
@@ -30,11 +32,13 @@ Choose **Blank drive** for a spare internal disk with at least 32 GiB of usable 
 
 Start the **sysVoid OS** UEFI entry first. Select Windows Boot Manager with the arrow keys and Enter, or wait ten seconds for sysVoid OS. Setup registers the new entry in firmware and may change boot order. Test both choices. The original Windows Boot Manager firmware entry can still be selected directly if available.
 
+If the next startup goes straight to Windows, open the firmware boot menu and select **sysVoid OS**. In firmware setup, put **sysVoid OS** first in the UEFI boot order to show the selector by default. Leave Windows Boot Manager available. This occurred after the first Windows sign-in during the Beta 44 virtual machine test.
+
 The selector looks for the standard Microsoft EFI loader and its BCD store each boot. It supports a single Windows installation. If Windows is missing, remove any external media, check that the firmware sees both disks, then try Windows Boot Manager directly. Do not format partitions or reset firmware keys.
 
 ## Start with a live test
 
-1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.43-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.43-amd64.iso -Algorithm SHA256`. Stop if the values differ.
+1. Compare the SHA-256 of the ISO with its [checksum](docs/sysvoid-os-0.5.0-beta.44-amd64.iso.sha256). In PowerShell use `Get-FileHash .\sysvoid-os-0.5.0-beta.44-amd64.iso -Algorithm SHA256`. Stop if the values differ.
 2. Write the image to a spare USB stick of 8 GB or more using a raw image writer. In Rufus choose DD mode if prompted. Verify the stick's size and model before writing. This erases the stick.
 3. Use the PC's one-time UEFI boot menu. Leave Secure Boot on for the signed-boot test. If the firmware rejects the image, record the error and stop. Do not delete or replace firmware keys.
 4. Choose **Try sysVoid OS**. Check the display, keyboard, mouse, audio and network. Open Settings → System → Graphics drivers. Stop if the live environment fails to work reliably.

@@ -4,12 +4,13 @@ set -euo pipefail
 cd /build
 test -f /.dockerenv
 test -f root/var/lib/dpkg/status
+install -m755 /work/build/11_sysvoid_windows root/etc/grub.d/11_sysvoid_windows
 stage=$(mktemp -d /build/desktop43.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/DEBIAN"
 cat >"$stage/DEBIAN/control" <<'PKG'
 Package: sysvoid-desktop-settings
-Version: 0.5.0~beta43
+Version: 0.5.0~beta44
 Architecture: amd64
 Maintainer: sysVoid OS <build@sysvoid.com>
 Depends: sysvoid-qt-runtime (= 6.12.1-1sysvoid42+icu79), pkexec
@@ -21,6 +22,8 @@ for name in settings files os saver welcome remote appimage tasks;do
     install -Ds "native/sysvoid-$name" "$dest"
     patchelf --set-rpath '$ORIGIN/../lib' "$dest"
 done
+install -Ds native/sysvoid-setup "$stage/usr/bin/sysvoid-setup"
+install -Ds native/sysvoid-provision "$stage/usr/sbin/sysvoid-provision"
 for name in steam warm;do
     install -Ds "native/sysvoid-$name" "$stage/usr/libexec/sysvoid-$name"
 done

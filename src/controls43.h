@@ -1,6 +1,7 @@
 #pragma once
 #include "detail_pages.h"
 #include "preferences.h"
+#include "appearance.h"
 
 namespace controls {
 using details::note;
@@ -11,8 +12,8 @@ inline QVBoxLayout *fold(QVBoxLayout *rows,QString title,bool expanded=false) {
     auto button=new QPushButton;
     button->setAccessibleName(title);
     button->setCheckable(true);
-    button->setMinimumHeight(43);
-    button->setStyleSheet("text-align:left; padding-left:14px; font-weight:600;");
+    button->setMinimumHeight(49);
+    button->setObjectName("subtle");
     auto box=new QWidget;
     auto body=new QVBoxLayout(box);
     body->setContentsMargins(12,6,4,10);
@@ -42,39 +43,88 @@ inline QCheckBox *option(QVBoxLayout *rows,QString key,QString title,bool def=fa
     return c;
 }
 inline void schedule(QVBoxLayout *rows){
-    auto area=fold(rows,"Automatic theme schedule");
-    note(area,"Choose when each desktop scene starts. The login screen uses the system schedule. Night Light has its own color temperature schedule.");
+    using appearance::label;
+    auto area=appearance::panel(rows);
+    auto line=new QHBoxLayout;
+    line->addWidget(new lake::IconLabel(lake::icon("pref-time"),30));
+    line->addSpacing(6);
+    line->addWidget(label("Daily schedule",18,true),1);
+    auto mode=new QComboBox;
+    mode->addItems({"Fixed times","Local sunrise & sunset"});
+    mode->setAccessibleName("Daily schedule");
+    line->addWidget(mode);area->addLayout(line);
+    auto where=new QHBoxLayout;
+    auto location=label("");
+    auto change=new QPushButton("Change location");
+    where->addWidget(location,1);where->addWidget(change);area->addLayout(where);
+    auto hint=label("");area->addWidget(hint);
     QList<QTimeEdit*> fields;
-    auto form=new QFormLayout;
+    auto form=new QHBoxLayout;
     area->addLayout(form);
-    auto times=preferences::times();
-    for(QString label:{"Sunrise","Day","Sunset","Night"}){
-        auto t=new QTimeEdit(QTime(0,0).addSecs(60*times.at(fields.size())));
-        t->setDisplayFormat("h:mm AP");
-        t->setAccessibleName(label);
-        fields<<t;form->addRow(label,t);
+    for(QString name:{"Sunrise","Day","Sunset","Night"}){
+        auto t=new QTimeEdit;
+        t->setDisplayFormat("h:mm AP");t->setAccessibleName(name);
+        auto column=new QVBoxLayout;
+        column->setSpacing(5);column->addWidget(label(name,14,true));column->addWidget(t);
+        form->addLayout(column,1);fields<<t;
     }
-    auto status=new QLabel;
     auto apply=new QPushButton("Apply schedule");
+    apply->setObjectName("go");
     auto reset=new QPushButton("Restore default times");
-    performance::row(area,{apply,reset});
-    area->addWidget(status);
+    auto status=label("");
+    auto buttons=new QHBoxLayout;
+    buttons->addWidget(status,1);buttons->addWidget(reset);buttons->addWidget(apply);
+    area->addLayout(buttons);
+    auto refresh=[=]{
+        QSettings prefs("sysvoid-os","sysvoid-os");
+        const bool local=prefs.value("sunSchedule",false).toBool();
+        QSignalBlocker block(mode);
+        mode->setCurrentIndex(local);
+        auto p=solar::saved();
+        auto times=local?solar::today(p):preferences::times();
+        auto fallback=!preferences::ordered(times);
+        if(fallback)times=preferences::times();
+        location->setText(p.name+"    ·    "+QDate::currentDate().toString("MMM d")+"    ·    Calculated on this device");
+        location->setVisible(local);change->setVisible(local);
+        hint->setText(local?(fallback?"No usable daylight range today. Using your fixed times.":
+            "Sunrise and sunset follow the sun. Day and night begin up to an hour later."):
+            "Select a time to edit it. Applying this schedule turns on Automatic.");
+        apply->setVisible(!local);reset->setVisible(!local);status->setVisible(!local);
+        for(int i=0;i<4;++i){
+            auto t=fields[i];
+            t->setReadOnly(local);
+            t->setButtonSymbols(QAbstractSpinBox::NoButtons);
+            t->setTime(QTime(0,0).addSecs(60*times[i]));
+            t->setStyleSheet(local?"font-size:20px;font-weight:600;border:none;background:transparent;padding:0;color:"+lake::accent():"");
+        }
+    };
+    refresh();
+    QObject::connect(mode,&QComboBox::activated,mode,[=](int i){
+        if(i && !QSettings("sysvoid-os","sysvoid-os").value("sunSchedule",false).toBool())
+            appearance::chooseLocation(mode);
+        if(!i)QSettings("sysvoid-os","sysvoid-os").setValue("sunSchedule",false);
+        refresh();
+    });
+    QObject::connect(change,&QPushButton::clicked,change,[=]{appearance::chooseLocation(change);refresh();});
+    auto timer=new QTimer(mode);
+    QObject::connect(timer,&QTimer::timeout,mode,[=]{if(mode->currentIndex())refresh();});
+    timer->start(60000);
     auto save=[=](bool restore){
-        QList<int> ordered;
-        QVariantList values;
+        QList<int> ordered;QVariantList values;
         for(int i=0;i<4;++i){
             if(restore)fields[i]->setTime(QTime(0,0).addSecs(60*preferences::defaults[i]));
             int minutes=fields[i]->time().msecsSinceStartOfDay()/60000;
             ordered<<minutes;values<<minutes;
         }
-        if(!preferences::ordered(ordered)){status->setText("Choose four increasing times, starting with sunrise.");return;}
+        if(!preferences::ordered(ordered)){status->setText("Choose four increasing times.");return;}
         QSettings prefs("sysvoid-os","sysvoid-os");
-        prefs.setValue("sceneTimes",values);
+        prefs.setValue("sceneTimes",values);prefs.setValue("sunSchedule",false);prefs.setValue("scene",lake::automatic);
         prefs.sync();
-        status->setText(prefs.status()==QSettings::NoError?"Saved for Automatic mode.":"Could not save times.");
+        status->setText(prefs.status()==QSettings::NoError?"Saved":"Could not save times.");
     };
     QObject::connect(apply,&QPushButton::clicked,apply,[save]{save(false);});
     QObject::connect(reset,&QPushButton::clicked,reset,[save]{save(true);});
+    area->addWidget(label("The login screen keeps its own schedule. Night Light adjusts screen warmth separately."));
 }
 inline void weather(QVBoxLayout *rows){
     auto box=new QCheckBox("Show local weather on the login screen");

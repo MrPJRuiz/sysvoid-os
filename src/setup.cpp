@@ -168,7 +168,7 @@ int main(int argc,char **argv) {
     buttons->addWidget(next);
     auto refresh=[&] {
         bool enroll=gpu->isChecked() && sb=="Enabled";
-        next->setText(enroll?"Review Secure Boot":"Continue");
+        next->setText(choices->currentData().toJsonObject()["resize"].toBool()?"Prepare space":enroll?"Review Secure Boot":"Continue");
         next->setEnabled(choices->currentIndex()>0 && confirm->isChecked() && (consent->isHidden() || consent->isChecked()));
     };
     auto updateSize=[&] {
@@ -180,7 +180,7 @@ int main(int argc,char **argv) {
         auto size=amount->value();
         if(d["resize"].toBool()){
             auto remaining=win["bytes"].toInteger()+win["adjacent"].toInteger()-size*storage::GiB;
-            details->setText(QString("Windows on %1   %2 → %3 GiB\nAllocate %4 GiB to sysVoid OS, including 512 MiB for boot. Resizing can cause data loss. Windows may check the disk on startup.")
+            details->setText(QString("Windows on %1   %2 → %3 GiB\nFree %4 GiB, then restart into Windows for its disk check. Return to the USB to install. Resizing can cause data loss.")
                 .arg(win["device"].toString()).arg(win["bytes"].toInteger()/double(storage::GiB),0,'f',2)
                 .arg(remaining/double(storage::GiB),0,'f',2).arg(size));
         } else details->setText((d["shared"].toBool()?QString("Keep existing partitions. "):QString("Create a new GPT on the blank disk. "))+
@@ -192,6 +192,7 @@ int main(int argc,char **argv) {
         auto win=d["windows"].toObject();
         bool resize=d["resize"].toBool();
         consent->setVisible(resize);
+        gpu->setEnabled(!resize && sb!="Unknown");
         slider->setVisible(!d.isEmpty());
         caption->setVisible(!d.isEmpty());
         amount->setVisible(!d.isEmpty());
@@ -223,11 +224,29 @@ int main(int argc,char **argv) {
     QProcess helper;
     QObject::connect(next,&QPushButton::clicked,[&]{
         auto disk=choices->currentData().toJsonObject();
-        if(!next->isEnabled()) return;
+        if(!next->isEnabled() || helper.state()!=QProcess::NotRunning) return;
         bool resize=disk["resize"].toBool();
         if(resize && QMessageBox::warning(&window,"Confirm Windows resize",details->text()+
-                "\n\nThe resize starts only after you confirm Install in the next wizard. Continue?",
+                "\n\nShrink Windows now? This changes your disk immediately. Only continue with a verified backup and reliable power.\n\nSetup will stop after resizing. Boot Windows and let it finish checking the disk before installing sysVoid OS.",
                 QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
+        if(resize){
+            helper.start("/usr/bin/sudo",{"-n","/usr/sbin/sysvoid-provision","--standard"});
+            if(!helper.waitForStarted()){
+                QMessageBox::critical(&window,"Prepare space",helper.errorString());
+                return;
+            }
+            helper.write(disk["token"].toString().toUtf8()+":"+QByteArray::number(amount->value())+":prepare-windows\n");
+            helper.closeWriteChannel();
+            auto progress=new QProgressDialog("Preparing space for sysVoid OS…\nKeep the PC powered on. This can take a while.",QString(),0,0,&window);
+            progress->setWindowFlags(Qt::Dialog|Qt::CustomizeWindowHint|Qt::WindowTitleHint);
+            progress->setWindowModality(Qt::ApplicationModal);
+            progress->setCancelButton(nullptr);
+            window.hide();
+            progress->show();
+            app.setQuitOnLastWindowClosed(false);
+            QObject::connect(&helper,&QProcess::finished,progress,&QWidget::hide);
+            return;
+        }
         if (gpu->isChecked() && sb=="Enabled") {
             pin=enrollment::generate();
             if (!enrollment::instructions(&window,pin)) return;
@@ -239,16 +258,23 @@ int main(int argc,char **argv) {
             QMessageBox::critical(&window,"Setup",helper.errorString());
             return;
         }
-        helper.write(disk["token"].toString().toUtf8()+":"+QByteArray::number(amount->value())+(resize?":shrink\n":":free\n"));
+        helper.write(disk["token"].toString().toUtf8()+":"+QByteArray::number(amount->value())+":free\n");
         if (gpu->isChecked() && sb=="Enabled") helper.write(pin.toLatin1()+"\n");
         helper.write(picture.toLatin1()+"\n");
         helper.closeWriteChannel();
         window.hide();
     });
     QObject::connect(&helper,&QProcess::finished,[&](int status,QProcess::ExitStatus exit){
+        const auto result=helper.readAllStandardOutput();
         if (status || exit!=QProcess::NormalExit)
             QMessageBox::warning(nullptr,"Setup",QString::fromUtf8(helper.readAllStandardError().right(900)));
-        else if(helper.readAllStandardOutput().contains("SYSVOID_SHORT_MOK"))
+        else if(result.contains("SYSVOID_CHECK_WINDOWS"))
+            QMessageBox::information(nullptr,"Space prepared  ·  Check Windows next",
+                "1. Shut down, remove the USB and start Windows Boot Manager.\n\n"
+                "2. Do not skip the disk check. If it never runs, open Command Prompt as administrator in Windows. Run chkdsk %SystemDrive% /f, agree to schedule the check and restart Windows.\n\n3. Sign in, verify your files and check that Windows reports no outstanding errors. Stop if anything looks wrong.\n\n"
+                "4. Hold Shift while choosing Shut down in Windows. Boot this USB again and choose Unallocated space on the same drive.\n\n"
+                "No sysVoid partitions were created. Setup requires a clean Windows volume before installation.");
+        else if(result.contains("SYSVOID_SHORT_MOK"))
             QMessageBox::warning(nullptr,"Secure Boot","Enrollment was queued, but the 30-second timeout was not accepted. Press a key immediately on the blue screen.");
         app.quit();
     });

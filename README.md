@@ -1,12 +1,12 @@
 # sysVoid OS
 
-A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual and navigation references and artwork only. Beta 43 contains no Prism OS or WildOS application code.
+A Linux desktop for gaming, work and local control. The goal is a fast, familiar desktop with one place to manage graphics, games, applications and Windows virtualization. The session, Start menu, setup checks, provisioning and Settings are new C++20 and Qt code. The earlier desktop supplied visual and navigation references and artwork only. Beta 44 contains no Prism OS or WildOS application code.
 
-**0.5.0 Beta 43 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
+**0.5.0 Beta 44 includes NVIDIA 620.85.02 for offline setup, Vulkan loader 1.4.372 for 64-bit and 32-bit apps, and mokutil 0.7.3.** Start with a live USB on a spare x86-64 UEFI machine. Back up your files and keep recovery media available. No stable image is available.
 
-[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.43-amd64.iso.sha256)
+[PC test guide](INSTALL.md) · [Build instructions](BUILD.md) · [Installed packages](docs/debian-packages.tsv) · [ISO checksum](docs/sysvoid-os-0.5.0-beta.44-amd64.iso.sha256)
 
-[Beta 43 release and validation](docs/beta43.md) · [Advanced Settings checklist](docs/beta36-settings.md)
+[Beta 44 release and validation](docs/beta44.md) · [Advanced Settings checklist](docs/beta36-settings.md)
 
 [Beta 35 Settings and test results](docs/beta35.md) cover display previews, device controls, personalization, package updates and offline installations.
 
@@ -27,6 +27,9 @@ A Linux desktop for gaming, work and local control. The goal is a fast, familiar
 [Compare the software and versions with Prism OS](docs/software-comparison.md)
 
 ## Settings
+
+In **Personalization → Appearance**, choose **Local sunrise & sunset** and select a nearby city or enter latitude and longitude. The calculation runs offline using the system time zone. **Fixed times** restores manual scheduling. See [Beta 44 changes](docs/beta44.md).
+
 
 Open **Settings → System → About this PC** to view hardware, refresh readings and export a report. Scroll down on **About this PC** for the USB and PCI lists.
 

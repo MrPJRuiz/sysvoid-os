@@ -174,33 +174,6 @@ inline void home(QVBoxLayout *rows,Action act) {
 }
 
 namespace dashboard {
-inline void personal(QVBoxLayout *rows,Action act) {
-    auto top=new QHBoxLayout;
-    rows->addLayout(top);
-    auto picture=new QLabel;
-    QImageReader reader("/usr/share/sysvoid-os/previews/"+lake::wallpaper(lake::currentScene()));
-    reader.setScaledSize({456,256});
-    auto px=QPixmap::fromImage(reader.read());
-    px.setDevicePixelRatio(2);
-    picture->setPixmap(px);
-    top->addWidget(picture);
-    top->addSpacing(14);
-    auto controls=new QVBoxLayout;
-    top->addLayout(controls,1);
-    controls->addWidget(new QLabel("<b>Theme</b>"));
-    auto grid=new QGridLayout;
-    controls->addLayout(grid);
-    const QList<int> modes{lake::night,lake::day,lake::automatic,lake::sunrise,lake::sunset};
-    QStringList names{"Dark","Light","Automatic","Sunrise","Sunset"};
-    for(int i=0;i<modes.size();++i) {
-        auto b=new QPushButton(names[i]);
-        if(lake::choice()==modes[i]) b->setObjectName("go");
-        grid->addWidget(b,i/3,i%3);
-        QObject::connect(b,&QPushButton::clicked,b,[mode=modes[i]]{lake::select(mode);});
-    }
-    controls->addWidget(new QLabel("<b>Accent color</b>"));
-    swatches(controls,act);
-}
 inline void wallpaperSettings(QVBoxLayout *rows,Action act) {
     auto wallpaper=new QHBoxLayout;
     rows->addLayout(wallpaper);
@@ -280,7 +253,7 @@ inline void wallpaperSettings(QVBoxLayout *rows,Action act) {
 }
 inline void intro(QString page,QVBoxLayout *rows,Action act) {
     if(page=="Home") home(rows,act);
-    if(page=="Personalization") personal(rows,act);
+    if(page=="Personalization") link(rows,"Appearance","pref-themes","@Appearance",act);
     if(page=="Accounts") {
         auto b=link(rows,qEnvironmentVariable("USER")+"\nLocal account","pref-profile","@Your info",act);
         b->setIcon(face());

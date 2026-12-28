@@ -44,11 +44,11 @@ inline QList<Page> settingsPages(QString branch) {
             {"SSH & SFTP", "Guided setup, trusted networks, access, file transfers and service status.", "@SSH & SFTP", "pref-ssh"},
         }, "", {}, ""},
         {"Personalization", "pref-personal", {
-            {"Appearance", "Automatic theme, schedule, colors, fonts and icons", "@Appearance", "pref-themes"},
-            {"Wallpaper", "Lake scenes, custom pictures and slideshows", "@Wallpaper", "photos"},
-            {"Desktop & panels", "Desktop icons, widgets, taskbar and top bar", "@Desktop & panels", "pref-desk"},
-            {"Windows & multitasking", "Window behavior, desktops, effects and rules", "@Windows & multitasking", "pref-multi"},
-            {"Lock screen & screen saver", "Login weather, pictures and Northern Watch motion", "@Lock screen & screen saver", "pref-screen"},
+            {"Appearance", "Choose a theme, set your accent color and follow local daylight.", "@Appearance", "pref-themes"},
+            {"Wallpaper", "Use a lake scene, pick your own photo or rotate a folder of pictures.", "@Wallpaper", "photos"},
+            {"Desktop & panels", "Choose which icons and widgets appear on your desktop and taskbar.", "@Desktop & panels", "pref-desk"},
+            {"Windows & multitasking", "Organize windows, switch between desktops and adjust animations.", "@Windows & multitasking", "pref-multi"},
+            {"Lock screen & screen saver", "Choose a lock screen photo, show local weather or reduce screen saver motion.", "@Lock screen & screen saver", "pref-screen"},
         }, "", {}, ""},
         {"Apps", "pref-apps", {
             {"Installed apps", "Manage apps, Software Store and AppImages", "@Installed apps", "report"},
@@ -139,7 +139,7 @@ inline QList<Page> settingsPages(QString branch) {
         {"SSH & SFTP", "", {
         }, "Network", {"SSH and SFTP"}, "remote access wizard"},
         {"Appearance", "", {
-        }, "Personalization", {"Themes", "Colors", "Fonts"}, "Text size high contrast"},
+        }, "Personalization", {"Themes", "Colors", "Fonts"}, "Text size high contrast sunrise sunset location solar latitude longitude city schedule"},
         {"Wallpaper", "", {
         }, "Personalization", {"Background"}, ""},
         {"Desktop & panels", "", {
